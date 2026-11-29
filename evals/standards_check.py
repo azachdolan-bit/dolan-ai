@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Standards wiring: STANDARDS.md carries thirteen numbered standards and a version line, every skill reads it,
+the rules file template carries the same version and thirteen lines, start runs the disclaimer and version check,
+the disclaimer is linked from the README, and no file in the chain carries a dash. Standard 9 (American spelling)
+is checked across the plugin's own text.
+Usage: python3 evals/standards_check.py"""
+import glob, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+P = os.path.join(ROOT, "plugins", "dolan-ai")
+fails, n = [], 0
+
+
+def ok(cond, msg):
+    global n
+    n += 1
+    if not cond:
+        fails.append(msg)
+
+
+def read(*parts):
+    p = os.path.join(*parts)
+    return open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+
+
+std = read(P, "STANDARDS.md")
+m = re.search(r"^Dolan AI standards: (\d+\.\d+\.\d+)$", std, re.M)
+ok(m, "STANDARDS.md: no 'Dolan AI standards: x.y.z' line")
+ver = m.group(1) if m else "?"
+ok(len(re.findall(r"^\d+\. \*\*", std, re.M)) == 13, "STANDARDS.md: expected thirteen numbered standards")
+ok("DISCLAIMER.md" in std and "Dolan AI disclaimer acknowledged:" in std, "STANDARDS.md: does not run the disclaimer check")
+
+for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
+    ok("../../STANDARDS.md" in read(f), f"{os.path.relpath(f, P)}: does not read STANDARDS.md")
+
+tpl = read(P, "skills", "rules-file", "references", "template.md")
+ok(re.search(rf"^- Dolan AI standards: {re.escape(ver)}$", tpl, re.M), f"template.md: standards line does not match STANDARDS.md {ver}")
+ok(len(re.findall(r"^- \d+ ", tpl, re.M)) == 13, "template.md: expected thirteen standard lines")
+ok("- Dolan AI disclaimer acknowledged:" in tpl, "template.md: no disclaimer acknowledgment line")
+ok("Label assisted work:" in tpl, "template.md: no 'Label assisted work:' line (standard 13 reads it)")
+ok("Dolan AI [version]" in tpl, "template.md: canary does not name the plugin version")
+
+dis = read(P, "DISCLAIMER.md")
+ok(re.search(r"^Disclaimer version: \d+$", dis, re.M), "DISCLAIMER.md: no 'Disclaimer version: N' line")
+ok(not re.search("[–—;]", dis), "DISCLAIMER.md: carries a dash or a semicolon")
+ok("plugins/dolan-ai/DISCLAIMER.md" in read(ROOT, "README.md"), "README.md: does not link the disclaimer")
+
+start = read(P, "skills", "start", "SKILL.md")
+ok(start, "start: SKILL.md missing")
+ok("../../DISCLAIMER.md" in start, "start: does not show DISCLAIMER.md first")
+ok("## Standards check" in start, "start: no Standards check section")
+
+pj = read(P, ".claude-plugin", "plugin.json")
+pv = re.search(r'"version":\s*"([^"]+)"', pj)
+pv = pv.group(1) if pv else "0.0.0"
+ok(m and tuple(map(int, ver.split("."))) <= tuple(map(int, pv.split("."))), f"STANDARDS.md {ver} is newer than plugin.json {pv}")
+for f in (os.path.join(P, "STANDARDS.md"), os.path.join(P, "skills", "rules-file", "references", "template.md")):
+    ok(not re.search("[–—]", read(f)), f"{os.path.relpath(f, P)}: carries an em or en dash")
+
+BRITISH = ["manoeuvre", "organisation", "organise", "centre", "colour", "labelled", "metre", "kilometre", "analysed",
+           "analysing", "defence", "recognise", "catalogue", "favour", "behaviour", "programme", "licence", "practise",
+           "honour", "modelled", "travelled", "summarise", "prioritise", "apologise"]
+hits = []
+for f in sorted(glob.glob(os.path.join(P, "**", "*.md"), recursive=True) + glob.glob(os.path.join(P, "**", "*.py"), recursive=True)
+                + glob.glob(os.path.join(ROOT, "evals", "**", "*.md"), recursive=True) + glob.glob(os.path.join(ROOT, "*.md"))):
+    if os.path.basename(f) == "LICENSE":
+        continue
+    for ln in read(f).lower().splitlines():
+        if ln.lstrip().startswith(">"):
+            continue   # a block quote reproduces its source verbatim
+        for w in BRITISH:
+            for mm in re.finditer(r"(?<![a-z])" + w + r"[a-z]*", ln):
+                hits.append(f"{os.path.relpath(f, ROOT)}: {mm.group(0)}")
+ok(not hits, "British spelling (standard 9):\n    " + "\n    ".join(hits[:40]))
+
+print(f"STANDARDS CHECK: {n} items")
+for f in fails:
+    print("  FAIL ", f)
+print(f"-> {n - len(fails)} of {n} pass")
+sys.exit(1 if fails else 0)

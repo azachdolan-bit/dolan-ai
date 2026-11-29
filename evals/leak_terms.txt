@@ -1,0 +1,127 @@
+# Terms that must never ship in Dolan AI. One per line. An all capitals term matches case sensitively.
+# Service and government
+Marine
+Marines
+Marine Corps
+USMC
+Navy
+Naval
+Army
+Air Force
+Coast Guard
+military
+Department of War
+Department of Defense
+Department of the Navy
+DoD
+DoW
+Pentagon
+GenAI.mil
+.mil
+MARADMIN
+ALMAR
+MCO
+MCBul
+NAVMC
+SECNAV
+OPNAV
+MCDP
+MCWP
+MCTP
+MCRP
+JAGMAN
+FASCSA
+# Schools, places, courses
+TBS
+Basic School
+Basic Officer Course
+Quantico
+Lejeune
+Pendleton
+NROTC
+ROTC
+MECEP
+OCS
+Moodle
+H5P
+MarineNet
+# Organization and rank
+platoon
+squad
+fire team
+battalion
+regiment
+brigade
+company commander
+commanding officer
+executive officer
+billet
+MOS
+officer
+enlisted
+lieutenant
+2ndLt
+1stLt
+Capt
+captain
+colonel
+sergeant
+corporal
+gunnery
+commandant
+NCO
+SNCO
+NCOIC
+OIC
+chain of command
+# Documents and practice
+fitrep
+fitness report
+JEPES
+MROW
+OPORD
+FRAGO
+WARNO
+METT
+OSMEAC
+SMEAC
+five paragraph order
+doctrine
+tactical
+CASEVAC
+TCCC
+call for fire
+live fire
+range safety
+RSO
+FEX
+STEX
+PEX
+MOUT
+WARFEX
+CLIC
+PIR
+EDIPI
+CUI
+FOUO
+SIPR
+NIPR
+NJP
+SJA
+staff judge advocate
+Page 11
+DD 200
+reenlistment
+Super Intelligence
+Centralian
+Semper
+# The old plugin and people
+Officer Kit
+officer-kit
+Rangel
+Cunningham
+Delta Company
+Fourth Platoon
+4th Platoon
+Woodbridge
+Brew Journal
