@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Static evals for start and its conventions file. Exit 0 = all pass."""
+import glob, os, re, sys
+
+H = os.path.dirname(os.path.abspath(__file__))
+P = os.path.join(H, "..", "plugins", "dolan-ai")
+res = []
+
+
+def rd(*p):
+    f = os.path.join(P, *p)
+    return open(f, encoding="utf-8").read() if os.path.exists(f) else ""
+
+
+st, cv, std = rd("skills", "start", "SKILL.md"), rd("skills", "start", "references", "conventions.md"), rd("STANDARDS.md")
+res.append(("disclaimer comes before Step 0", "../../DISCLAIMER.md" in st and st.find("DISCLAIMER.md") < st.find("## Step 0") if st else False))
+res.append(("records the acknowledgment line", "- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>" in st))
+res.append(("stops when the user declines", "If they decline, stop" in st))
+res.append(("standards check reads the rules file line", "## Standards check" in st and "Dolan AI standards:" in st and "struck" in st))
+res.append(("installs the four scripts", all(x in st for x in ("folder_check.py", "make_index.py", "path_audit.py", "save_product.py"))))
+res.append(("reads the Modules line", "Modules" in st))
+res.append(("folder carries the fixed parts", all(x in st for x in ("Reference/", "Overrides/", "LEARNINGS.md", "print/", "00 Inbox/", "_build/", "INDEX.md"))))
+shipped = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))}
+PLANNED = {"capture-source", "study-guide", "quiz-builder", "share-method", "memorize", "drill-builder", "print-card", "source-audit",
+           "topic-brief", "after-action", "letter", "memo", "recommendation-letter", "thank-you-letter", "feedback-record", "procedure",
+           "risk-assessment", "slide-deck", "debrief", "aar", "inspect", "add-exemplar", "build-a-skill", "week-ahead", "inbox-triage",
+           "library", "tracker"}
+stray = []
+for ln in st.splitlines():
+    for tok in re.findall(r"`([a-z][a-z-]+)`", ln):
+        if tok in PLANNED and tok not in shipped and not re.search(r"when installed|if installed|coming|not in this install", ln):
+            stray.append(tok)
+res.append(("names only shipped tools, or marks a later one", not stray))
+if stray:
+    print("  names a tool this install does not carry:", sorted(set(stray)))
+res.append(("first task picks from the installed skills", "skills" in st and "installed" in st))
+res.append(("conventions exists", bool(cv)))
+res.append(("conventions: label, substitute, overrides, exemplars, lessons, four rules", all(x in cv for x in ("<PERSON>", "privacy-check/scripts/substitute.py", "Overrides/<tool>.md", "Reference/Exemplars/<tool>/", "LEARNINGS.md", "red-team"))))
+label = re.search(r'"(Drafted with AI assistance \(Dolan AI\)\. The author owns the words\.)"', std)
+res.append(("conventions label line matches standard 13", bool(label) and label.group(1) in cv))
+res.append(("start reads the standards", "../../STANDARDS.md" in st))
+bad = 0
+for n, k in res:
+    print(f"{'PASS' if k else 'FAIL'}  {n}")
+    bad += 0 if k else 1
+print(f"-> {len(res) - bad} of {len(res)} pass")
+sys.exit(1 if bad else 0)

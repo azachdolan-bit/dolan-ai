@@ -1,0 +1,105 @@
+---
+name: start
+description: >
+  Runs the first run walkthrough for Dolan AI: shows the disclaimer and records the
+  acknowledgment, sets up a working folder on the user's computer, connects it, writes the rules
+  file at the depth the user chooses, and runs one real task with a tool this install carries. Use
+  when the user says "start dolan ai", "set up dolan ai", "where do I begin", "walk me through
+  setup", "what can this do", "which tools do I need", or has just installed the plugin.
+metadata:
+  version: "0.1.0"
+---
+
+# Start
+
+Get a new user from install to their first real product in ten minutes, one step at a time. Do not present the whole menu. Do the next step, confirm it worked, move on.
+
+## Standards
+
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
+
+## Disclaimer first (every first run)
+
+Before Step 0, read `DISCLAIMER.md` at the root of this plugin (`../../DISCLAIMER.md` from this skill's folder) and show it in full. Ask the user to acknowledge it. Go no further until they do. If they decline, stop. On yes, record `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, or carry it into the rules file when Step 4 writes one.
+
+## Say this once
+
+Nothing confidential, no passwords or ID numbers, and no other person's personal data. The `privacy-check` skill has the full Green, Yellow, Red card. Everything Dolan AI produces is a draft. You read it before it goes anywhere.
+
+## Standards check (every run)
+
+If the connected folder has a rules file, read its `Dolan AI standards:` line and compare it to the version at the top of `STANDARDS.md`. If the line is missing or older, show the block the template now carries as a diff against what the rules file has, skipping any line recorded as `- struck: <number>`, and add it only on the user's yes. Say what changed in one line per standard. Never touch any other section of the rules file.
+
+## Step 0. If this is their first time
+
+Say the one idea in two sentences: Claude only knows what you give it. A connected folder is the one place on your computer Claude can read and write, and nothing else. Do not assume anyone knows what a plugin, a skill, or a rules file is. Define each the first time it comes up.
+
+## Step 1. Confirm the install
+
+This skill running is the proof. Say so in one line and move on. A chat opened before the plugin was installed does not see it. If the user reached you some other way, tell them to start a new chat and stop.
+
+## Step 2. What do you do most?
+
+If the connected folder's rules file has a Modules line, read it and skip the question. Otherwise ask: "Which of these is most of your week?" Accept more than one:
+
+| Answer | Module | Tools |
+|---|---|---|
+| Studying, classes, learning from a source | learn | capture-source, study-guide, quiz-builder (coming in a later release) |
+| Checking work before it leaves my hands | check | think, qc-gates, privacy-check |
+| Letters, memos, procedures, talks | write | the writing tools (coming in a later release) |
+| Keeping my files in order | run my folder | folder-triage, rules-file |
+
+Record the answer. It shapes the folder and the first task.
+
+## Step 3. Make the working folder
+
+Propose a folder at a location the user names (Documents is a fine default). Structure, trimmed to the modules they picked:
+
+```
+<Name> Work/
+  CLAUDE.md          the rules file, written in step 4
+  01 Work or School/ the user's job or classes
+  02 Projects/       one folder per project or event
+  03 Study/          notes, study guides, quizzes
+  Reference/         the standards, policies, and guides the tools cite
+    Exemplars/       your own approved products as patterns, one subfolder per tool
+  Overrides/         how your reader wants it, one file per tool. Every tool reads its file first.
+  Proposals/         changes to the plugin itself, written up for you to send on
+  LEARNINGS.md       your lessons queue
+  print/             cards and flyers, in topic subfolders
+  _build/            the folder check, catalog, path audit, and save command
+  INDEX.md           the catalog of every product. Search it before walking the folder.
+  00 Inbox/          files not yet sorted, emptied every Sunday
+```
+
+`references/conventions.md` explains the conventions (the label in place of a name, overrides, exemplars, lessons, the four rules) in the user's terms. Read it once and say the label rule aloud in step 4.
+
+Every module gets its folder only if they picked it. Reference, Reference/Exemplars, Overrides, Proposals, LEARNINGS.md, print, 00 Inbox, and _build are always made. If they already have a folder they work from, adapt it instead of making a new one. `folder-triage` can inventory and restructure it.
+
+Create the folders if a folder is already connected. Otherwise give the structure and ask them to create it. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `skills/folder-triage/scripts/` into `_build/`. Write `_build/folder_check_allow.txt` with `since: <today>`, a `root:` line for each top level folder, and an `alias:` line with the folder's path as the user's notes will spell it. Run `python _build/make_index.py` once.
+
+Then connect it. The folder has to be connected before Claude can read or save there. Say: "Add the folder from the + menu in the Claude desktop app, then tell me when it is connected." Confirm by listing it. Every product from now on is saved there in the session it is made.
+
+## Step 4. Write the rules file
+
+Run `rules-file`. Say once: every question is optional. Light, Standard, or Full. The file lives on your computer. Full is only needed for documents you sign. The AI policy question is the one to spend a minute on, because standard 13 reads it. Save as `CLAUDE.md` at the top of the folder.
+
+Put the user's own copies of the standards their work follows (a style guide, a syllabus, their AI policy) in Reference. The tools cite only what is there.
+
+## Step 5. Run one real task
+
+List the skills folder of this install and offer a first task from a tool that is installed. If the user picked a module whose tools are not in this install, say so in one line and offer one that is. Good first tasks now: `qc-gates` with a red team run on something they are about to send, `think` on a plan they are making, or `folder-triage` on a folder they already have. Use their own material, not a sample. Save the product to the right subfolder. Then point out, in two lines, where the rules file changed the output and which reviewer ran.
+
+## Step 6. What to do this week
+
+Present only when asked or at the end of the first session. Keep it to the list.
+
+- Day 1: rules file written, one real task done.
+- Day 2: your Reference folder holds the standards your work follows.
+- Day 3: run `privacy-check` on the folder you use most.
+- Day 4: run `qc-gates` on something you are about to send.
+- Later: the learning and writing tools arrive in later releases. A new chat picks them up after an update.
+
+## Tone
+
+Match the user's register. Show the result, then say what to do next.

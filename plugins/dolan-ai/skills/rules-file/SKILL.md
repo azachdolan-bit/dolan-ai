@@ -45,7 +45,7 @@ Light asks 4, 5, 6, and 8. Standard and Full ask 1 to 8. Full adds 9.
 1. **Who are you?** Role (student, job title, or both), field or subject, and organization or school. Any part may be left out.
 2. **Your work, in your words.** Two lines: what you are responsible for, and what a normal week looks like. Written by the user, never guessed from a title.
 3. **What do you handle every week?** Three to six items, verbs first: "study for two lab quizzes, draft the shelving rota."
-4. **Which of these do you need?** Read the list and take every yes: learn (study guides, quizzes, captures), check (reviews before you send), write (letters, memos, procedures, talks), run my folder (save, find, lessons). Record the yes list as the Modules line. `start` and `week-ahead` read it.
+4. **Which of these do you need?** Read the list and take every yes: learn (study guides, quizzes, captures), check (reviews before you send), write (letters, memos, procedures, talks), run my folder (save, find, lessons). Record the yes list as the Modules line. `start` reads it, and `week-ahead` once installed.
 5. **How do you want drafts written?** Offer: direct and brief, formal, conversational. Ask about length and words to avoid.
 6. **What should Claude never do?** Seed with: never send anything without showing the draft. Never invent a source or a number. Never put other people's names or personal details in anything that leaves the folder. Never write a graded assignment for me.
 7. **Who reads your work and how do they like it?** A manager, teacher, or client. A name is optional. The format is what matters: answer first, bullets, one page.
