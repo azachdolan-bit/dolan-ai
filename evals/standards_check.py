@@ -57,6 +57,9 @@ ok(m and tuple(map(int, ver.split("."))) <= tuple(map(int, pv.split("."))), f"ST
 for f in (os.path.join(P, "STANDARDS.md"), os.path.join(P, "skills", "rules-file", "references", "template.md")):
     ok(not re.search("[–—]", read(f)), f"{os.path.relpath(f, P)}: carries an em or en dash")
 
+dash_hits = [os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(P, "**", "*.md"), recursive=True) if re.search("[\u2013\u2014]", read(f))]
+ok(not dash_hits, f"em or en dash in the plugin's own text: {dash_hits}")
+
 BRITISH = ["manoeuvre", "organisation", "organise", "centre", "colour", "labelled", "metre", "kilometre", "analysed",
            "analysing", "defence", "recognise", "catalogue", "favour", "behaviour", "programme", "licence", "practise",
            "honour", "modelled", "travelled", "summarise", "prioritise", "apologise"]

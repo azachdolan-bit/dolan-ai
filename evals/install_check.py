@@ -152,6 +152,9 @@ if cli:
     for target in (P, ROOT):
         r = subprocess.run([cli, "plugin", "validate", "--strict", target], capture_output=True, text=True)
         out = r.stdout + r.stderr
+        if "only `claude -p" in out or "unknown command" in out.lower():
+            print("  note: this claude CLI cannot run plugin validate here; run the check where it can")
+            break
         ok(r.returncode == 0 and "Validation passed" in out and "Validation failed" not in out,
            f"claude plugin validate --strict {os.path.relpath(target, ROOT) or '.'}: " + (out.strip().splitlines() or ["no output"])[-1])
 else:
