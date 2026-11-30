@@ -1,0 +1,50 @@
+{
+  "title": "Desk Lamp Trainer",
+  "object": "Model DL-2 desk lamp",
+  "units": "m",
+  "sources": [
+    {"id": "G", "title": "Model DL-2 Desk Lamp: Owner's Guide", "publisher": "Invented for the object-trainer evals", "url": "", "license": "invented, no real product", "invented": true, "file": "lamp-guide.md"}
+  ],
+  "warnings": [
+    {"text": "Unplug the lamp before you change the bulb.", "locator": "Section 2", "evidence": "Unplug the lamp before you change the bulb."},
+    {"text": "Do not oil the elbow joint.", "locator": "Section 3", "evidence": "Do not oil the elbow joint."}
+  ],
+  "groups": [
+    {"id": "base", "name": "Base", "color": "#5b7fa6"},
+    {"id": "arm", "name": "Arm", "color": "#c9893a"},
+    {"id": "head", "name": "Head", "color": "#6f9a55"},
+    {"id": "power", "name": "Power", "color": "#9a5a8c"}
+  ],
+  "parts": [
+    {"id": "base", "name": "Weighted base", "group": "base", "function": "Keeps the lamp upright on the desk.",
+     "source": "G", "locator": "Section 1", "evidence": "The weighted base keeps the lamp upright on the desk.",
+     "shapes": [{"type": "cyl", "from": [0, 0, 0], "to": [0, 0.03, 0], "r": 0.09}]},
+    {"id": "switch", "name": "Rocker switch", "group": "base", "function": "Turns the lamp on and off.",
+     "source": "G", "locator": "Section 1", "evidence": "The rocker switch on the base turns the lamp on and off.",
+     "shapes": [{"type": "box", "center": [0.05, 0.036, 0.03], "size": [0.025, 0.012, 0.018]}]},
+    {"id": "lower-arm", "name": "Lower arm", "group": "arm", "function": "Rises from the base.",
+     "source": "G", "locator": "Section 1", "evidence": "The lower arm rises from the base.",
+     "shapes": [{"type": "cyl", "from": [0, 0.03, 0], "to": [0, 0.33, -0.05], "r": 0.009}]},
+    {"id": "elbow", "name": "Elbow joint", "group": "arm", "function": "Connects the lower arm to the upper arm and lets you set the angle between them.",
+     "source": "G", "locator": "Section 1", "evidence": "The elbow joint connects the lower arm to the upper arm and lets you set the angle between them.",
+     "shapes": [{"type": "sphere", "center": [0, 0.33, -0.05], "r": 0.02}]},
+    {"id": "spring", "name": "Tension spring", "group": "arm", "function": "Holds the arms where you set them.",
+     "source": "G", "locator": "Section 1", "evidence": "The tension spring runs beside the lower arm and holds the arms where you set them.",
+     "shapes": [{"type": "cyl", "from": [0.025, 0.06, 0], "to": [0.025, 0.3, -0.045], "r": 0.005}]},
+    {"id": "upper-arm", "name": "Upper arm", "group": "head", "function": "Carries the shade.",
+     "source": "G", "locator": "Section 1", "evidence": "The upper arm carries the shade.",
+     "shapes": [{"type": "cyl", "from": [0, 0.33, -0.05], "to": [0, 0.42, 0.2], "r": 0.008}]},
+    {"id": "shade", "name": "Shade", "group": "head", "function": "Directs the light down onto your work.",
+     "source": "G", "locator": "Section 1", "evidence": "The shade directs the light down onto your work.",
+     "shapes": [{"type": "cyl", "from": [0, 0.43, 0.2], "to": [0, 0.35, 0.25], "r": 0.03, "r2": 0.085, "open": true}]},
+    {"id": "socket", "name": "Bulb socket", "group": "head", "function": "Sits inside the shade and holds an E26 bulb.",
+     "source": "G", "locator": "Section 1", "evidence": "The bulb socket sits inside the shade and holds an E26 bulb.",
+     "shapes": [{"type": "cyl", "from": [0, 0.415, 0.21], "to": [0, 0.385, 0.228], "r": 0.02}]},
+    {"id": "cord", "name": "Power cord", "group": "power", "function": "Runs from the back of the base to the wall.",
+     "source": "G", "locator": "Section 2", "evidence": "The power cord runs from the back of the base to the wall.",
+     "shapes": [{"type": "cyl", "from": [0, 0.012, -0.088], "to": [0, 0.012, -0.3], "r": 0.005}]},
+    {"id": "plug", "name": "Plug", "group": "power", "function": "Fits a standard household outlet.",
+     "source": "G", "locator": "Section 2", "evidence": "The plug fits a standard household outlet.",
+     "shapes": [{"type": "box", "center": [0, 0.015, -0.32], "size": [0.035, 0.025, 0.04]}]}
+  ]
+}
