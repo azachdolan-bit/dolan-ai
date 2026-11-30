@@ -4,7 +4,7 @@ Dolan AI standards: 0.1.0
 
 Every Dolan AI tool reads this file before it produces anything.
 
-Before the first product in a chat, read the rules file's `Dolan AI disclaimer acknowledged:` line and the `Disclaimer version:` line in `DISCLAIMER.md` at the root of this plugin. If the rules file line is missing or names an older version, show the disclaimer in full, ask the user to acknowledge it, and produce nothing until they do. On yes, write `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, replacing any older line. With no rules file, show it once per chat.
+Before the first product in a chat, read the rules file's `Dolan AI disclaimer acknowledged:` line and the `Disclaimer version:` line in `DISCLAIMER.md` at the root of this plugin. If the rules file line is missing or names an older version, show the disclaimer in full, ask the user to acknowledge it, and produce nothing until they do. On yes, archive the rules file first (standard 1), then write `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, replacing any older line. With no rules file, show it once per chat.
 
 The thirteen standards apply to every product. If the user's rules file or an `Overrides/<tool>.md` line says otherwise, say so once, naming the standard by number, then do it the user's way.
 

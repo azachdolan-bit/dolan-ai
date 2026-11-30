@@ -29,6 +29,7 @@ ok(m, "STANDARDS.md: no 'Dolan AI standards: x.y.z' line")
 ver = m.group(1) if m else "?"
 ok(len(re.findall(r"^\d+\. \*\*", std, re.M)) == 13, "STANDARDS.md: expected thirteen numbered standards")
 ok("DISCLAIMER.md" in std and "Dolan AI disclaimer acknowledged:" in std, "STANDARDS.md: does not run the disclaimer check")
+ok("archive the rules file first" in std, "STANDARDS.md: the disclaimer check does not archive the rules file before writing to it")
 
 for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
     ok("../../STANDARDS.md" in read(f), f"{os.path.relpath(f, P)}: does not read STANDARDS.md")
@@ -43,6 +44,11 @@ ok("Dolan AI [version]" in tpl, "template.md: canary does not name the plugin ve
 dis = read(P, "DISCLAIMER.md")
 ok(re.search(r"^Disclaimer version: \d+$", dis, re.M), "DISCLAIMER.md: no 'Disclaimer version: N' line")
 ok(not re.search("[–—;]", dis), "DISCLAIMER.md: carries a dash or a semicolon")
+ok("produces nothing until you acknowledge" in dis and "Installing or using Dolan AI means" not in dis, "DISCLAIMER.md: acceptance is not tied to the acknowledgment gate")
+ok("section 8" in dis and "liable" in dis, "DISCLAIMER.md: the limit on liability is not in words")
+ok("Replace each name with a label" in dis, "DISCLAIMER.md: the label line implies automatic name stripping")
+ok("You are accountable for the result" in dis and "You own the result" not in dis, "DISCLAIMER.md: the heading claims ownership the body denies")
+ok("verify and own" not in read(ROOT, "README.md"), "README.md: summary claims ownership")
 ok("plugins/dolan-ai/DISCLAIMER.md" in read(ROOT, "README.md"), "README.md: does not link the disclaimer")
 
 start = read(P, "skills", "start", "SKILL.md")
