@@ -46,7 +46,7 @@ If the connected folder's rules file has a Modules line, read it and skip the qu
 
 | Answer | Module | Tools |
 |---|---|---|
-| Studying, classes, learning from a source | learn | capture-source, study-guide, quiz-builder (coming in a later release) |
+| Studying, classes, learning from a source | learn | capture-source, study-guide (with the chat exam), quiz-builder, memorize, drill-builder, print-card, share-method |
 | Checking work before it leaves my hands | check | think, qc-gates, privacy-check |
 | Letters, memos, procedures, talks | write | the writing tools (coming in a later release) |
 | Keeping my files in order | run my folder | folder-triage, rules-file |
@@ -100,7 +100,7 @@ Present only when asked or at the end of the first session. Keep it to the list.
 - Day 2: your Reference folder holds the standards your work follows.
 - Day 3: run `privacy-check` on the folder you use most.
 - Day 4: run `qc-gates` on something you are about to send.
-- Later: the learning and writing tools arrive in later releases. A new chat picks them up after an update.
+- Later: the writing tools arrive in a later release. A new chat or thread picks them up after an update.
 
 ## Tone
 
