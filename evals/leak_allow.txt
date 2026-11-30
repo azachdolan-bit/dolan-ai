@@ -4,3 +4,4 @@ plugins/dolan-ai/skills/study-guide/scripts/engine_tail.html | @shared | The wal
 plugins/dolan-ai/skills/rules-file/references/example.md | @shared | The thirteen standards text, which the user's own rules file proposal also carries. Plugin text, not user content.
 evals/install_check.py | @shared | Skill authoring limits quoted in the build plan the user exported. Plugin method text.
 plugins/dolan-ai/skills/memo/references/standard.md | @shared | A sentence about the Federal Plain Language Guidelines that the build plan also carries. Public fact, plugin method text.
+plugins/dolan-ai/skills/risk-assessment/references/standard.md | @shared | A source URL for the HSE five steps leaflet that the build plan also cites. Its numbers are part of the address.

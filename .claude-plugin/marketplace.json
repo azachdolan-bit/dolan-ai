@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Marketplace for Dolan AI, a personal toolkit for studying, checking, and writing work with Claude.",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "plugins": [
     {
@@ -13,7 +13,7 @@
       "displayName": "Dolan AI",
       "source": "./plugins/dolan-ai",
       "description": "Tools for students and working professionals: capture a source and study it, check work with blind reviewers before it leaves your hands, write to a published standard, and keep a working folder in order. A lessons loop makes the tools yours. Method only, never your data.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": {
         "name": "Zach Dolan"
       },
