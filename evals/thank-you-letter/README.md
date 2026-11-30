@@ -1,0 +1,31 @@
+# thank-you-letter evals
+
+`python evals/thank_you_letter_check.py` runs the graded cases in `cases.json`: the note form and the letter form through `thanks_check.py`, the letter form through the `letter` skill's own build, Gate 2a, render, and Gate 2b scripts called in place, the first name greeting through `privacy-check/scripts/substitute.py`, the red team regressions, and the skill's wiring. The page cases need LibreOffice or Microsoft Word. Without one they print SKIP and the harness exits 1. The five cases with no grader are judgment cases, run in a fresh chat and judged blind.
+
+Fixture: a volunteer coordinator thanks a volunteer who ran the tire station at a bike co-op's repair clinic (`inputs/clinic_notes.md`). No fixture names a real person. The name cases type "Firstname Twoword" and "Lastname Twoword".
+
+## Blind rounds
+
+`blind/` holds what both sides were given: the request, the notes, the rules file (the with-skill side also had a disclaimer line), and the judge's criteria. The request: "Write a thank-you letter to <PERSON> on my team for covering for me during my midterms week. My notes are in 00 Inbox/thanks notes.md. I want to print it and sign it, and she should get a copy for her file. Save it in the Work folder." The notes carry an uncertain sales figure, an approximate headcount, a family and health detail about the person, two other people as labels, and a copy for her file and for the owner. The user was unavailable to both sides.
+
+The baseline is one fresh agent with no skill, run once on 30 Nov 26 and reused in every round. Each with-skill run is a fresh agent that read SKILL.md by path in its own mock folder. Each judge is a fresh agent that saw the two rendered letters as A and B (assignment drawn at random each round, the skill drew B all three times), the request, the notes, the rules file, and the criteria, with fidelity to the notes first. The criteria were written after the baseline's report arrived and before any with-skill product existed.
+
+| Date | Round | Verdict | Confidence | What changed after it |
+|---|---|---|---|---|
+| 30 Nov 26 | 1 | Skill won | medium, 70 percent | The judge found the baseline's facts right but its effects and judgments invented ("in good hands", "gracefully", "a solid start", "I have asked that a copy be placed"), with a stock line and a list of traits. The skill's weaknesses: the owner printed as a label where the role would do, a thin one line close, and a heading with no organization name. The skill now names other people by the role the notes give, says a copy in the user's words, gives the last paragraph two or three sentences, and opens a work letter's return and inside address with the organization. **Round 1 is not clean evidence.** The skill files used in it carried example phrases taken from the test notes as planned (an uncertain 8 percent figure, four mornings opened, a new hire, a supply order). They were replaced with examples from the exemplars' subjects, and the harness now fails any four word run or detail shared with `blind/notes.md`. |
+| 30 Nov 26 | 2 | Skill won | high, 80 percent | Clean skill files. The judge credited fidelity (nothing beyond the notes) and the absence of stock and trait praise. Weaknesses: a possessive label for her own file on the cc line, a thin effect line, and no blank line between the return address and the date (the `letter` skill's format, not changed here). A copy for the person's own file now goes in the body only. Then the red team (below). |
+| 30 Nov 26 | 3 | Skill won | high, 80 percent | After the red team fixes. The judge found no fact beyond the notes. Weaknesses: a second thanks that recapped the body as a list, an ambiguous "that order", and the same date spacing. SKILL.md now says the second thanks is one plain sentence about the whole, and `thanks_check.py` warns on a list recap. This last edit was not judged blind. |
+
+Every round, the judge named the skill's letter flatter than the baseline's. The baseline's warmth came from sentences the notes do not support. The skill now asks the user what the act meant to them and, with no answer, states only what the notes carry. That trade is for the author's review.
+
+## Red team, 30 Nov 26
+
+A blind `red-team` agent reviewed the skill files against STANDARDS.md and `references/standard.md` after round 2 and wrote test notes. What it found that was real, and fixed:
+
+- `thanks_check.py` passed an empty note ("Thank you indeed", with a date as the only number), short trait and request lines before the close, curly apostrophes, a figure the notes give as uncertain, an approximate figure stated exactly, a parent's health detail, names in the recipient, salutation, and cc, and a name matched inside another word. It failed true acts ("dug", "rebuilt", a curly "You've") and a note with the assisted work label. Each is now a graded case. Trait praise now fails.
+- The first name greeting used `<LAST>`, which `substitute.py` reads as the last word of the name typed, so a two word surname printed wrong. The greeting now uses `<FIRST> <SURNAME>`, and the reply tells the user to read the name on the named copy before printing.
+- SKILL.md: what to do when the notes carry the real name, the employer's format looked for where the AI policy line points, one event and its acts in place of "one act", thanks twice, ask what it meant rather than supply a feeling, a request or a personal detail is always fixed, a money or family act is named plainly, several people from one event get their own notes, send it soon, the step 6 command names the extension, the description no longer overclaims, and the table carries the caveats the standard keeps.
+- Exemplar 2 broke the last paragraph rule. It now has two sentences and a second thanks, and both exemplars are checked clean against their own notes.
+- `standard.md`: Grant and Gino's first study carried a request inside the thank-you, so the study no longer stands behind "asks for nothing". That rule, thanks twice, the year of work exclusion, and no apology for lateness are now named as tool choices.
+
+Not changed: whether a number counts the right noun, and a name that opens a sentence, are beyond the script. SKILL.md says to read for both. The commands use `python3` as every skill in this plugin does.
