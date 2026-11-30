@@ -322,7 +322,9 @@ def cmd_report(spec_path, end, every, root=None, label=False):
     print("Written to the inbox: %s" % p)
     sp = os.path.join(wf, "_build", "save_product.py")
     if os.path.isfile(sp):
-        print('Save it: python "%s" "%s" "%s" --move' % (sp, p, topic))
+        rel_topic = os.path.relpath(topic, wf).replace(os.sep, "/")  # save_product.py takes the topic folder relative to the working folder
+        rel_file = os.path.relpath(p, wf).replace(os.sep, "/")
+        print('Save it, from the working folder: python3 _build/save_product.py "%s" "%s" --move' % (rel_file, rel_topic))
     else:
         print("Save it: this folder has no _build/save_product.py. Move any older '%s - weak areas.md' in %s to its _archive "
               "folder with its version and date appended, then move this file to %s under its plain name." % (set_name(spec_path), topic, topic))

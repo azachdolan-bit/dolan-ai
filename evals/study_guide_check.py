@@ -197,6 +197,8 @@ rp = os.path.join(wf, "00 Inbox", "Compost - weak areas.md")
 ok(code == 0 and os.path.exists(rp), "the weak area report should be written to the working folder's 00 Inbox: " + out)
 ok(not [f for f in os.listdir(ed) if not f.startswith("_") and f != "Compost.json"], "the exam writes nothing into the topic folder but its underscore folder")
 ok("save_product.py" in out and "--move" in out, "the report output should give the save_product.py --move line")
+_sl = [l for l in out.splitlines() if "save_product.py" in l]
+ok(bool(_sl) and not re.search(r"[A-Za-z]:[\\/]|\s/(?:tmp|home|Users)", _sl[0].split("save_product.py", 1)[1]), "the save line passes the file and topic folder relative to the working folder: " + (_sl[0] if _sl else out))
 rep = open(rp, encoding="utf-8").read() if os.path.exists(rp) else ""
 ok(rep and rep.strip() in out or "Restudy first" in out, "the report should also print in chat")
 restudy = rep.split("## Restudy first")[-1] if "## Restudy first" in rep else ""

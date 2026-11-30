@@ -54,7 +54,7 @@ def rx(term):
 
 def repo_files():
     for dp, dn, fn in os.walk(ROOT):
-        dn[:] = [d for d in dn if d not in {".git", "dist", "__pycache__", "results", "private"}]
+        dn[:] = [d for d in dn if d not in {".git", ".claude", "dist", "__pycache__", "results", "private"}]
         for f in fn:
             p = os.path.join(dp, f)
             if os.path.splitext(f)[1].lower() in TEXT_EXT or f in {"LICENSE", ".gitignore"}:
