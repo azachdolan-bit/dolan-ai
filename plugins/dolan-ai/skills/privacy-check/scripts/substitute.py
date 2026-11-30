@@ -56,7 +56,10 @@ def main():
     src = sys.argv[1]
     label = sys.argv[sys.argv.index("--label") + 1] if "--label" in sys.argv else "<PERSON>"
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else re.sub(r"(\.[^.]+)$", r" named\1", src)
-    name = getpass.getpass("Name as it should print (not echoed, not stored): ").strip()
+    if sys.stdin.isatty():
+        name = getpass.getpass("Name as it should print (not echoed, not stored): ").strip()
+    else:  # piped input; Windows getpass reads the console and ignores a pipe
+        name = sys.stdin.readline().strip()
     if not name:
         sys.exit("no name given, nothing written")
     table = forms(label, name)
