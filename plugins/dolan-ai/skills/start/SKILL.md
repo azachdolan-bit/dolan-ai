@@ -55,7 +55,9 @@ Record the answer. It shapes the folder and the first task.
 
 ## Step 3. Make the working folder
 
-Propose a folder at a location the user names (Documents is a fine default). Structure, trimmed to the modules they picked:
+Never choose a folder for the user. Ask in this chat: "Where should your working folder be? I suggest a new folder, `<Name> Work`, in Documents." The default is always a new, empty folder. A folder named in memory, in an earlier chat, in another project, or already connected to this session is not an answer: never assume it is the working folder, and never request access to it. If the user wants an existing folder, adapt it only when the user names it and says yes to that exact folder. A folder the user calls read only, or keeps as an archive or a source of material, is never written to, and nothing is scaffolded into it.
+
+Structure, trimmed to the modules they picked:
 
 ```
 <Name> Work/
@@ -76,7 +78,7 @@ Propose a folder at a location the user names (Documents is a fine default). Str
 
 `references/conventions.md` explains the conventions (the label in place of a name, overrides, exemplars, lessons, the four rules) in the user's terms. Read it once and say the label rule aloud in step 4.
 
-Every module gets its folder only if they picked it. Reference, Reference/Exemplars, Overrides, Proposals, LEARNINGS.md, print, 00 Inbox, and _build are always made. If they already have a folder they work from, adapt it instead of making a new one. `folder-triage` can inventory and restructure it.
+Every module gets its folder only if they picked it. Reference, Reference/Exemplars, Overrides, Proposals, LEARNINGS.md, print, 00 Inbox, and _build are always made. When the user has named an existing folder and said yes, add only the missing pieces, list each one before it is made, and move nothing. `folder-triage` can inventory and restructure it later, on its own request.
 
 Create the folders if a folder is already connected. Otherwise give the structure and ask them to create it. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `skills/folder-triage/scripts/` into `_build/`. Write `_build/folder_check_allow.txt` with `since: <today>`, a `root:` line for each top level folder, and an `alias:` line with the folder's path as the user's notes will spell it. Run `python _build/make_index.py` once.
 
