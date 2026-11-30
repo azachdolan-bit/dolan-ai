@@ -187,6 +187,11 @@ def main():
             fails.append("the OpenStreetMap credit line is missing or changed")
         if st.get("elements") != ["dates", "legend", "north", "scale", "title"]:
             fails.append(f"map elements missing: {st.get('elements')}")
+        for k, where in (("label_overlaps", "on the map"), ("phone_overlaps", "at phone width"), ("print_overlaps", "in print")):
+            if st.get(k) != 0:
+                fails.append(f"a grid or contour label overlaps the north arrow, the scale bar, the credit, or another label {where} ({st.get(k)})")
+        if st.get("labels_phone", 0) < 4:
+            fails.append("fewer than four grid labels at phone width")
         if st.get("view3d", 0) <= 1000:
             fails.append("the sand table view did not draw")
         if (st.get("canvas") or [0])[0] < 100:
