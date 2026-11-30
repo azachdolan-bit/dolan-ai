@@ -1,0 +1,12 @@
+{"title": "The map rescue", "size": "5x3",
+ "faces": [
+  {"lines": [
+   {"t": "0:25", "text": "The custodian heard the water in the basement at night and called"},
+   {"quote": "I could hear the water before I could see it."},
+   {"t": "0:00", "text": "Fragile first — heavy last"}
+  ]},
+  {"lines": [
+   {"quote": "save the oldest book first", "cite": "Handbook"},
+   {"t": "0:40", "text": "Your own shelf"}
+  ]}
+ ]}

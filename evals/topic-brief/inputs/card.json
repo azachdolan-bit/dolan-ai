@@ -1,0 +1,13 @@
+{"title": "The map rescue", "size": "5x3",
+ "faces": [
+  {"lines": [
+   {"t": "0:00", "text": "2140, custodian hears water"},
+   {"quote": "I could hear the water before I could see it.", "cite": "Branch notes, para 2"},
+   {"t": "0:25", "text": "Fragile first, heavy last"}
+  ]},
+  {"lines": [
+   {"quote": "move the most fragile items first and the heaviest items last", "cite": "Collections Care Basics, ch. 3"},
+   {"t": "0:51", "text": "Atlases last, no map lost"},
+   {"t": "1:10", "text": "Your own shelf, fragile first"}
+  ]}
+ ]}
