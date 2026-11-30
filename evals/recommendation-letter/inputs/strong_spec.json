@@ -1,0 +1,63 @@
+{
+ "letterhead": false,
+ "return_address": [
+  "17 Maple Hill Road",
+  "Larkfield, OR 97999"
+ ],
+ "date": "2026-12-01",
+ "recipient": [
+  "Scholarship Committee",
+  "Larkfield Garden Club",
+  "88 Elm Court",
+  "Larkfield, OR 97999"
+ ],
+ "subject": "Recommendation for the Horticulture Scholarship",
+ "salutation": "Dear Scholarship Committee:",
+ "paragraphs": [
+  "I recommend <PERSON> without reservation for the Larkfield Garden Club Horticulture Scholarship. I have supervised him as a page at the Maple Hill Branch Library since September 2024, and I see his work directly on each of his 3 shifts a week.",
+  "Of the 16 pages I have supervised in 9 years as branch manager, <PERSON> is the strongest at starting something on his own and seeing it through.",
+  "His interest in horticulture shows in what he built. In February 2025 he proposed a seed library for the branch, wrote the plan, and recruited 4 volunteers to sort donated seed. It opened in April 2025. Patrons checked out 340 seed packets in its first season, and 41 patrons returned seed they had saved from their own gardens.",
+  "He also serves the community that uses it. He taught 3 seed saving workshops at the branch, with 52 attendees in all.",
+  "On May 10, 2025, the forecast called for frost after closing. <PERSON> noticed the 60 seedling trays for the spring plant swap still on the patio, asked to stay, and moved every tray into the meeting room before we locked up. The swap went ahead 2 days later with every tray intact.",
+  "He plans to study horticulture in the fall. I expect him to bring the same habit of starting the work himself to his studies and to this community.",
+  "I would be glad to answer any questions about him. You can reach me at 555-0142 or sample@example.com."
+ ],
+ "close": "Sincerely,",
+ "name": "Avery Q. Sample",
+ "title_lines": [
+  "Branch Manager",
+  "Maple Hill Branch Library"
+ ],
+ "label": false,
+ "rec": {
+  "candidate": "<PERSON>",
+  "pronouns": "he",
+  "opportunity": "Larkfield Garden Club Horticulture Scholarship",
+  "strength": "without reservation",
+  "criteria": [
+   {
+    "name": "interest in horticulture",
+    "terms": [
+     "horticulture",
+     "seed library"
+    ]
+   },
+   {
+    "name": "community service",
+    "terms": [
+     "workshop",
+     "community"
+    ]
+   },
+   {
+    "name": "initiative",
+    "terms": [
+     "proposed",
+     "on his own"
+    ]
+   }
+  ],
+  "education_record_consent": false,
+  "circumstances_from_candidate": false
+ }
+}

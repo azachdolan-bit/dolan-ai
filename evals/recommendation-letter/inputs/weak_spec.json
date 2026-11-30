@@ -1,0 +1,67 @@
+{
+ "letterhead": false,
+ "return_address": [
+  "17 Maple Hill Road",
+  "Larkfield, OR 97999"
+ ],
+ "date": "2026-12-01",
+ "recipient": [
+  "Scholarship Committee",
+  "Larkfield Garden Club",
+  "88 Elm Court",
+  "Larkfield, OR 97999"
+ ],
+ "subject": "Recommendation for the Horticulture Scholarship",
+ "salutation": "Dear Scholarship Committee:",
+ "paragraphs": [
+  "It is my distinct honor and privilege to write for <PERSON>.",
+  "He is truly among the best students I have worked with, and he carries a 3.9 GPA. He is hardworking and dedicated.",
+  "She seems to get along with everyone, and her work at the desk is adequate.",
+  "Despite a difficult family situation at home — his mother was ill all spring — he never missed a shift.",
+  "He is an outstanding young man."
+ ],
+ "close": "Sincerely,",
+ "name": "Avery Q. Sample",
+ "title_lines": [
+  "Branch Manager",
+  "Maple Hill Branch Library"
+ ],
+ "label": false,
+ "rec": {
+  "candidate": "<PERSON>",
+  "pronouns": "he",
+  "opportunity": "Larkfield Garden Club Horticulture Scholarship",
+  "strength": "without reservation",
+  "criteria": [
+   {
+    "name": "interest in horticulture",
+    "terms": [
+     "horticulture",
+     "seed library"
+    ]
+   },
+   {
+    "name": "community service",
+    "terms": [
+     "workshop",
+     "community"
+    ]
+   },
+   {
+    "name": "initiative",
+    "terms": [
+     "proposed",
+     "on his own"
+    ]
+   },
+   {
+    "name": "knowledge of plants",
+    "terms": [
+     "botany"
+    ]
+   }
+  ],
+  "education_record_consent": false,
+  "circumstances_from_candidate": false
+ }
+}
