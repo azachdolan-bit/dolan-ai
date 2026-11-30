@@ -1,0 +1,21 @@
+{
+  "title": "Garden handbook",
+  "type": "flash",
+  "size": "wallet",
+  "mode": "sheet",
+  "duplex": true,
+  "font_pt": 12,
+  "cards": [
+    {"front": "Plot size?", "back": "10 feet by 12 feet", "locator": "Section 1"},
+    {"front": "Plot fee per season?", "back": "$35", "locator": "Section 1"},
+    {"front": "Plot fees are due by?", "back": "April 15", "locator": "Section 1"},
+    {"front": "When may you water?", "back": "only before 9 a.m. or after 6 p.m.", "locator": "Section 1"},
+    {"front": "New bed, step 2?", "back": "loosen the soil to 8 inches", "locator": "Section 2"},
+    {"front": "HOGS stands for?", "back": "Heat, Oxygen, Greens, Shredding", "locator": "Section 3"},
+    {"front": "Fresh, wet materials are?", "back": "Greens", "locator": "Section 3"},
+    {"front": "Dry, woody materials are?", "back": "Browns", "locator": "Section 3"},
+    {"front": "Turn the pile every?", "back": "14 days", "locator": "Section 3"},
+    {"front": "Finished pile center temperature?", "back": "140 degrees Fahrenheit", "locator": "Section 3"},
+    {"front": "What never goes in the bins?", "back": "meat or dairy", "locator": "Section 3"}
+  ]
+}
