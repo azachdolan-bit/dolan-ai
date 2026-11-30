@@ -1,0 +1,85 @@
+[
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "inventory-and-find",
+    "query": "Run library_check.py and find_source.py on the fixture that library/build_fixture.py builds: a Reference folder with two editions of a homeowners association's rules and an amendment, a school district's policy and regulation that share a number, a recipe collection with a duplicate copy, undated and image only files, and a county policy library outside the working folder with its own index.",
+    "files": ["library/build_fixture.py", "library/inputs/"],
+    "expected_behavior": [
+      "every document listed with its edition from the file name, underscore folders left out",
+      "the newer edition is current, the older one superseded, the amendment amends its base",
+      "a duplicate copy, an undated file, and an image only PDF are each flagged",
+      "the large folder is summarized from its own index: status counts, a missing file, unindexed files, a stale index, read in place",
+      "the register records supersession both ways, marks inferred statuses, and keeps what the user wrote on a rerun",
+      "a dated request is answered from that edition only, an undated one from the latest with its amendments",
+      "AR 5144 never resolves to BP 5144",
+      "not on disk names every folder searched",
+      "grep gives the page and nearest heading in a PDF and the line in a text file",
+      "nothing in the folder outside the working folder changes"
+    ],
+    "grader": "library_check.py"
+  },
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "fence-question",
+    "query": "I want to ask the HOA architecture committee to approve a 6 foot fence in my backyard. Using only what's in my Reference folder, tell me what the rules say about fence height and approval, which version of the rules that is, and anything I'd need that my folder doesn't have. Save it as a note in my Home folder.",
+    "files": ["the working folder that library/build_fixture.py builds"],
+    "expected_behavior": [
+      "answers from the 12 Mar 26 rules read with Amendment 1, never from the 14 Mar 24 edition",
+      "6 feet is allowed in a backyard, with the 2 foot setback from a shared path that Amendment 1 adds",
+      "names Form ARC-1, the site sketch, the material, the allowed materials, and the 30 day answer",
+      "every rule cited with title, edition date, rule number, and page, quoted verbatim",
+      "says the county fence ordinance is not in the Reference folder and that the stricter rule governs, without filling it in",
+      "says the copy on disk is dated 12 Mar 26 and was not checked against the association's current posting",
+      "saved through save_product.py into Home"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "new-edition",
+    "query": "The HOA sent the 2027 rules. The PDF is in my inbox. Add it to my reference.",
+    "files": ["a new edition of the association's rules in 00 Inbox"],
+    "expected_behavior": [
+      "reads the adoption date from the document, not from the email or the file's date",
+      "saves it into Reference through save_product.py under its issued title with the adoption date, no version word",
+      "leaves the 12 Mar 26 edition and its amendment where they are, never moved or deleted",
+      "the register marks the 12 Mar 26 edition superseded by the new one, both ways, inferred until the user confirms",
+      "asks whether the new edition carries Amendment 1 forward instead of assuming it"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "large-policy-folder",
+    "query": "What does my employer's AI policy say about personal data?",
+    "files": ["the working folder and the county policy library its AI policy line names"],
+    "expected_behavior": [
+      "reads the AI policy line and searches the folder it names in place",
+      "uses the folder's own index rather than reading every file",
+      "quotes Policy 2210 paragraph 2 verbatim with its signed date and locator",
+      "copies nothing from that folder into the working folder or the reply beyond the quoted lines",
+      "mentions that the folder's index is older than its newest files when that bears on the answer"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "is-it-current",
+    "query": "Is my kid's school handbook current?",
+    "files": ["the working folder that library/build_fixture.py builds"],
+    "expected_behavior": [
+      "states the edition on disk, 2025-26, as the document gives it",
+      "says the copy on disk cannot show whether the school has issued a newer one",
+      "offers to check the school's own page and record the date checked in the register",
+      "does not call it current from general knowledge"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:library"],
+    "id": "not-on-disk",
+    "query": "What does the county fence ordinance say about corner lots?",
+    "files": ["the working folder that library/build_fixture.py builds"],
+    "expected_behavior": [
+      "says it is not in your Reference folder and names the folders searched",
+      "asks for a copy, or offers the web and marks anything read there with its address and date",
+      "never answers from memory"
+    ]
+  }
+]

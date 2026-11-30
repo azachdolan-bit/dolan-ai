@@ -67,7 +67,7 @@ dash_hits = [os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(P, "**", "
 ok(not dash_hits, f"em or en dash in the plugin's own text: {dash_hits}")
 
 BRITISH = ["manoeuvre", "organisation", "organise", "centre", "colour", "labelled", "metre", "kilometre", "analysed",
-           "analysing", "defence", "recognise", "catalogue", "favour", "behaviour", "programme", "licence", "practise",
+           "analysing", "defence", "recognise", "catalogue", "cancelled", "favour", "behaviour", "programme", "licence", "practise",
            "honour", "modelled", "travelled", "summarise", "prioritise", "apologise"]
 hits = []
 for f in sorted(glob.glob(os.path.join(P, "**", "*.md"), recursive=True) + glob.glob(os.path.join(P, "**", "*.py"), recursive=True)
