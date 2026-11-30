@@ -1,0 +1,275 @@
+{
+ "_note": "Fictional example on an everyday subject. Its content is not to be taken into a real product. Copy only its shape.",
+ "mode": "walkthrough",
+ "title": "Backyard Compost Bin",
+ "subtitle": "Example — with a dash",
+ "score_label": "SCORE",
+ "good": "Correct",
+ "bad": "Not quite",
+ "seed": 20261129,
+ "skeleton": "1. What goes in: microbes turn scraps and yard waste into soil conditioner. Greens are wet, nitrogen. Browns are dry, carbon. No meat, dairy, or oily food\n2. Tending: 3 browns to 1 green by the bucket. At least 1 meter a side. Damp as a wrung out sponge. Turn every 10 days. 55 to 65 C in the center. Slows in winter\n3. Signs: ammonia = too many greens. Rotten eggs = too wet, turn it. Cold and dry = water and greens. Fruit flies = bury scraps. Dark, crumbly, forest smell = finished",
+ "excluded": [
+  {
+   "text": "fictional handout written for this example",
+   "reason": "document title line, not teaching text"
+  }
+ ],
+ "sections": [
+  {
+   "id": "map",
+   "title": "The map",
+   "eyebrow": "Start here",
+   "lede": "Three branches carry the whole handout.",
+   "map": {
+    "root": "Backyard compost",
+    "note": "Learn the three branches first.",
+    "branches": [
+     {
+      "label": "What goes in",
+      "sec": "what",
+      "leaves": [
+       "Greens are wet and rich in nitrogen",
+       "Browns are dry and rich in carbon",
+       "No meat, dairy, or oily food"
+      ]
+     },
+     {
+      "label": "Tending the pile",
+      "sec": "tend",
+      "leaves": [
+       "Three browns to one green",
+       "At least one meter a side",
+       "Turn every ten days"
+      ]
+     },
+     {
+      "label": "Reading the pile",
+      "sec": "signs",
+      "leaves": [
+       "Ammonia: too many greens",
+       "Rotten eggs: too wet",
+       "Forest floor smell: finished"
+      ]
+     }
+    ]
+   },
+   "quiz": [
+    {
+     "q": "Which branch covers smells and fruit flies?",
+     "o": [
+      "Reading the pile",
+      "What goes in",
+      "Tending the pile",
+      "Finished compost"
+     ],
+     "a": 0,
+     "e": "Every sign the pile gives sits under Reading the pile.",
+     "d": "easy"
+    }
+   ]
+  },
+  {
+   "id": "what",
+   "title": "What goes in",
+   "branch": "What goes in",
+   "eyebrow": "Chapter 1",
+   "lede": "Two kinds of material, and one list to keep out.",
+   "body": "Compost is food scraps and yard waste broken down by microbes into a dark soil conditioner.\n\n| Material | Feel | Rich in | Examples |\n|---|---|---|---|\n| Greens | Wet | Nitrogen | Vegetable peels, coffee grounds, fresh grass clippings |\n| Browns | Dry | Carbon | Fallen leaves, shredded cardboard, straw |\n\nGreens are wet materials rich in nitrogen, such as vegetable peels, coffee grounds, and fresh grass clippings. Browns are dry materials rich in carbon, such as fallen leaves, shredded cardboard, and straw.\n\n> TRAP: Meat, dairy, and oily food stay out of a home bin because they draw rats and raccoons.",
+   "quiz": [
+    {
+     "q": "Which material is a brown?",
+     "o": [
+      "Shredded cardboard",
+      "Coffee grounds",
+      "Vegetable peels",
+      "Fresh grass clippings"
+     ],
+     "a": 0,
+     "e": "Browns are dry and rich in carbon. Shredded cardboard is on that list."
+    },
+    {
+     "q": "What are greens rich in?",
+     "o": [
+      "Nitrogen",
+      "Carbon",
+      "Microbes",
+      "Straw"
+     ],
+     "a": 0,
+     "e": "Greens are wet materials rich in nitrogen.",
+     "d": "medium",
+     "src": "wet materials rich in nitrogen"
+    },
+    {
+     "q": "Why do meat and dairy stay out of a home bin?",
+     "o": [
+      "They draw rats and raccoons",
+      "They are too dry to break down",
+      "They are rich in carbon",
+      "They make the pile too cold"
+     ],
+     "a": 0,
+     "e": "The handout gives one reason: they draw rats and raccoons.",
+     "d": "hard"
+    }
+   ]
+  },
+  {
+   "id": "tend",
+   "title": "Tending the pile",
+   "branch": "Tending the pile",
+   "eyebrow": "Chapter 2",
+   "lede": "A ratio, a size, water, and air.",
+   "body": "Mix three buckets of browns for every one bucket of greens.\n\n> KEY NUMBER: A pile needs to be at least one meter on each side to hold enough heat.\n\n- Keep the pile as damp as a wrung out sponge.\n- Turn the pile with a garden fork once every ten days to let air into the middle.\n\nAn active pile heats to between 55 and 65 degrees Celsius in its center.",
+   "quiz": [
+    {
+     "q": "What ratio of browns to greens does the handout give?",
+     "o": [
+      "Three buckets of browns to one of greens",
+      "One bucket of browns to three of greens",
+      "Equal buckets of each",
+      "Two buckets of browns to one of greens"
+     ],
+     "a": 0,
+     "e": "Mix three buckets of browns for every one bucket of greens.",
+     "d": "medium",
+     "src": "three buckets of browns for every one bucket of greens"
+    },
+    {
+     "q": "How large must a pile be to hold enough heat?",
+     "o": [
+      "At least one meter on each side",
+      "At least half a meter on each side",
+      "At least two meters on each side",
+      "Any size, if it is turned"
+     ],
+     "a": 0,
+     "e": "At least one meter on each side.",
+     "d": "medium"
+    },
+    {
+     "q": "How often is the pile turned?",
+     "o": [
+      "Once every ten days",
+      "Once every day",
+      "Once every thirty days",
+      "Only in spring"
+     ],
+     "a": 0,
+     "e": "Turn it with a garden fork once every ten days.",
+     "d": "medium"
+    },
+    {
+     "q": "What temperature does an active pile reach in its center?",
+     "o": [
+      "Between 55 and 65 degrees Celsius",
+      "Between 25 and 35 degrees Celsius",
+      "Between 75 and 85 degrees Celsius",
+      "Below 10 degrees Celsius"
+     ],
+     "a": 0,
+     "e": "An active pile heats to between 55 and 65 degrees Celsius.",
+     "d": "medium"
+    },
+    {
+     "q": "What should be added to a pile in winter?",
+     "o": [
+      "A heated cover",
+      "More greens",
+      "More browns",
+      "Water"
+     ],
+     "a": 0,
+     "e": "Invented, the handout never says this.",
+     "d": "medium"
+    }
+   ]
+  },
+  {
+   "id": "signs",
+   "title": "Reading the pile",
+   "branch": "Reading the pile",
+   "eyebrow": "Chapter 3",
+   "lede": "Five signs, five actions.",
+   "body": "| Sign | Meaning | Action |\n|---|---|---|\n| Ammonia smell | Too many greens | Mix in more browns |\n| Rotten egg smell | Too wet and short of air | Turn it and add dry leaves |\n| Cold and dry | Not enough water or greens | Add water and a fresh layer of greens |\n| Fruit flies | Food scraps are exposed | Bury them under a layer of browns |\n| Dark, crumbly, forest floor smell | Finished | Spread it |\n\nA smell of ammonia means there are too many greens, so mix in more browns. A smell of rotten eggs means the pile is too wet and short of air, so turn it and add dry leaves. A pile that stays cold and dry needs water and a fresh layer of greens. Fruit flies around the bin mean food scraps are exposed, so bury them under a layer of browns. Finished compost is dark, crumbly, and smells like a forest floor, and it is ready to spread.",
+   "quiz": [
+    {
+     "q": "The pile smells of ammonia. What is the fix?",
+     "o": [
+      "Mix in more browns",
+      "Add more greens",
+      "Add water",
+      ""
+     ],
+     "a": 0,
+     "e": "Ammonia means too many greens, so mix in more browns.",
+     "d": "medium"
+    },
+    {
+     "q": "The pile smells of rotten eggs. What does that mean?",
+     "o": [
+      "It is too wet and short of air",
+      "It has too many browns",
+      "It is finished",
+      "It is too cold"
+     ],
+     "a": 0,
+     "e": "Rotten eggs means too wet and short of air.",
+     "d": "medium",
+     "src": "too wet and short of air"
+    },
+    {
+     "q": "Fruit flies circle the bin. What does the handout say to do?",
+     "o": [
+      "Bury the scraps under a layer of browns",
+      "Turn the pile and add water",
+      "Add a fresh layer of greens",
+      "Spread the compost"
+     ],
+     "a": 0,
+     "e": "Fruit flies mean exposed scraps, so bury them under browns.",
+     "d": "hard",
+     "src": "bury them under a layer of browns"
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "title": "Final check",
+   "eyebrow": "Everything",
+   "lede": "Mixed questions from every branch.",
+   "final": true,
+   "body": "Answer without looking back.",
+   "quiz": [
+    {
+     "q": "A pile stays cold and dry. What does it need?",
+     "o": [
+      "Water and a fresh layer of greens",
+      "More browns",
+      "Turning and dry leaves",
+      "Nothing until spring"
+     ],
+     "a": 0,
+     "e": "Cold and dry needs water and greens.",
+     "d": "medium",
+     "src": "needs water and a fresh layer of greens"
+    },
+    {
+     "q": "Which describes finished compost?",
+     "o": [
+      "Dark, crumbly, and smells like a forest floor",
+      "Wet, and smells of ammonia",
+      "Dry, and smells of rotten eggs",
+      "Hot, between 55 and 65 degrees Celsius"
+     ],
+     "a": 0,
+     "e": "Finished compost is dark, crumbly, and smells like a forest floor.",
+     "d": "medium",
+     "src": "dark, crumbly, and smells like a forest floor"
+    }
+   ]
+  }
+ ],
+ "quiz": [],
+ "scenarios": []
+}
