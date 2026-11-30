@@ -1,0 +1,251 @@
+{
+ "title": "Maple Street Community Garden handbook",
+ "sources": [
+  "source.md"
+ ],
+ "items": [
+  {
+   "id": "N1",
+   "kind": "numbers",
+   "cue": "Plot size?",
+   "answer": "10 feet by 12 feet",
+   "source_line": "Each plot measures 10 feet by 12 feet.",
+   "locator": "Section 1, para 1"
+  },
+  {
+   "id": "N2",
+   "kind": "numbers",
+   "cue": "Plot fee per season?",
+   "answer": "$35",
+   "source_line": "Plot fees are $35 per season, due by April 15.",
+   "locator": "Section 1, para 1"
+  },
+  {
+   "id": "N3",
+   "kind": "numbers",
+   "cue": "Plot fees are due by what date?",
+   "answer": "April 15",
+   "source_line": "Plot fees are $35 per season, due by April 15.",
+   "locator": "Section 1, para 1"
+  },
+  {
+   "id": "L1",
+   "kind": "list",
+   "cue": "Name the four plot rules.",
+   "answer": [
+    "keep paths clear",
+    "water only before 9 a.m. or after 6 p.m.",
+    "label every row",
+    "remove weeds weekly"
+   ],
+   "ordered": false,
+   "source_line": "The four plot rules are: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, and remove weeds weekly.",
+   "locator": "Section 1, para 2"
+  },
+  {
+   "id": "L1.1",
+   "kind": "list",
+   "parent": "L1",
+   "position": 1,
+   "cue": "Plot rules: keep paths ___, water only before 9 a.m. or after 6 p.m., label every row, remove weeds weekly.",
+   "answer": "keep paths clear",
+   "source_line": "The four plot rules are: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, and remove weeds weekly.",
+   "locator": "Section 1, para 2"
+  },
+  {
+   "id": "L1.2",
+   "kind": "list",
+   "parent": "L1",
+   "position": 2,
+   "cue": "Plot rules: keep paths clear, ___, label every row, remove weeds weekly.",
+   "answer": "water only before 9 a.m. or after 6 p.m.",
+   "source_line": "The four plot rules are: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, and remove weeds weekly.",
+   "locator": "Section 1, para 2"
+  },
+  {
+   "id": "L1.3",
+   "kind": "list",
+   "parent": "L1",
+   "position": 3,
+   "cue": "Plot rules: keep paths clear, water only before 9 a.m. or after 6 p.m., ___, remove weeds weekly.",
+   "answer": "label every row",
+   "source_line": "The four plot rules are: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, and remove weeds weekly.",
+   "locator": "Section 1, para 2"
+  },
+  {
+   "id": "L1.4",
+   "kind": "list",
+   "parent": "L1",
+   "position": 4,
+   "cue": "Plot rules: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, ___.",
+   "answer": "remove weeds weekly",
+   "source_line": "The four plot rules are: keep paths clear, water only before 9 a.m. or after 6 p.m., label every row, and remove weeds weekly.",
+   "locator": "Section 1, para 2"
+  },
+  {
+   "id": "S1",
+   "kind": "sequence",
+   "cue": "Open a new bed: the five steps in order.",
+   "answer": [
+    "clear the sod",
+    "loosen the soil to 8 inches",
+    "mix in 2 inches of compost",
+    "rake the surface level",
+    "water deeply"
+   ],
+   "ordered": true,
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "S1.1",
+   "kind": "sequence",
+   "parent": "S1",
+   "position": 1,
+   "cue": "New bed, step 1?",
+   "answer": "clear the sod",
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "S1.2",
+   "kind": "sequence",
+   "parent": "S1",
+   "position": 2,
+   "cue": "New bed, step 2?",
+   "answer": "loosen the soil to 8 inches",
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "S1.3",
+   "kind": "sequence",
+   "parent": "S1",
+   "position": 3,
+   "cue": "New bed, step 3?",
+   "answer": "mix in 2 inches of compost",
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "S1.4",
+   "kind": "sequence",
+   "parent": "S1",
+   "position": 4,
+   "cue": "New bed, step 4?",
+   "answer": "rake the surface level",
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "S1.5",
+   "kind": "sequence",
+   "parent": "S1",
+   "position": 5,
+   "cue": "New bed, step 5?",
+   "answer": "water deeply",
+   "source_line": "Prepare a new bed in this order: clear the sod, loosen the soil to 8 inches, mix in 2 inches of compost, rake the surface level, then water deeply.",
+   "locator": "Section 2"
+  },
+  {
+   "id": "A1",
+   "kind": "acronym",
+   "cue": "HOGS stands for?",
+   "answer": [
+    "Heat",
+    "Oxygen",
+    "Greens",
+    "Shredding"
+   ],
+   "ordered": true,
+   "source_line": "The garden uses the HOGS rule for the compost bins: Heat, Oxygen, Greens, Shredding.",
+   "locator": "Section 3, para 1"
+  },
+  {
+   "id": "A1.1",
+   "kind": "acronym",
+   "parent": "A1",
+   "position": 1,
+   "cue": "HOGS: H?",
+   "answer": "Heat",
+   "source_line": "The garden uses the HOGS rule for the compost bins: Heat, Oxygen, Greens, Shredding.",
+   "locator": "Section 3, para 1"
+  },
+  {
+   "id": "A1.2",
+   "kind": "acronym",
+   "parent": "A1",
+   "position": 2,
+   "cue": "HOGS: O?",
+   "answer": "Oxygen",
+   "source_line": "The garden uses the HOGS rule for the compost bins: Heat, Oxygen, Greens, Shredding.",
+   "locator": "Section 3, para 1"
+  },
+  {
+   "id": "A1.3",
+   "kind": "acronym",
+   "parent": "A1",
+   "position": 3,
+   "cue": "HOGS: G?",
+   "answer": "Greens",
+   "source_line": "The garden uses the HOGS rule for the compost bins: Heat, Oxygen, Greens, Shredding.",
+   "locator": "Section 3, para 1"
+  },
+  {
+   "id": "A1.4",
+   "kind": "acronym",
+   "parent": "A1",
+   "position": 4,
+   "cue": "HOGS: S?",
+   "answer": "Shredding",
+   "source_line": "The garden uses the HOGS rule for the compost bins: Heat, Oxygen, Greens, Shredding.",
+   "locator": "Section 3, para 1"
+  },
+  {
+   "id": "D1",
+   "kind": "distinction",
+   "cue": "Greens or browns: fresh, wet materials such as vegetable scraps?",
+   "answer": "Greens",
+   "pair": "D2",
+   "source_line": "Greens are fresh, wet materials such as vegetable scraps and grass clippings.",
+   "locator": "Section 3, para 2"
+  },
+  {
+   "id": "D2",
+   "kind": "distinction",
+   "cue": "Greens or browns: dry, woody materials such as dead leaves?",
+   "answer": "Browns",
+   "pair": "D1",
+   "source_line": "Browns are dry, woody materials such as dead leaves and cardboard.",
+   "locator": "Section 3, para 2"
+  },
+  {
+   "id": "T1",
+   "kind": "statement",
+   "cue": "Never put ___ in the compost bins.",
+   "answer": "meat or dairy",
+   "source_line": "Never put meat or dairy in the compost bins.",
+   "locator": "Section 3, para 3"
+  },
+  {
+   "id": "N4",
+   "kind": "numbers",
+   "cue": "Turn the compost pile every how many days?",
+   "answer": "14 days",
+   "source_line": "Turn the pile every 14 days.",
+   "locator": "Section 3, para 4"
+  },
+  {
+   "id": "N5",
+   "kind": "numbers",
+   "cue": "Center temperature of a finished pile?",
+   "answer": "140 degrees Fahrenheit",
+   "accept": [
+    "140 F",
+    "140 degrees F"
+   ],
+   "source_line": "A finished pile reaches 140 degrees Fahrenheit at its center.",
+   "locator": "Section 3, para 4"
+  }
+ ]
+}
