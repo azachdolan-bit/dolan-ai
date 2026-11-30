@@ -1,0 +1,55 @@
+{
+ "title": "Spring update",
+ "script": "garden-club-script.md",
+ "slides": [
+  {
+   "section": "Welcome",
+   "kind": "title",
+   "title": "Spring update",
+   "subtitle": "Maple Street Garden Club"
+  },
+  {
+   "section": "Plot fees",
+   "title": "Plot fees rise in March",
+   "bullets": [
+    "Water bill up 18 percent last year",
+    "Two plots: $75 for both"
+   ],
+   "figure": {
+    "value": "$40",
+    "label": "a season, was $35"
+   }
+  },
+  {
+   "section": "The new sign up page",
+   "title": "Sign up online by March 1",
+   "bullets": [
+    "Pick your plot on the map",
+    "Pay the fee, get an email back",
+    "Paper forms still at the shed"
+   ],
+   "image": {
+    "file": "signup-map.png",
+    "alt": "The plot map on the club's sign up page, with open, taken, and picked plots",
+    "source": "Screenshot of the plot map on the club's online sign up page, cropped, taken by the speaker"
+   }
+  },
+  {
+   "section": "Work day",
+   "title": "We need 20 volunteers on Saturday, April 12",
+   "bullets": [
+    "9 a.m. to noon",
+    "Spread mulch, fix the compost bins",
+    "Bring gloves, lunch on the club"
+   ]
+  },
+  {
+   "section": "Close",
+   "title": "See you on April 12",
+   "bullets": [
+    "$40 a plot",
+    "Sign up online by March 1"
+   ]
+  }
+ ]
+}

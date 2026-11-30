@@ -1,0 +1,58 @@
+{
+ "title": "Elm Park safety meeting",
+ "script": "safety-meeting-script.md",
+ "slides": [
+  {
+   "section": "Opening",
+   "kind": "title",
+   "title": "Car break-ins on our three blocks",
+   "subtitle": "Elm Park neighborhood safety meeting"
+  },
+  {
+   "section": "What happened",
+   "title": "Break-ins went from 4 in August to 11 in October",
+   "bullets": [
+    "Elm, Birch, and Cedar",
+    "Almost all: unlocked cars",
+    "Bags or phones on the seat"
+   ],
+   "bars": [
+    {
+     "label": "August",
+     "value": "4"
+    },
+    {
+     "label": "October",
+     "value": "11"
+    }
+   ]
+  },
+  {
+   "section": "What helps",
+   "title": "Three things help the most",
+   "bullets": [
+    "Lock your car every night",
+    "Take bags, phones, and chargers inside",
+    "Porch lights on, dusk to dawn"
+   ]
+  },
+  {
+   "section": "How to report",
+   "title": "Report every break-in",
+   "bullets": [
+    "Happening now: call 911",
+    "After the fact: the city's online report form",
+    "Report even when nothing was taken"
+   ]
+  },
+  {
+   "section": "Next steps",
+   "title": "One contact person on each block",
+   "bullets": [
+    "Sign the sheet by the door",
+    "Next meeting: January 15, 7 p.m.",
+    "Library community room"
+   ]
+  }
+ ]
+}
