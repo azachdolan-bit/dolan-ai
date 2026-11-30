@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#1b1f24;--muted:#4f5863;--bg:#f5f6f4;--card:#fff;--line:#c9ced3;--accent:#1d4e89;--good:#1e6b34;--goodbg:#e6f3e9;--bad:#9b1c1c;--badbg:#fbeaea;--coach:#eef3fb;--warn:#7a4b00;--warnbg:#fff4dc}
+*{box-sizing:border-box}
+html,body{color:var(--ink);margin:0;background:var(--bg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--accent);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+header h1{font-size:18px;margin:0;flex:1 1 220px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{background:#fff;color:var(--accent);border:2px solid #fff;border-radius:6px;padding:6px 12px;font:600 15px system-ui,sans-serif;min-height:40px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:#ffd34d;border-color:#ffd34d;color:#1b1f24}
+.modes button:disabled{opacity:.7;cursor:not-allowed;border-style:dashed}
+.meter{display:flex;gap:10px;align-items:center;font:700 16px ui-monospace,Consolas,monospace}
+.meter span{background:#0f2f55;border-radius:6px;padding:4px 10px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.stage{font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+#situation{font-size:18px;margin:4px 0 8px}
+#question{font-weight:700;margin:0 0 10px}
+#options{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#options button{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:8px;padding:10px 12px;min-height:48px;font:16px/1.4 system-ui,sans-serif;color:var(--ink);cursor:pointer;display:flex;gap:10px}
+#options button .k{font-weight:700;color:var(--muted);min-width:1.4em}
+#options button:hover:not(:disabled){border-color:var(--accent)}
+#options button.answer{border-color:var(--good);background:var(--goodbg)}
+#options button.chosen-bad{border-color:var(--bad);background:var(--badbg)}
+#options button:disabled{cursor:default;opacity:.9}
+#options .badge{margin-left:auto;font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:center}
+#options .answer .badge{background:var(--good);color:#fff}
+#options .chosen-bad .badge{background:var(--bad);color:#fff}
+.fb.src{background:#f4f6f8;border-left:5px solid var(--line)}
+.yours{color:var(--bad);font-weight:700}
+button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.coach{background:var(--coach);border-left:5px solid var(--accent);border-radius:8px;padding:10px 14px;margin:12px 0 0}
+.coach h3,.fb h3{margin:0 0 4px;font-size:16px}
+.quote{margin:6px 0;padding-left:10px;border-left:3px solid var(--line);font-style:italic}
+.loc{font-size:14px;color:var(--muted)}
+.fb{border-radius:8px;padding:10px 14px;margin-top:12px}
+.fb.good{background:var(--goodbg);border-left:5px solid var(--good)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;font:600 16px system-ui,sans-serif;cursor:pointer}
+.btn.sec{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+.clocks button{background:#fff;border:2px solid var(--line);border-radius:8px;padding:10px;min-height:48px;font:15px system-ui,sans-serif;cursor:pointer;text-align:left}
+.clocks button[aria-pressed="true"]{border-color:var(--accent);background:var(--coach);font-weight:700}
+.big{font-size:34px;font-weight:800;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-weight:700}
+#review{padding-left:20px}
+#review li{margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1f24;color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.invented{background:var(--warnbg);color:var(--warn);padding:8px 16px;font-weight:700;text-align:center}
+footer{max-width:860px;margin:0 auto;padding:4px 16px 28px;font-size:14px;color:var(--muted)}
+footer p{margin:4px 0}
+.label{font-weight:700}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){html,body{font-size:16px}header h1{font-size:16px}.big{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+__INVENTED__
+<header>
+<h1 id="title"></h1>
+<div class="modes" role="group" aria-label="Mode">
+<button type="button" data-mode="coached" aria-pressed="true">Coached</button>
+<button type="button" data-mode="timed" aria-pressed="false" disabled>Timed</button>
+</div>
+<div class="meter"><span id="clock" hidden aria-label="Time left">0:00</span><span id="scorebox" hidden><span class="sr">Score </span><b id="score">0</b> <small id="level"></small></span></div>
+</header>
+<main>
+<section class="card" id="setup" hidden aria-labelledby="setup-h">
+<h2 id="setup-h">Timed round</h2>
+<p id="setup-text"></p>
+<p><b>Choose the clock before you start.</b> The clock stops while you read the feedback.</p>
+<div class="clocks" role="group" aria-label="Clock">
+<button type="button" data-clock="1" aria-pressed="true"></button>
+<button type="button" data-clock="2" aria-pressed="false"></button>
+<button type="button" data-clock="10" aria-pressed="false"></button>
+<button type="button" data-clock="off" aria-pressed="false">Off: no clock and no time bonus</button>
+</div>
+<div class="row"><button type="button" class="btn" id="start">Start the timed round</button></div>
+</section>
+<section class="card" id="card" hidden aria-labelledby="question">
+<div class="tags"><span class="stage" id="stage"></span><span id="progress"></span><span id="section"></span></div>
+<p id="situation"></p>
+<h2 id="question"></h2>
+<ul id="options" aria-label="Options"></ul>
+<div class="row"><button type="button" class="btn sec" id="hintbtn" hidden>Show a hint</button></div>
+<div class="coach" id="coach" hidden></div>
+<div id="fb" aria-live="polite"></div>
+<div class="row"><button type="button" class="btn" id="next" hidden>Next</button></div>
+</section>
+<section class="card" id="results" hidden aria-labelledby="res-h" tabindex="-1">
+<h2 id="res-h"></h2>
+<div id="res-body"></div>
+<div class="row"><button type="button" class="btn" id="again" hidden>Play timed again</button><button type="button" class="btn sec" id="recoach">Coached again</button><button type="button" class="btn sec" id="unlock" hidden>Unlock timed mode now</button></div>
+</section>
+<section class="card" id="intro" aria-labelledby="intro-h">
+<h2 id="intro-h">How this works</h2>
+<p><b>Coached</b> comes first. No clock and no score. The first decisions are worked for you, the middle ones offer a hint, and the last ones are yours alone. A wrong pick shows where the source covers it, and you try again.</p>
+<p><b>Timed</b> opens after one coached run. One try per decision, points for each right answer, and a bonus for time left on the standard clock.</p>
+<p>Number keys pick an option. Every answer shows the source line it comes from.</p>
+<div class="row"><button type="button" class="btn" id="begin">Start coached</button><button type="button" class="btn sec" id="unlock2">Skip to timed</button></div>
+</section>
+</main>
+<footer id="foot">__LABEL__</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="spec" type="application/json">__SPEC__</script>
+<script>
+(function () {
+  "use strict";
+  var S = JSON.parse(document.getElementById("spec").textContent);
+  var N = S.steps.length;
+  var KEY = "trainer-game:" + S.title;
+  var $ = function (id) { return document.getElementById(id); };
+  var SRC = {};
+  S.sources.forEach(function (s) { SRC[s.id] = s; });
+
+  function stages(n) {
+    var w = Math.ceil(n / 3), rest = n - w, h = Math.ceil(rest / 2), out = [];
+    for (var i = 0; i < n; i++) out.push(i < w ? "worked" : i < w + h ? "hint" : "alone");
+    return out;
+  }
+  var STAGES = stages(N);
+  var STAGE_NAME = { worked: "Worked example", hint: "Hint available", alone: "On your own", timed: "Timed" };
+
+  function levelFor(total) {
+    var name = S.scoring.levels[0][1];
+    S.scoring.levels.forEach(function (l) { if (total >= l[0]) name = l[1]; });
+    return name;
+  }
+  function scoreRound(picks, usedMs, factor) {
+    var c = 0, w = 0;
+    S.steps.forEach(function (s, i) { if (picks[i] === null) return; if (picks[i] === s.answer) c++; else w++; });
+    var missed = N - c - w;
+    var used = Math.round(usedMs / 100) / 10;
+    var expired = factor !== null && used >= S.scoring.time_limit * factor;
+    var left = Math.floor(S.scoring.time_limit - used + 1e-9);
+    var full = (factor !== null && !expired && missed === 0) ? S.scoring.time_bonus * Math.max(0, left) : 0;
+    var bonus = Math.floor(full * c / N);
+    var raw = c * S.scoring.correct + w * S.scoring.wrong + bonus;
+    var total = Math.max(0, raw);
+    return { total: total, correct: c, wrong: w, missed: missed, bonus: bonus, expired: expired, level: levelFor(total) };
+  }
+
+  var st = { mode: "coached", i: 0, picks: [], order: [], factor: 1, usedMs: 0, openAt: null, timer: null, unlocked: false, running: 0, live: false };
+  try { st.unlocked = localStorage.getItem(KEY) === "unlocked"; } catch (e) { st.unlocked = false; }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function now() { return Date.now(); }
+  function show(id, on) { $(id).hidden = !on; }
+  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function toast(t) { var x = $("toast"); x.textContent = t; x.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function () { x.classList.remove("show"); }, 1800); }
+
+  function sourceBlock(s, lead, cls) {
+    var box = el("div", cls);
+    box.appendChild(el("h3", null, lead));
+    box.appendChild(el("p", null, s.rule));
+    box.appendChild(el("p", "quote", "“" + s.evidence + "”"));
+    var src = SRC[s.source] || {};
+    box.appendChild(el("p", "loc", (src.title || s.source) + ", " + s.locator));
+    return box;
+  }
+
+  function where(s) {
+    return s.locator.toLowerCase().indexOf(s.section.toLowerCase()) === 0 ? s.locator : s.section + ", " + s.locator;
+  }
+  function mark(b, cls, text) {
+    if (!b) return;
+    b.classList.add(cls);
+    var old = b.querySelector(".badge"); if (old) old.remove();
+    b.appendChild(el("span", "badge", text));
+  }
+
+  function setMode(m) {
+    st.mode = m;
+    document.querySelectorAll("[data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === m)); });
+    var t = document.querySelector('[data-mode="timed"]');
+    t.disabled = !st.unlocked;
+    t.title = st.unlocked ? "" : "Opens after one coached run";
+  }
+
+  function stopClock() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
+  function hideAll() { ["setup", "card", "results", "intro"].forEach(function (id) { show(id, false); }); }
+
+  function startCoached() {
+    stopClock(); hideAll(); setMode("coached");
+    st.i = 0; st.live = true;
+    show("clock", false); show("scorebox", false);
+    render();
+  }
+
+  function render() {
+    var s = S.steps[st.i];
+    var timed = st.mode === "timed";
+    var stage = timed ? "timed" : STAGES[st.i];
+    var card = $("card");
+    st.misses = 0;
+    card.dataset.step = s.id; card.dataset.stage = stage;
+    $("stage").textContent = STAGE_NAME[stage];
+    $("progress").textContent = "Decision " + (st.i + 1) + " of " + N;
+    $("section").textContent = s.section;
+    $("situation").textContent = s.situation;
+    $("question").textContent = s.question;
+    var ul = $("options"); ul.textContent = "";
+    var order = timed ? st.order[st.i] : s.options.map(function (_, k) { return k; });
+    order.forEach(function (k, pos) {
+      var li = el("li"), b = el("button");
+      b.type = "button"; b.dataset.opt = String(k);
+      b.appendChild(el("span", "k", String(pos + 1)));
+      b.appendChild(el("span", "t", s.options[k]));
+      b.addEventListener("click", function () { pick(k); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $("fb").textContent = ""; $("coach").textContent = ""; show("coach", false);
+    show("next", false); show("hintbtn", stage === "hint");
+    if (stage === "worked") {
+      var c = $("coach");
+      c.appendChild(el("h3", null, "Worked example: how to answer from the source"));
+      c.appendChild(el("p", null, "Look in " + s.section + "." + (s.think ? " " + s.think : "")));
+      c.appendChild(el("p", "quote", "“" + s.evidence + "”"));
+      c.appendChild(el("p", "loc", ((SRC[s.source] || {}).title || s.source) + ", " + s.locator));
+      c.appendChild(el("p", null, "So: " + s.rule + " Pick the option that matches."));
+      show("coach", true);
+      mark(ul.querySelector('[data-opt="' + s.answer + '"]'), "answer", "Source says");
+    }
+    show("card", true);
+    var first = ul.querySelector("button"); if (first) first.focus({ preventScroll: true });
+    if (timed) st.openAt = now();
+  }
+
+  function hint() {
+    var s = S.steps[st.i], c = $("coach");
+    c.textContent = "";
+    c.appendChild(el("h3", null, "Hint"));
+    c.appendChild(el("p", null, "Look in " + where(s) + "." + (s.think ? " " + s.think : "")));
+    show("coach", true); show("hintbtn", false);
+    $("stage").textContent = "Hint shown";
+  }
+
+  function pick(k) {
+    if (!st.live) return;
+    var s = S.steps[st.i];
+    var b = $("options").querySelector('[data-opt="' + k + '"]');
+    if (!b || b.disabled) return;
+    var fb = $("fb");
+    if (st.mode === "coached") {
+      if (k === s.answer) {
+        $("options").querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+        mark(b, "answer", "Right");
+        fb.textContent = ""; fb.appendChild(sourceBlock(s, "Right.", "fb good"));
+        show("next", true); $("next").focus({ preventScroll: true });
+      } else {
+        b.disabled = true; mark(b, "chosen-bad", "Not this one");
+        st.misses = (st.misses || 0) + 1;
+        fb.textContent = "";
+        if (st.misses >= 2) {
+          var sb = sourceBlock(s, "Not this one. Here is what the source says. Pick the option that matches.", "fb bad");
+          sb.appendChild(el("p", null, "The source covers this in " + where(s) + "."));
+          fb.appendChild(sb);
+        } else {
+          var box = el("div", "fb bad");
+          box.appendChild(el("h3", null, "Not this one. Try again."));
+          box.appendChild(el("p", null, "The source covers this in " + where(s) + "." + (s.think ? " " + s.think : "")));
+          fb.appendChild(box);
+        }
+      }
+      return;
+    }
+    if (st.picks[st.i] !== null || st.openAt === null) return;
+    st.usedMs += now() - st.openAt; st.openAt = null;
+    st.picks[st.i] = k;
+    var right = k === s.answer;
+    var before = levelFor(Math.max(0, st.running));
+    st.running += right ? S.scoring.correct : S.scoring.wrong;
+    $("options").querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+    mark($("options").querySelector('[data-opt="' + s.answer + '"]'), "answer", right ? "Your pick: right" : "Right answer");
+    if (!right) mark(b, "chosen-bad", "Your pick: wrong");
+    fb.textContent = "";
+    fb.appendChild(sourceBlock(s, right ? "Right. +" + S.scoring.correct : "Not this one. " + (S.scoring.wrong ? S.scoring.wrong : "No points") + ". The right answer: " + s.options[s.answer], right ? "fb good" : "fb bad"));
+    fb.appendChild(el("p", "loc", "The clock is stopped while you read."));
+    updateMeter();
+    var after = levelFor(Math.max(0, st.running));
+    toast(right ? "+" + S.scoring.correct : String(S.scoring.wrong));
+    if (after !== before && Math.max(0, st.running) > 0) setTimeout(function () { toast("Level: " + after); }, 900);
+    show("next", true); $("next").focus({ preventScroll: true });
+  }
+
+  function next() {
+    if (!st.live) return;
+    if (st.mode === "timed" && st.picks[st.i] === null) return;
+    if (st.i + 1 >= N) { finish(false); return; }
+    st.i++; render();
+  }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function setupTimed() {
+    if (!st.unlocked) return;
+    stopClock(); hideAll(); setMode("timed"); st.live = false;
+    show("clock", false); show("scorebox", false);
+    show("setup", true);
+    $("start").focus({ preventScroll: true });
+  }
+
+  function limitMs() { return st.factor === null ? Infinity : S.scoring.time_limit * st.factor * 1000; }
+  function usedNow() { return st.usedMs + (st.openAt === null ? 0 : now() - st.openAt); }
+  function updateMeter() {
+    $("score").textContent = String(Math.max(0, st.running));
+    $("level").textContent = levelFor(Math.max(0, st.running));
+    $("clock").textContent = st.factor === null ? "no clock" : fmt((limitMs() - usedNow()) / 1000);
+  }
+  function tick() {
+    if (!st.live || st.mode !== "timed") return;
+    if (usedNow() >= limitMs()) { st.usedMs = limitMs(); st.openAt = null; finish(true); return; }
+    updateMeter();
+  }
+
+  function startTimed() {
+    hideAll(); st.mode = "timed"; st.live = true;
+    st.i = 0; st.usedMs = 0; st.openAt = null; st.running = 0;
+    st.picks = S.steps.map(function () { return null; });
+    st.order = S.steps.map(function (s) { return shuffle(s.options.map(function (_, k) { return k; })); });
+    show("clock", true); show("scorebox", true);
+    render(); updateMeter();
+    stopClock(); st.timer = setInterval(tick, 100);
+  }
+
+  function finish(expired) {
+    stopClock(); st.live = false;
+    hideAll();
+    var r = $("results"), h = $("res-h"), body = $("res-body");
+    body.textContent = "";
+    if (st.mode === "coached") {
+      st.unlocked = true;
+      try { localStorage.setItem(KEY, "unlocked"); } catch (e) { /* storage blocked: unlocked for this visit */ }
+      setMode("coached");
+      r.dataset.kind = "coached";
+      h.textContent = "Coached run complete";
+      body.appendChild(el("p", null, "You worked through all " + N + " decisions. Timed mode is open."));
+      show("again", true); $("again").textContent = "Start timed mode";
+      show("unlock", false);
+    } else {
+      var res = scoreRound(st.picks, st.usedMs, st.factor);
+      r.dataset.kind = "timed";
+      h.textContent = res.expired ? "Time is up" : "Round complete";
+      if (res.expired) { var w = el("p", "warnbox", "Time is up. Decisions not reached count as missed."); w.id = "expired"; body.appendChild(w); }
+      var big = el("p", "big"); big.appendChild(document.createTextNode("Score ")); var fs = el("span", null, String(res.total)); fs.id = "final-score"; big.appendChild(fs); body.appendChild(big);
+      var lv = el("p"); lv.appendChild(document.createTextNode("Level: ")); var fl = el("b", null, res.level); fl.id = "final-level"; lv.appendChild(fl); body.appendChild(lv);
+      var stats = el("div", "stats");
+      [["Right", "final-correct", res.correct], ["Wrong", "final-wrong", res.wrong], ["Missed", "final-missed", res.missed], ["Time bonus", "final-bonus", res.bonus]].forEach(function (x) {
+        var p = el("span"); p.appendChild(document.createTextNode(x[0] + ": ")); var v = el("b", null, String(x[2])); v.id = x[1]; p.appendChild(v); stats.appendChild(p);
+      });
+      body.appendChild(stats);
+      body.appendChild(el("p", "loc", "Clock: " + (st.factor === null ? "off" : st.factor === 1 ? "standard" : st.factor + " times") + ". Time used: " + (Math.round(st.usedMs / 100) / 10) + " seconds."));
+      var miss = S.steps.map(function (s, i) { return [s, st.picks[i]]; }).filter(function (x) { return x[1] !== x[0].answer; });
+      if (miss.length) {
+        body.appendChild(el("h3", null, "Review these"));
+        var ol = el("ol"); ol.id = "review";
+        miss.forEach(function (x) {
+          var s = x[0], li = el("li"); li.dataset.missed = s.id;
+          li.appendChild(el("p", null, s.situation + " " + s.question));
+          li.appendChild(el("p", "yours", x[1] === null ? "Not reached before the clock ran out." : "Your answer (wrong): " + s.options[x[1]]));
+          li.appendChild(sourceBlock(s, "Right answer: " + s.options[s.answer], "fb src"));
+          ol.appendChild(li);
+        });
+        body.appendChild(ol);
+      } else body.appendChild(el("p", null, "Every decision right."));
+      show("again", true); $("again").textContent = "Play timed again";
+      show("clock", false); show("scorebox", true); updateMeter();
+      $("score").textContent = String(res.total); $("level").textContent = res.level;
+    }
+    show("results", true);
+    r.focus({ preventScroll: true });
+  }
+
+  function unlock() {
+    st.unlocked = true;
+    try { localStorage.setItem(KEY, "unlocked"); } catch (e) { /* storage blocked */ }
+    setupTimed();
+  }
+
+  // Wiring
+  $("title").textContent = S.title;
+  document.title = S.title;
+  var sc = S.scoring;
+  $("setup-text").textContent = N + " decisions in " + S.procedure.charAt(0).toLowerCase() + S.procedure.slice(1) + ". " + sc.correct + " points a right answer, " + sc.wrong + " a wrong one, nothing for a decision the clock runs out on. " + sc.time_bonus + " bonus points a second left on the standard clock when you answer every decision in time, scaled by the share you got right.";
+  [["1", "Standard: " + sc.time_limit + " seconds"], ["2", "Double: " + sc.time_limit * 2 + " seconds"], ["10", "Ten times: " + sc.time_limit * 10 + " seconds"]].forEach(function (x) { document.querySelector('[data-clock="' + x[0] + '"]').textContent = x[1]; });
+  document.querySelectorAll("[data-clock]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      st.factor = b.dataset.clock === "off" ? null : Number(b.dataset.clock);
+      document.querySelectorAll("[data-clock]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  document.querySelector('[data-mode="coached"]').addEventListener("click", startCoached);
+  document.querySelector('[data-mode="timed"]').addEventListener("click", setupTimed);
+  $("begin").addEventListener("click", startCoached);
+  $("unlock2").addEventListener("click", unlock);
+  $("unlock").addEventListener("click", unlock);
+  $("start").addEventListener("click", startTimed);
+  $("hintbtn").addEventListener("click", hint);
+  $("next").addEventListener("click", next);
+  $("again").addEventListener("click", setupTimed);
+  $("recoach").addEventListener("click", startCoached);
+  document.addEventListener("keydown", function (e) {
+    if (!st.live || $("card").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var d = /^[1-9]$/.test(e.key) ? Number(e.key) : 0;
+    if (!d) return;
+    var b = $("options").querySelectorAll("button")[d - 1];
+    if (b && !b.disabled) { e.preventDefault(); pick(Number(b.dataset.opt)); }
+  });
+  var foot = $("foot");
+  S.sources.forEach(function (s) {
+    foot.appendChild(el("p", null, "Source: " + s.title + ". " + s.publisher + ". " + s.license.charAt(0).toUpperCase() + s.license.slice(1) + "." + (s.url ? " " + s.url : "") + (s.invented ? " Invented example." : "")));
+  });
+  foot.appendChild(el("p", null, "Every rule in this game is quoted from the source above. Check the source before you rely on it."));
+  if (S.notes && S.notes.length) {
+    foot.appendChild(el("p", null, "Notes on the sources:"));
+    var nl = el("ul"); nl.id = "notes";
+    S.notes.forEach(function (g) { nl.appendChild(el("li", null, g)); });
+    foot.appendChild(nl);
+  }
+  if (S.gaps && S.gaps.length) {
+    foot.appendChild(el("p", null, "Not covered by this game:"));
+    var gl = el("ul"); gl.id = "gaps";
+    S.gaps.forEach(function (g) { gl.appendChild(el("li", null, g)); });
+    foot.appendChild(gl);
+  }
+  setMode("coached");
+})();
+</script>
+</body>
+</html>

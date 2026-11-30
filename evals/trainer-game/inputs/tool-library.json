@@ -1,0 +1,136 @@
+{
+ "title": "Tool Library Desk Trainer",
+ "procedure": "Checking tools out and in at the desk",
+ "sources": [
+  {
+   "id": "G",
+   "title": "Harbor Lane Tool Library: Desk Guide",
+   "publisher": "Harbor Lane Tool Library (invented)",
+   "license": "invented for practice",
+   "url": "",
+   "file": "tool-library-guide.md",
+   "invented": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "card",
+   "section": "Section 1. Checking a tool out",
+   "situation": "A member brings a drill to the desk and says they left their library card at home.",
+   "question": "What do you do?",
+   "options": [
+    "Look up the member by photo ID.",
+    "Send the member home for the card.",
+    "Lend the drill and write down the name."
+   ],
+   "answer": 0,
+   "rule": "Without a card, look up the member by photo ID.",
+   "source": "G",
+   "locator": "Section 1, step 1",
+   "evidence": "Without a card, look up the member by photo ID.",
+   "think": "Which step covers a member with no card?"
+  },
+  {
+   "id": "tag",
+   "section": "Section 1. Checking a tool out",
+   "situation": "The drill has no tag to scan.",
+   "question": "Can it leave the desk?",
+   "options": [
+    "Yes, write the drill on paper instead.",
+    "No, it stays at the desk until staff tag it."
+   ],
+   "answer": 1,
+   "rule": "A tool with no tag stays at the desk until staff tag it.",
+   "source": "G",
+   "locator": "Section 1, step 2",
+   "evidence": "A tool with no tag stays at the desk until staff tag it."
+  },
+  {
+   "id": "cord",
+   "section": "Section 1. Checking a tool out",
+   "situation": "Another member wants a sander. Its cord is cut near the plug.",
+   "question": "What do you do?",
+   "options": [
+    "Do not lend it.",
+    "Lend it and warn the member.",
+    "Tape the cord and lend it."
+   ],
+   "answer": 0,
+   "rule": "Do not lend a power tool with a cut cord.",
+   "source": "G",
+   "locator": "Section 1, step 3",
+   "evidence": "Do not lend a power tool with a cut cord."
+  },
+  {
+   "id": "due",
+   "section": "Section 1. Checking a tool out",
+   "situation": "A member checks out a tile saw.",
+   "question": "When is it due?",
+   "options": [
+    "In 7 days.",
+    "In 10 days.",
+    "In 3 days."
+   ],
+   "answer": 2,
+   "rule": "Large tools such as tile saws are due in 3 days.",
+   "source": "G",
+   "locator": "Section 1, step 4",
+   "evidence": "Large tools such as tile saws are due in 3 days."
+  },
+  {
+   "id": "inspect",
+   "section": "Section 2. Checking a tool in",
+   "situation": "A member drops a ladder on the counter and turns to leave.",
+   "question": "What do you do?",
+   "options": [
+    "Sign it in later when the desk is quiet.",
+    "Look the ladder over in front of the member."
+   ],
+   "answer": 1,
+   "rule": "Look the tool over in front of the member. Never sign in a tool after the member has left.",
+   "source": "G",
+   "locator": "Section 2, step 1",
+   "evidence": "Look the tool over in front of the member. Never sign in a tool after the member has left."
+  },
+  {
+   "id": "fee",
+   "section": "Section 2. Checking a tool in",
+   "situation": "A tool comes back 14 days late.",
+   "question": "What is the late fee?",
+   "options": [
+    "14 dollars.",
+    "10 dollars.",
+    "7 dollars."
+   ],
+   "answer": 1,
+   "rule": "Charge a late fee of 1 dollar per day, up to 10 dollars per tool.",
+   "source": "G",
+   "locator": "Section 2, step 3",
+   "evidence": "Charge a late fee of 1 dollar per day, up to 10 dollars per tool."
+  }
+ ],
+ "scoring": {
+  "correct": 100,
+  "wrong": -50,
+  "time_limit": 60,
+  "time_bonus": 5,
+  "levels": [
+   [
+    0,
+    "Getting started"
+   ],
+   [
+    300,
+    "Steady hands"
+   ],
+   [
+    600,
+    "Desk ready"
+   ],
+   [
+    800,
+    "Desk lead"
+   ]
+  ]
+ }
+}
