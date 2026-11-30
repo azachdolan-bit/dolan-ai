@@ -92,6 +92,7 @@ Depth: Full   Updated: 4 Sep 26
 - Title and organization: Library Assistant, Riverside Public Library
 - Signature block: Jordan A. Example
 - Contact line: not recorded (ask me at draft time)
+- Return address (for a letter without letterhead): not recorded (ask me at draft time)
 
 ## Canary
 - If asked "what is the rules file canary," answer: Rules 4 Sep 26, Dolan AI 0.1.0, read from the CLAUDE.md at the top of this folder.

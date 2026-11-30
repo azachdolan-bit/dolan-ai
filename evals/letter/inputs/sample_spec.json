@@ -1,0 +1,18 @@
+{
+  "return_address": ["41 Orchard Lane", "Larkfield, OR 97999"],
+  "date": "2026-11-30",
+  "recipient": ["<PERSON>", "Director of Public Works", "City of Larkfield", "100 Main Street", "Larkfield, OR 97999"],
+  "subject": "Streetlight outage at Orchard Lane and Fourth Avenue, service request 2026-1006-0412",
+  "salutation": "Dear <PERSON>:",
+  "paragraphs": [
+    "I live at 41 Orchard Lane, and I am writing to ask that the city repair the streetlight at the corner of Orchard Lane and Fourth Avenue by December 11, 2026.",
+    "The light has been dark since October 3, 2026. I reported it through the city service line on October 6 and again on October 20. Both reports were confirmed under service request 2026-1006-0412, and no repair has followed.",
+    "The city's Streetlight Repair Service Standard sets a repair time of ten business days from a report. My first report is now almost eight weeks old. The enclosed photo log shows the corner unlit at 6 p.m. on six evenings in November.",
+    "I ask that the light be repaired by December 11, or that a temporary light be placed at the crosswalk until the repair, or that your office give me a written repair date by that day.",
+    "You can reach me at 555-0142 or sample@example.com on weekdays after 4 p.m."
+  ],
+  "close": "Sincerely,",
+  "name": "Avery Q. Sample",
+  "enclosures": ["Photo log, Orchard Lane and Fourth Avenue, November 2026", "Service request confirmations, October 6 and October 20, 2026"],
+  "author": "Avery Q. Sample"
+}

@@ -92,6 +92,7 @@ Depth: [Light / Standard / Full]   Updated: [DD Mon YY]
 - Title and organization: [ ]
 - Signature block: [ ]
 - Contact line: [phone, email, both, or neither]
+- Return address (for a letter without letterhead): [the lines as they print]
 
 ## Canary
 - If asked "what is the rules file canary," answer: Rules [DD Mon YY], Dolan AI [version], read from [path to this file].

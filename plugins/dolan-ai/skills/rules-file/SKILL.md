@@ -52,7 +52,7 @@ Light asks 4, 5, 6, and 8. Standard and Full ask 1 to 8. Full adds 9.
 8. **AI policy.** Say once: "Your school or employer may have a policy on AI tools. Dolan AI follows it but cannot know it." Then ask, one at a time:
    - Which policy applies, and is a copy in your Reference folder? Record the name and the path, or `not recorded, ask me before a product that leaves this folder`.
    - Label assisted work: yes, no, or ask me each time? Record it on the `Label assisted work:` line. Standard 13 reads it.
-9. **Identity** (Full only). Say once: "These are the lines that print on a document you sign. Copy them from one you have already signed if you have one. Skip any you would rather give at draft time." Then ask, one at a time: name as it prints, title and organization, signature block, contact line (phone, email, both, or neither).
+9. **Identity** (Full only). Say once: "These are the lines that print on a document you sign. Copy them from one you have already signed if you have one. Skip any you would rather give at draft time." Then ask, one at a time: name as it prints, title and organization, signature block, contact line (phone, email, both, or neither), and the return address for a letter without letterhead.
 
 Also record the working label for other people. Say once: other people never appear by name in this folder or in a session. The tools use a label, `<PERSON>` unless you prefer another, and the name goes in at the last step on your own computer.
 
