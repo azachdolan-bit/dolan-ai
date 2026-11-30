@@ -1,1 +1,6 @@
 # file glob | term | reason. One line per allowed hit. A reason is required.
+plugins/dolan-ai/skills/study-guide/scripts/engine_head.html | @shared | The walkthrough engine is the plugin's own content free code. Walkthroughs in the user's folder embed the same engine. The shared runs are CSS and script, their numbers are style values.
+plugins/dolan-ai/skills/study-guide/scripts/engine_tail.html | @shared | The walkthrough engine's script, the same reason as engine_head.html.
+plugins/dolan-ai/skills/rules-file/references/example.md | @shared | The thirteen standards text, which the user's own rules file proposal also carries. Plugin text, not user content.
+evals/install_check.py | @shared | Skill authoring limits quoted in the build plan the user exported. Plugin method text.
+plugins/dolan-ai/skills/memo/references/standard.md | @shared | A sentence about the Federal Plain Language Guidelines that the build plan also carries. Public fact, plugin method text.

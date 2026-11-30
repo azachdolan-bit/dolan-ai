@@ -143,12 +143,16 @@ def main():
         L += ["", f"## Pass 2: runs of {k} or more words shared with {a.source} ({nfiles} files read)"]
         bad_runs = []
         for i, ((rel, run), srcs) in enumerate(sorted(shared.items())):
-            carries = [t for t, r in rxs if r.search(run)] + [x for x in re.findall(r"\b\d+\b", run) if int(x) >= 13]
-            tag = "FAIL" if carries else "read"
-            if carries:
+            terms_in = [t for t, r in rxs if r.search(run)]
+            carries = terms_in + [x for x in re.findall(r"\b\d+\b", run) if int(x) >= 13]
+            # A run judged to be the plugin's own method (code, standards text) is allowed by a line in leak_allow.txt
+            # written "file glob | @shared | reason". Its numbers no longer fail it. A leak term always fails.
+            judged = [why for g, tt, why in allow if tt == "@shared" and glob.fnmatch.fnmatch(rel.replace(os.sep, "/"), g)]
+            tag = "FAIL" if terms_in or (carries and not judged) else ("judged" if carries else "read")
+            if tag == "FAIL":
                 bad_runs.append(rel)
             s = sorted(srcs)
-            L.append(f"{i+1}. [{tag}] {rel} <-> {s[0]}{' and %d more' % (len(s)-1) if len(s) > 1 else ''}: \"{run[:220]}\"" + (f" carries {carries}" if carries else ""))
+            L.append(f"{i+1}. [{tag}] {rel} <-> {s[0]}{' and %d more' % (len(s)-1) if len(s) > 1 else ''}: \"{run[:220]}\"" + (f" carries {carries}" if carries else "") + (f". Judged: {judged[0]}" if tag == "judged" else ""))
         if not shared:
             L.append("none")
         fails += [f"shared run carries a leak term or value: {r}" for r in bad_runs]
