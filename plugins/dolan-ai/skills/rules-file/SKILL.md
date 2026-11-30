@@ -68,7 +68,7 @@ Fill the template with their answers. Rules for the output:
 - Skipped fields are written as `not recorded (ask me at draft time)` so a later session asks instead of guessing.
 - End with the Canary section, filled with today's date, the plugin version from `STANDARDS.md`, and the file's path. Every edit to the file, by this skill or any other tool, bumps the Updated line and the Canary line.
 - Save as `CLAUDE.md` in the root of the connected folder. With no folder connected, deliver the file and say where to put it: the top of the folder they will work from.
-- If the folder already has a CLAUDE.md, update only the sections the interview touched and leave the rest as it was. Show the diff. Before any edit to the rules file, copy the current file to `_archive/CLAUDE (rules <its Updated date>).md` in the same folder (standard 1). This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
+- If the folder already has a CLAUDE.md, update only the sections the interview touched and leave the rest as it was. Show the diff. Before any edit to the rules file, run `python3 scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
 
 ## After writing
 

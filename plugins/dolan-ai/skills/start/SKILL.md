@@ -22,7 +22,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 Before Step 0, read `DISCLAIMER.md` at the root of this plugin (`../../DISCLAIMER.md` from this skill's folder) and show it in full. Ask the user to acknowledge it. Go no further until they do. If they decline, stop. On yes, record `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, or carry it into the rules file when Step 4 writes one.
 
-Before any edit to the rules file, copy the current file to `_archive/CLAUDE (rules <its Updated date>).md` in the same folder (standard 1). This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
+Before any edit to the rules file, run `python3 ../rules-file/scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
 
 ## Say this once
 
