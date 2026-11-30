@@ -1,0 +1,196 @@
+{
+ "title": "Elm Street Pocket Park Site Model",
+ "place": "Elm Street pocket park (invented)",
+ "bbox": {
+  "west": -75.0,
+  "south": 40.0,
+  "east": -74.9985928,
+  "north": 40.000814
+ },
+ "sources": [
+  {
+   "id": "N",
+   "title": "Park aerial photo",
+   "publisher": "Elm Street park office",
+   "license": "invented example",
+   "retrieved": "30 Nov 26",
+   "supplies": [
+    "imagery",
+    "footprints"
+   ],
+   "file": "park-aerial.png",
+   "invented": true
+  },
+  {
+   "id": "G",
+   "title": "Park ground survey",
+   "publisher": "Elm Street park office",
+   "license": "invented example",
+   "retrieved": "30 Nov 26",
+   "supplies": [
+    "ground"
+   ],
+   "file": "park-ground.json",
+   "invented": true
+  },
+  {
+   "id": "U",
+   "title": "Notes from the park office",
+   "publisher": "Elm Street park office",
+   "license": "invented example",
+   "retrieved": "30 Nov 26",
+   "supplies": [
+    "heights"
+   ],
+   "file": "park-notes.md",
+   "invented": true
+  }
+ ],
+ "ground": {
+  "source": "G",
+  "file": "park-ground.json"
+ },
+ "ortho": {
+  "source": "N",
+  "file": "park-aerial.png"
+ },
+ "ledger": "park-ledger.md",
+ "buildings": [
+  {
+   "id": "B1",
+   "name": "Library branch",
+   "footprint": {
+    "source": "N",
+    "locator": "park-aerial.png, roof outline",
+    "px": [
+     [
+      20,
+      20
+     ],
+     [
+      90,
+      20
+     ],
+     [
+      90,
+      70
+     ],
+     [
+      20,
+      70
+     ]
+    ]
+   },
+   "height": {
+    "m": 9.0,
+    "source": "U",
+    "locator": "park-notes.md line 5",
+    "measures": "roof top",
+    "evidence": "The library branch roof is 9.0 m above the sidewalk"
+   }
+  },
+  {
+   "id": "B2",
+   "name": "Garden shed",
+   "footprint": {
+    "source": "N",
+    "locator": "park-aerial.png, roof outline",
+    "px": [
+     [
+      150,
+      30
+     ],
+     [
+      170,
+      30
+     ],
+     [
+      170,
+      45
+     ],
+     [
+      150,
+      45
+     ]
+    ]
+   },
+   "height": {
+    "m": 3.0,
+    "estimated": true,
+    "basis": "one story shed, about 3 m"
+   }
+  },
+  {
+   "id": "B3",
+   "name": "Corner cafe",
+   "footprint": {
+    "source": "N",
+    "locator": "park-aerial.png, roof outline",
+    "px": [
+     [
+      160,
+      110
+     ],
+     [
+      220,
+      110
+     ],
+     [
+      220,
+      160
+     ],
+     [
+      190,
+      160
+     ],
+     [
+      190,
+      135
+     ],
+     [
+      160,
+      135
+     ]
+    ]
+   },
+   "height": {
+    "m": 6.5,
+    "source": "U",
+    "locator": "park-notes.md line 6",
+    "measures": "roof top",
+    "evidence": "The corner cafe roof is 6.5 m above the sidewalk"
+   }
+  },
+  {
+   "id": "B4",
+   "name": "Restroom building",
+   "footprint": {
+    "source": "N",
+    "locator": "park-aerial.png, roof outline",
+    "px": [
+     [
+      40,
+      120
+     ],
+     [
+      70,
+      120
+     ],
+     [
+      70,
+      140
+     ],
+     [
+      40,
+      140
+     ]
+    ]
+   },
+   "height": {
+    "m": 3.5,
+    "estimated": true,
+    "basis": "one story block building, about 3.5 m"
+   }
+  }
+ ]
+}
