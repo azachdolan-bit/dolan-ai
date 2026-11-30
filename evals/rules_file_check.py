@@ -32,6 +32,45 @@ res.append(("skill bumps the canary on every edit", "Canary" in sk and "bumps" i
 res.append(("skill shows a diff on update", "Show the diff" in sk))
 res.append(("skill reads the standards", "../../STANDARDS.md" in sk))
 res.append(("skill archives the rules file before any edit", "Before any edit to the rules file" in sk and "_archive" in sk))
+
+# Block 0 defect: the archive copy is always named with a (DD Mon YY) date, whatever the Updated line holds.
+import shutil, subprocess, tempfile, time
+AR = os.path.join(R, "scripts", "archive_rules.py")
+st = open(os.path.join(R, "..", "start", "SKILL.md"), encoding="utf-8").read()
+res.append(("archive_rules.py exists", os.path.exists(AR)))
+for name, s in (("rules-file", sk), ("start", st)):
+    res.append((f"{name} archives through archive_rules.py, never a hand named copy", "archive_rules.py" in s and "<its Updated date>" not in s))
+
+
+def arch(updated_line, mtime=None):
+    t = tempfile.mkdtemp()
+    f = os.path.join(t, "CLAUDE.md")
+    open(f, "w", encoding="utf-8").write(f"# CLAUDE.md\n\n{updated_line}\n\n## Security\n- x\n")
+    if mtime:
+        os.utime(f, (mtime, mtime))
+    r = subprocess.run([sys.executable, AR, f], capture_output=True, text=True)
+    out = sorted(os.listdir(os.path.join(t, "_archive"))) if os.path.isdir(os.path.join(t, "_archive")) else []
+    again = subprocess.run([sys.executable, AR, f], capture_output=True, text=True)
+    out2 = sorted(os.listdir(os.path.join(t, "_archive"))) if out else []
+    shutil.rmtree(t)
+    return r.returncode, out, again.returncode, out2
+
+
+if os.path.exists(AR):
+    cases = [("Depth: Light   Updated: 2026-11-29", "CLAUDE (rules 29 Nov 26).md"),
+             ("Depth: Light   Updated: 29 Nov 26", "CLAUDE (rules 29 Nov 26).md"),
+             ("Depth: Light   Updated: 3 Dec 2026", "CLAUDE (rules 03 Dec 26).md"),
+             ("Depth: Light   Updated: November 29, 2026", "CLAUDE (rules 29 Nov 26).md"),
+             ("Depth: Light   Updated: 11/29/2026", "CLAUDE (rules 29 Nov 26).md")]
+    for line, want in cases:
+        rc, out, _, _ = arch(line)
+        res.append((f"archive name from '{line.split('Updated: ')[1]}' is {want}", rc == 0 and out == [want]))
+    mt = time.mktime((2026, 10, 5, 12, 0, 0, 0, 0, -1))
+    rc, out, _, _ = arch("Depth: Light", mtime=mt)
+    res.append(("no Updated line: the file's modified date, as DD Mon YY", rc == 0 and out == ["CLAUDE (rules 05 Oct 26).md"]))
+    rc, out, rc2, out2 = arch("Depth: Light   Updated: 29 Nov 26")
+    res.append(("same day, same content: no second copy", rc2 == 0 and out2 == out))
+    res.append(("every archive name passes the folder check date form", all(re.fullmatch(r"CLAUDE \(rules \d{2} [A-Z][a-z]{2} \d{2}\)\.md", n) for n in out)))
 bad = 0
 for n, k in res:
     print(f"{'PASS' if k else 'FAIL'}  {n}")
