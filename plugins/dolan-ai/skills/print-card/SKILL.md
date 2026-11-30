@@ -74,7 +74,7 @@ Where the working folder has no `_build/save_product.py`, save into `print/<topi
 
 Blocking: text cut off or overflowing a card, type under the floor, a front and back that do not pair, a number split from its unit, a word alone on the last line of an answer, a crop mark inside a card, an unreadable page. Everything else is not blocking, such as a preference about where an otherwise clean line breaks. Fix blocking findings and rebuild. Report the rest once and stop.
 - In the reply: shuffle the whole deck, keep it one deck, and study it across days.
-- When the rules file says `Label assisted work: yes`, pass `--label`. "Ask me each time" means ask once.
+- When the rules file says `Label assisted work: yes`, pass `--label`. "Ask me each time" means ask before each product, and the answer covers that product only.
 
 ## Scripts
 

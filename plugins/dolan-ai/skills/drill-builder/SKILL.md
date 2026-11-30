@@ -81,7 +81,7 @@ python3 <this skill's folder>/scripts/drill_log.py next <drill>
 
 Up one level after 80 percent or more, down one under 50 percent, else the same. The drill is done when two runs in a row at the top level score 80 percent or more.
 
-When the rules file says `Label assisted work: yes`, the drill carries "Drafted with AI assistance (Dolan AI). The author owns the words." under its title. "Ask me each time" means ask once.
+When the rules file says `Label assisted work: yes`, the drill carries "Drafted with AI assistance (Dolan AI). The author owns the words." under its title. "Ask me each time" means ask before each product, and the answer covers that product only.
 
 ## Scripts
 

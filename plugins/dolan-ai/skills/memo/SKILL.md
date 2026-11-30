@@ -108,7 +108,7 @@ Approve               Disapprove            Date
 - The tone the rules file sets governs. Plain is not curt: complete, courteous sentences.
 - Attachments mentioned in the text are listed after the body, numbered when there are two or more.
 - No em or en dashes, and no hyphen used as a dash. HUD prints a double hyphen after ACTION and INFORMATION in the subject. This tool writes a colon.
-- When the rules file says `Label assisted work: yes`, the working file carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top, and a rendered copy carries it in the footer. "Ask me each time" means ask once.
+- When the rules file says `Label assisted work: yes`, the working file carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top, and a rendered copy carries it in the footer. "Ask me each time" means ask before each product, and the answer covers that product only.
 
 ## Scripts
 

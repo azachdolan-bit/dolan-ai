@@ -47,7 +47,7 @@ Add exemplar:
 
 **Saving without the save script.** Where the working folder has no `_build/save_product.py`, save the pattern into `Reference/Exemplars/<tool>/` under a new dated name. A filed pattern is never replaced or moved, the same rule `save_product.py` keeps for every file in Reference. A second pattern on the same day takes a different label.
 
-**Labeling.** When the rules file says `Label assisted work: yes`, the pattern file carries "Drafted with AI assistance (Dolan AI). The author owns the words." as its last line, the footer of a Markdown file. "Ask me each time" means ask once and record the answer in the reply. With no line in the rules file, ask once and record the answer there (standard 13).
+**Labeling.** When the rules file says `Label assisted work: yes`, the pattern file carries "Drafted with AI assistance (Dolan AI). The author owns the words." as its last line, the footer of a Markdown file. "Ask me each time" means ask before each product, and the answer covers that product only. With no line in the rules file, ask once and record the answer there (standard 13).
 
 ## The pattern file
 

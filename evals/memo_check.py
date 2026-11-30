@@ -159,7 +159,7 @@ res.append(("reads Reference/Exemplars/memo/ before the plugin's exemplar", "Ref
 res.append(("searches INDEX.md first", "INDEX.md" in sk))
 res.append(("checks the AI policy line", "AI policy" in sk))
 res.append(("save gate: 00 Inbox and save_product.py --move", "00 Inbox" in sk and "save_product.py" in sk and "--move" in sk and "_archive" in sk))
-res.append(("labeling line", "Drafted with AI assistance (Dolan AI). The author owns the words." in sk and "ask once" in sk.lower()))
+res.append(("labeling line", "Drafted with AI assistance (Dolan AI). The author owns the words." in sk and "ask before each product" in sk.lower()))
 res.append(("script calls are paths from the skill folder with python3", "python3 <this skill's folder>/scripts/memo_check.py" in sk and not re.search(r"(?<![\w/])python (?!3)", sk)))
 res.append(("runs the precision check from think", "../think/scripts/precision_check.py" in sk))
 res.append(("four rules: assume it already failed, red team", "Assume it already failed" in sk and "red-team" in sk))

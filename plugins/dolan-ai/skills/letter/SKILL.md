@@ -95,7 +95,7 @@ Another person's home address, phone number, or email is their personal data (st
 }
 ```
 
-`attention` is optional. `label` is true when the rules file says `Label assisted work: yes`, and Gate 2a then runs with `--label`. "Ask me each time" means ask once and record the answer in the rules file.
+`attention` is optional. `label` is true when the rules file says `Label assisted work: yes`, and Gate 2a then runs with `--label`. "Ask me each time" means ask before each product, and the answer covers that product only.
 
 Another person is the working label, `<PERSON>` or the label the rules file records, everywhere: inside address, salutation, body, cc. A label is capitals, digits, and underscores inside angle brackets. A recorded label in any other form is replaced by `<PERSON>`, and the reply says so. Each person gets a distinct label (`<PERSON>`, `<PERSON_B>`). Use `<LAST>` for the recipient's surname alone ("Dear Ms. <LAST>:") when the user gives the courtesy title, and for no one else. Keep each label whole inside one line of text.
 
