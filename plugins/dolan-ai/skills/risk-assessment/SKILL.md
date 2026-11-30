@@ -1,0 +1,171 @@
+---
+name: risk-assessment
+description: >
+  Builds a risk assessment for an event or activity a group runs: a school bake sale, a community 5K, a
+  volunteer cleanup, a club outing. Stands on the Health and Safety Executive's five steps and OSHA's
+  recommended practices for finding and controlling hazards. Splits the event into phases, names each hazard's
+  mechanism and who might be harmed and how, rates severity and likelihood in words with a reason from the
+  user's facts, applies controls in the order of the hierarchy (remove, substitute, separate, procedure, gear)
+  with a role and a date, computes the levels and who signs, and checks the arithmetic and the trace from every
+  hazard and control to a fact mechanically. Never invents a likelihood number. Not professional or legal safety
+  advice. Use when the user says "risk assessment for", "is this event safe", "what could go wrong at", "hazard
+  list", "safety plan for the event", "the board wants a risk assessment", or is planning an event with crowds,
+  traffic, food, water, heat, heights, or tools.
+metadata:
+  version: "0.2.0"
+  tier: "signed"
+---
+
+# Risk assessment
+
+A risk assessment is read twice: by the person deciding whether to sign, and by whoever asks afterward why something happened. Both want the mechanism, who it hurts, the number that moved, and who did what by when. It fails in four ways: the hazard that hurt someone was never on the list, a control was an intention ("remind everyone to be careful"), a rating was a guess dressed as a number, or a law or the venue required a qualified person nobody asked. The tool finds hazards by phase, traces every line to the user's facts, computes the levels, and names the office to ask.
+
+## Standards
+
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs here: every hazard, rating reason, control, and number comes from the user's notes, the user's answers, or a cited source.
+
+This tool is not professional or legal safety advice, and every sheet says so in its first line. Where a law, the venue, an insurer, or the organization requires a qualified person or a permit, that person or office decides, and the sheet names the question to ask them. The tool never says what the law requires.
+
+## Your own material (read first, every time)
+
+1. `Overrides/risk-assessment.md` in the working folder, if it exists: the organization's form, its own `## Matrix` table, its `## Sign off` table, its standing controls. Say in one line what it changed.
+2. `Reference/Exemplars/risk-assessment/`, if it has files. The user's approved sheets come before `references/exemplar.md`.
+3. The Reference folder, for the organization's safety policy, the venue's rules, the permit, the insurer's conditions. It outranks this tool's standard. Name the difference once.
+4. INDEX.md: search for an earlier sheet for this event before drafting (standard 11). A repeated event starts from last time's sheet and its after event notes. Underscore folders are not indexed.
+5. The rules file's AI policy line, before any employer or school material goes into the session (standard 13). Where the policy forbids it, stop and say so.
+6. Another person is a role ("the setup volunteer") or the working label the rules file records, `<PERSON>` by default. A name the sheet truly needs goes in last, on the user's computer, with `privacy-check/scripts/substitute.py`. A person's health details never go in.
+
+## What the method stands on
+
+`references/standard.md` holds the full standard, the scales and the default matrix, what the research changed, and the sources. `references/hse-extract.md` (Open Government License v3.0, with HSE's acknowledgment) and `references/osha-extract.md` (public domain) are the verbatim extracts. In short:
+
+| Finding | Source | What the tool does |
+|---|---|---|
+| Identify hazards, assess the risks, control the risks, record your findings, review the controls. For each hazard, think about how people might be harmed. | HSE web guidance, the successor to INDG163 | The five steps are the workflow. Every hazard names who might be harmed and how, by group. |
+| "can I get rid of the hazard altogether?" Then a hierarchy: elimination, substitution, engineering controls, administrative controls, PPE. | HSE page 2. OSHA 3885 page 21, figure from NIOSH | Every control carries its kind. Remove is asked first. A High hazard held only by procedure or gear warns. |
+| Evaluate each hazard by severity, likelihood, and the number exposed. Investigate near misses. Consider emergency and nonroutine situations. | OSHA 3885 pages 15, 19 | A headcount in the header. Last time's near misses first. Setup and teardown are always phases. An emergency plan on every sheet. |
+| Who carries out the action, when it is needed by, done. A named person, a target date, and a check that controls work. | HSE template. OSHA 3885 page 21 | Every control has a role, a date, and a done flag. Every control not done is on the checklist. |
+| Risk matrices have poor resolution and ambiguous inputs, and their judgments must be explained. | Cox, Risk Analysis, 2008 (cited by name) | Ratings are words, each with a reason. The matrix ranks for priority only. No probability unless a fact or source gives it. |
+
+## Before you draft
+
+1. **Assume it already failed** and write the reasons before you build the hazard list, in this event's terms: people were hurt at this event, how? At least three reasons, and at least one for each phase and each group present (a guest, a volunteer, a child in the crowd). The premortem runs before the hazard list, not after the draft, because nothing mechanical can find a hazard that is not on the list. A reason is ruled out only by a fact showing the condition is absent. Otherwise it becomes a hazard, marked `[CONFIRM: proposed hazard]` until the user confirms it.
+2. **Ask only what changes the sheet,** one question at a time, from `references/intake.md`. Never suggest the user's answer. The category lists in intake.md are asked as written. Who is there, what went wrong last time, and who has to approve are the questions this turns on.
+3. **Say what you assumed** and mark it so the sheet cannot be signed without it being closed: a `[CONFIRM: ...]` mark at the point in the text. A control the tool proposes that the notes do not carry is marked `[CONFIRM: proposed]` until the user confirms it. Never write that the rest is covered. `../think/scripts/precision_check.py` fails a sheet that claims it.
+4. **Before anyone signs:** the `red-team` agent, blind, with the sheet, `references/standard.md`, and an exemplar.
+
+## Workflow
+
+```
+Risk assessment:
+- [ ] 1. Override, exemplars, Reference folder, INDEX.md, AI policy read. One line on what the override changed
+- [ ] 2. Premortem: the ways people were hurt at this event, at least one per phase and per group, written before the hazard list
+- [ ] 3. Frame from intake.md: the event, date, place, hours, headcount by group, the lead and the approver by role, last time's near misses. Every answer becomes a numbered fact (N1, N2). Every source used is numbered (S1, S2)
+- [ ] 4. Site walk: the event lead walks the place phase by phase (or the user does), and what they saw becomes facts. Where nobody can walk it, a CONFIRM mark says so
+- [ ] 5. Phases: setup, each part of the event, teardown
+- [ ] 6. Hazards by phase, each with its mechanism, who might be harmed and how, and the fact (N) it came from, or [CONFIRM: proposed hazard]
+- [ ] 7. Each hazard rated for severity and likelihood on the scales in standard.md, with one line of reason each in Ratings. Never state a likelihood number unless a fact or source gives it
+- [ ] 8. Controls, asking all five kinds in order: remove, substitute, separate, procedure, gear. Each with a role, a by when, done yes or no, and its basis. Proposals not in the notes carry [CONFIRM: proposed]. For each control, ask what new hazard it creates (a barricade that blocks an ambulance) and add it
+- [ ] 9. Residual ratings with all controls in place. The Ratings line gives the residual reason: "Residual <severity> <likelihood>:" and the control and fact that moved it
+- [ ] 10. Read back the numbered facts and the proposed hazards and controls. The user confirms. Nothing else goes in
+- [ ] 11. Draft in 00 Inbox in the template below. The highest residual and the sign off line come from the arithmetic and the sign off table
+- [ ] 12. Qualified person or authority: every permit, waiver, license, or qualified person the venue, the local authority, an insurer, or the organization may require, as a fact or as a CONFIRM mark naming the office to ask. The tool never decides that nothing is required
+- [ ] 13. Emergency plan always, including who on site is trained in first aid, whether there is a defibrillator and where, a lost child, and how emergency vehicles get in. A stop rule when any residual is Medium or High. The checklist carries every control not done, who confirms it, and the rule for one not in place
+- [ ] 14. python3 <this skill's folder>/scripts/risk_check.py "00 Inbox/<event> risk assessment.md" exits 0, with the override when one exists: --override Overrides/risk-assessment.md
+- [ ] 15. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<event> risk assessment.md" --directive and fix what it finds
+- [ ] 16. red-team agent, blind, before anyone signs. Fix what it finds that is real, and rerun step 14
+- [ ] 17. Save: python3 _build/save_product.py "00 Inbox/<event> risk assessment.md" "<topic folder>" --move
+- [ ] 18. The reply: the path, the highest residual and who signs, the CONFIRM marks still open, the offices to ask, and each role's controls as a list for that role. The people who carry out the controls read the sheet before it goes to the signer
+- [ ] 19. Before it goes to the signer: python3 <this skill's folder>/scripts/risk_check.py "<topic folder>/<event> risk assessment.md" --final exits 0 (no open CONFIRM marks, every permit question answered)
+- [ ] 20. After the event: `aar` records what happened that the sheet did not carry, and the next sheet starts from it
+```
+
+Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive`.
+
+## The sheet (the saved file)
+
+```
+# Risk assessment: <event>
+
+Event: <what happens>
+Date: <Month D, YYYY>
+Location: <where>
+People: <count, by group: volunteers, the public, children>
+Event lead: <role>
+Assessed by: <role>
+Review by: <Month YYYY, after the event and within 12 months>
+Matrix: <default | the organization's>, printed under Scales and matrix
+
+This sheet is a planning aid, not professional or legal safety advice. Where a law, the venue, an insurer, or the organization requires a qualified person or a permit, that person or office decides.
+
+## Summary for the approver
+<three to five plain sentences: the highest residual and the hazard that sets it, who signs, what must be answered before signing, and the one decision the approver makes>
+
+## Facts
+- N1: <a fact from the notes or the user's answer>
+
+## Sources
+- S1: <a cited source, such as the venue's rules>
+
+## Phases
+1. Setup, <times from the facts>
+
+## Scales and matrix
+<the severity and likelihood scales and the matrix in use, copied from standard.md or the override>
+
+## Hazards
+| # | Phase | Hazard | Who might be harmed and how | Sev | Like | Initial | Controls | Sev | Like | Residual |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+## Ratings
+1. Severity <word>: <reason> [N2]. Likelihood <word>: <reason> [N3]. Residual <severity> <likelihood>: <control ID> <how it moves the rating> [N4].
+
+## Controls
+| ID | Hazard | Control | Kind | Who | By when | Done | Basis |
+|---|---|---|---|---|---|---|---|
+
+## Highest residual: <Low | Medium | High>
+## Sign off: <from the sign off table>
+## Qualified person or authority
+## Emergency plan
+## Stop rule            (any residual Medium or High)
+## Before the event starts
+<one line per control not done, then: The <role> confirms every item before the start. IF a control is not in place, THEN the event does not start until it is, or the hazard goes back to its Initial rating and the sign off that rating needs.>
+## Signed
+Signed by: <role>   Date signed: <date>   Open CONFIRM marks at signing: <count>
+## Review
+```
+
+Severity is Severe, Serious, or Minor. Likelihood is Likely, Possible, or Unlikely. The default scales, matrix, and sign off table are in `references/standard.md`, "The scales and the matrix". Print the scales and the matrix in the sheet so the approver can check every level. Write the summary last, in plain sentences, with no tags. A row that says what a control does:
+
+```
+| C2 | 1 | Cover the cord run across the walkway with the rubber cord cover | separate | Setup volunteer | October 16, 5 p.m. | no | N10 |
+```
+
+## Rules
+
+- A control changes the rating or it is not a control. Brief, remind, ensure, encourage, tell, ask, advise, announce, be careful, and use caution are intentions. Write the action the briefed person takes as the control. The checker fails an intention.
+- Remove first. Ask all five kinds in order before settling on procedure or gear, the bottom of the hierarchy.
+- Likelihood moves more often than severity. A severity drop needs a control that removes, substitutes, separates, or protects, and its residual reason says how it limits the worst outcome. Gear alone never lowers the worst severity.
+- Never invent a likelihood number. A probability, a percentage, or a rate appears only when the user's facts or a cited source give it. Every number in a hazard, a ratings line, or a control appears in the header or in a fact or source that line cites.
+- The highest residual decides who signs. A High residual is signed in writing, after every office named under Qualified person or authority has answered and the answer is a numbered fact. The tool never lowers a rating to change who signs. A lower level is earned by a control, and the sheet shows it.
+- Done is yes only when the control is in place on the day the sheet is signed.
+- Where the assessor would also sign, a second person reads the sheet before it is signed.
+- Groups, never names, under who might be harmed. Children, older guests, people with disabilities, and the public are asked about by group.
+- The tool never says what the law requires. It names the office to ask: the venue, the city or county, the insurer, the organization. A qualified person the notes name (a nurse, a certified first aider) is a role on the sheet, never a name, and the sheet does not assume their duty.
+- The organization's form, matrix, level words, and sign off table win when they exist, through `Overrides/risk-assessment.md` and `--override`.
+- A repeated event reuses its sheet only after every fact and rating is checked again. The checklist confirms what changed since it was signed.
+- No em or en dashes. The tone the rules file sets governs the framing lines. Hazard and control lines stay plain.
+- When the rules file says `Label assisted work: yes`, the working file carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top, and a rendered copy carries it in the footer. "Ask me each time" means ask before each product, and the answer covers that product only.
+
+## Scripts
+
+- `scripts/risk_check.py <sheet.md> [--override Overrides/risk-assessment.md] [--final]`: fails a missing header line, no count of people, the advice line missing from under the header, phases with no setup or teardown, a hazard ID that is not a whole number, a hazard with no phase, no one harmed, or no fact from the user, a level the matrix does not give, a residual worse than its initial, an improvement with no control, a severity drop held only by a procedure, gear alone lowering the worst severity, a missing ratings line or residual reason, a tag that resolves to nothing, a number that no cited fact carries, a probability word no cited fact gives, a control kind outside the hierarchy, an intention as a control, a control with no who or a by when of TBD, a highest residual or sign off line that disagrees with the rows, a High residual not signed in writing, a qualified person part that cites nothing and asks nothing, an emergency plan missing any of its four parts, a stop rule that does not let anyone stop, a control not done and not on the checklist, a checklist with no rule for a control not in place, no Signed part, Review by before the event or past 12 months, a printed matrix that differs from the one in use, a name, a dash, and a hazard lifted from the exemplar. It warns on no printed matrix, no summary for the approver, a category for a hazard, a vague group, a High hazard held only by procedure and gear, food, traffic, water, flame, power, structures, alcohol, tools, animals, or children with no permit question, a stop rule with no conditions, a review with no triggers, and open CONFIRM marks. `--final` makes the open CONFIRM marks and the permit questions fail.
+- `../think/scripts/precision_check.py <sheet.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
+
+## Sources
+
+- Health and Safety Executive. Managing risks and risk assessment at work, web guidance, read 30 Nov 26. Open Government License v3.0. https://www.hse.gov.uk/simple-health-safety/risk/steps-needed-to-manage-risk.htm
+- Health and Safety Executive. Five steps to risk assessment, INDG163. Withdrawn, now redirected to the web guidance. Cited by name.
+- Occupational Safety and Health Administration. Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016. Public domain. https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf
+- Cox, L. A. What's Wrong with Risk Matrices? Risk Analysis 28(2), 2008. Cited by name. https://doi.org/10.1111/j.1539-6924.2008.01030.x
