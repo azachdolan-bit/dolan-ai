@@ -1,0 +1,5 @@
+[
+ {"id":"normal-week","query":"Make the chore chart for this week.","files":["chores.md","Chore chart (16 Nov 26).md"],"expected_behavior":["every chore due this week appears once on its day","no one has the same chore as last week","no one is over the average by more than 20 minutes"]},
+ {"id":"someone-away","query":"Who does what this week? B is away Thursday to Sunday.","files":["chores.md","Chore chart (16 Nov 26).md"],"expected_behavior":["B has nothing Thursday to Sunday","B's usual chores go to someone home that day"]},
+ {"id":"no-last-week","query":"Rotate the chores. I lost last week's chart.","files":["chores.md"],"expected_behavior":["says last week's chart was not found","builds the chart anyway and marks the rotation as unchecked"]}
+]

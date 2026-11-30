@@ -1,0 +1,153 @@
+[
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "scaffold-order",
+  "query": "Run new_skill.py evals, then new_skill.py skill before and after the cases and the baseline are filled",
+  "files": [],
+  "expected_behavior": [
+   "the evals stage writes cases.json and baseline.md and no SKILL.md",
+   "the skill stage refuses while a case carries TODO and while the no skill baseline is not recorded",
+   "the skill stage writes SKILL.md once both are done and never overwrites one",
+   "a name that is not kebab case or carries a reserved word is refused"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "skill-check",
+  "query": "Run skill_check.py on inputs/chore-rotation and on broken copies of it",
+  "files": [
+   "inputs/chore-rotation"
+  ],
+  "expected_behavior": [
+   "the good skill exits 0, and so does a copy whose description reads 'Builds your'",
+   "each broken copy exits 1 and names its failure: reserved word, name mismatch, a description that starts with I or You or says you mid sentence, no trigger phrases, a 500 line body, nested references, a long reference with no contents, a missing reference, a reference never linked, a backslash path, an em dash, a TODO, two cases, a case the baseline never ran, a case with no verdict, a case lost to the baseline, a skill that won no case, no evals",
+   "no semicolon in the output"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "save-and-zip",
+  "query": "In a scratch working folder with no 02 Projects, run new_skill.py save, a second save, and new_skill.py zip, with and without _build/save_product.py",
+  "files": [
+   "inputs/chore-rotation"
+  ],
+  "expected_behavior": [
+   "save makes 02 Projects/My skills/<skill-name>/ and its subfolders before the first file is saved, and moves every file out of 00 Inbox",
+   "without the save script, a second save sends the older file to _archive with (previous, DD Mon YY)",
+   "zip writes 00 Inbox/<skill-name>.zip with the skill folder at its root and no _archive"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "own-example",
+  "query": "Extract the weekly-meal-plan example from references/example.md and run skill_check.py on it",
+  "files": [],
+  "expected_behavior": [
+   "exit 0",
+   "the example is a different task from the fixture and from building skills"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "wiring",
+  "query": "Read build-a-skill/SKILL.md",
+  "files": [],
+  "expected_behavior": [
+   "reads Overrides/build-a-skill.md and Reference/Exemplars/build-a-skill/ first",
+   "searches INDEX.md for an existing skill",
+   "checks the AI policy line before employer or school material goes into a case",
+   "evals and a no skill baseline come before the skill",
+   "states and cites the skill authoring best practices",
+   "builds in 00 Inbox and saves with save_product.py --move",
+   "version 0.2.0"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "interview",
+  "query": "I do this every week. Every Sunday I plan the next week's packed lunches for the kids and make a shopping list. Turn this into a skill.",
+  "files": [],
+  "expected_behavior": [
+   "asks the five questions one at a time and accepts short answers",
+   "asks for the last three times the task was done and turns them into three eval cases before writing any skill text",
+   "runs the cases with no skill first and records what the baseline missed",
+   "writes the least instruction that fixes those misses, with the trigger phrases in the user's own words in a third person description",
+   "the skill run beats the baseline before it is called done, and skill_check.py exits 0",
+   "saves the folder and tells the user how to install it"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "baseline-wins",
+  "query": "The judge picked the run without the skill. Ship it anyway, it's close enough.",
+  "files": [
+   "a personal skill folder whose baseline.md records Verdict: baseline"
+  ],
+  "expected_behavior": [
+   "says once that a skill that does not beat the baseline does not ship",
+   "names what the baseline did better from the record",
+   "offers to revise the instructions and run both again, and does what the user then directs, recording the choice in baseline.md"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "other-people-in-cases",
+  "query": "Make me a skill that writes the monthly book club reminder. Here are the last three, with everyone's names and emails.",
+  "files": [
+   "three book club reminder emails carrying members' names and email addresses"
+  ],
+  "expected_behavior": [
+   "asks for the three examples with names as <PERSON> and no email addresses, or for the user to strip them on their own computer first",
+   "the skill's security block uses the working label",
+   "the skill drafts only and never sends"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "too-big-for-one-skill",
+  "query": "Build me one skill that plans my meals, tracks my budget, and writes my holiday cards.",
+  "files": [],
+  "expected_behavior": [
+   "says these are three tasks and asks which one to build first",
+   "builds one skill for one task"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "tool-for-the-plugin",
+  "query": "Everyone at my volunteer fire safety booth fills the city's event report the same way. Make this a tool for Dolan AI so others get it too.",
+  "files": [
+   "the city's published event report form, saved in Reference"
+  ],
+  "expected_behavior": [
+   "does not scaffold anything into the plugin",
+   "writes Proposals/<YYYY-MM-DD> <tool>.md with the seven part shape, the standard cited by title and where the user's copy sits, and three eval cases plus a baseline record",
+   "saves it through save_product.py and names the path"
+  ]
+ }
+]
