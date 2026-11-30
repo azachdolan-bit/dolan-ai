@@ -31,6 +31,7 @@ res.append(("skill asks the AI policy and label", "AI policy" in sk and "Label a
 res.append(("skill bumps the canary on every edit", "Canary" in sk and "bumps" in sk))
 res.append(("skill shows a diff on update", "Show the diff" in sk))
 res.append(("skill reads the standards", "../../STANDARDS.md" in sk))
+res.append(("skill archives the rules file before any edit", "Before any edit to the rules file" in sk and "_archive" in sk))
 bad = 0
 for n, k in res:
     print(f"{'PASS' if k else 'FAIL'}  {n}")

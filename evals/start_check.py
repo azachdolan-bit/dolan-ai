@@ -39,6 +39,7 @@ res.append(("conventions: label, substitute, overrides, exemplars, lessons, four
 label = re.search(r'"(Drafted with AI assistance \(Dolan AI\)\. The author owns the words\.)"', std)
 res.append(("conventions label line matches standard 13", bool(label) and label.group(1) in cv))
 res.append(("start reads the standards", "../../STANDARDS.md" in st))
+res.append(("start archives the rules file before any edit", "Before any edit to the rules file" in st and "_archive" in st))
 bad = 0
 for n, k in res:
     print(f"{'PASS' if k else 'FAIL'}  {n}")
