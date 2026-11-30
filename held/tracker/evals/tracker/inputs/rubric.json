@@ -1,0 +1,240 @@
+{
+ "kind": "rubric",
+ "title": "Volunteer Mechanic Observations",
+ "source": "rubric-source.md",
+ "period": {
+  "start": "2026-09-01",
+  "end": "2026-11-30"
+ },
+ "minimum": 3,
+ "levels": [
+  "Not yet",
+  "Developing",
+  "Proficient",
+  "Exemplary"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "name": "Safety at the stand",
+   "locator": "Section 2",
+   "descriptors": {
+    "Exemplary": "Clamps every bike at the seat post, clears the floor around the stand, and stops other volunteers who skip a step.",
+    "Proficient": "Clamps every bike at the seat post and keeps tools off the floor.",
+    "Developing": "Clamps the bike but leaves tools or parts on the floor around the stand.",
+    "Not yet": "Works on a bike without clamping it or clamps it by the frame tubes."
+   }
+  },
+  {
+   "id": "C2",
+   "name": "Teaching the rider",
+   "locator": "Section 3",
+   "descriptors": {
+    "Exemplary": "Hands the tool to the rider, explains each step, and checks that the rider can repeat it.",
+    "Proficient": "Explains each step to the rider while doing the repair.",
+    "Developing": "Does the repair and explains it only when the rider asks.",
+    "Not yet": "Does the repair without speaking to the rider."
+   }
+  },
+  {
+   "id": "C3",
+   "name": "Parts and the log",
+   "locator": "Section 4",
+   "descriptors": {
+    "Exemplary": "Logs every part used before the bike leaves the stand and restocks the bin.",
+    "Proficient": "Logs every part used before the end of the shift.",
+    "Developing": "Logs some parts used and leaves others for the shift lead.",
+    "Not yet": "Does not log parts used."
+   }
+  }
+ ],
+ "people": [
+  "<VOLUNTEER_1>",
+  "<VOLUNTEER_2>",
+  "<VOLUNTEER_3>"
+ ],
+ "observations": [
+  {
+   "date": "2026-09-05",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped the commuter bike at the seat post and hung the cone wrenches back on the board."
+  },
+  {
+   "date": "2026-09-19",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C1",
+   "level": "Not yet",
+   "evidence": "Started truing a wheel with the bike clamped by the top tube until the shift lead moved it."
+  },
+  {
+   "date": "2026-10-10",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped two kids' bikes at the seat post and kept the tire levers in the tray all shift."
+  },
+  {
+   "date": "2026-11-07",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped a cargo bike at the seat post and set the chain tool back in the drawer after use."
+  },
+  {
+   "date": "2026-09-12",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Handed the rider the tire lever, talked through each step, and watched the rider seat the second tire alone."
+  },
+  {
+   "date": "2026-10-03",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Had the rider adjust the brake cable while explaining the barrel adjuster, then asked the rider to repeat it."
+  },
+  {
+   "date": "2026-10-24",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C2",
+   "level": "Proficient",
+   "evidence": "Explained each step of the chain swap to the rider while doing the work on the stand."
+  },
+  {
+   "date": "2026-11-14",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C2",
+   "level": "Developing",
+   "evidence": "Replaced a brake pad and explained the job only after the rider asked what was done."
+  },
+  {
+   "date": "2026-09-26",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C3",
+   "level": "Proficient",
+   "evidence": "Wrote the two tubes and one chain used in the parts log before closing time."
+  },
+  {
+   "date": "2026-10-31",
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C3",
+   "level": "Developing",
+   "evidence": "Logged the brake pads used but left the cable and housing for the shift lead to log."
+  },
+  {
+   "date": "2026-09-05",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C1",
+   "level": "Developing",
+   "evidence": "Clamped the road bike at the seat post but left a crank puller and two bolts on the floor."
+  },
+  {
+   "date": "2026-10-17",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C1",
+   "level": "Developing",
+   "evidence": "Clamped the bike correctly and left the old chain on the floor beside the stand."
+  },
+  {
+   "date": "2026-11-21",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped a folding bike at the seat post and kept every tool on the bench during the repair."
+  },
+  {
+   "date": "2026-09-12",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Gave the rider the pedal wrench, explained thread direction, and had the rider install the second pedal."
+  },
+  {
+   "date": "2026-09-26",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Walked the rider through patching a tube and checked that the rider could find the next leak alone."
+  },
+  {
+   "date": "2026-10-10",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C2",
+   "level": "Not yet",
+   "evidence": "Rebuilt a rear hub without speaking to the rider during the forty minute repair."
+  },
+  {
+   "date": "2026-10-24",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Let the rider set the derailleur limit screws after showing the first one and asked the rider to explain it back."
+  },
+  {
+   "date": "2026-11-07",
+   "person": "<VOLUNTEER_2>",
+   "criterion": "C2",
+   "level": "Exemplary",
+   "evidence": "Handed the rider the spoke wrench, explained each quarter turn, and watched the rider true the last section."
+  },
+  {
+   "date": "2026-09-19",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped a mountain bike at the seat post and racked the hex keys after each use."
+  },
+  {
+   "date": "2026-10-03",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C1",
+   "level": "Proficient",
+   "evidence": "Clamped the bike at the seat post and kept the floor around the stand clear of tools."
+  },
+  {
+   "date": "2026-10-31",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C1",
+   "level": "Exemplary",
+   "evidence": "Clamped the bike at the seat post, swept the area, and reminded a new volunteer to clamp at the seat post."
+  },
+  {
+   "date": "2026-09-19",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C3",
+   "level": "Proficient",
+   "evidence": "Logged the brake cable and two ferrules used in the parts log before the shift ended."
+  },
+  {
+   "date": "2026-10-17",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C3",
+   "level": "Exemplary",
+   "evidence": "Logged the tube used before the bike left the stand and refilled the tube bin from the back shelf."
+  },
+  {
+   "date": "2026-11-14",
+   "person": "<VOLUNTEER_3>",
+   "criterion": "C3",
+   "level": "Proficient",
+   "evidence": "Wrote the chain and quick link used in the parts log before the end of the shift."
+  }
+ ],
+ "ratings": [
+  {
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C1",
+   "rating": "Proficient",
+   "reason": ""
+  },
+  {
+   "person": "<VOLUNTEER_1>",
+   "criterion": "C2",
+   "rating": "Exemplary",
+   "reason": "Two of four at Exemplary and the Developing shift was a rushed closing shift."
+  }
+ ]
+}

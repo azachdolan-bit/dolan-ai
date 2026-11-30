@@ -1,0 +1,60 @@
+{
+ "kind": "attendance",
+ "title": "Community Choir Rehearsal Attendance",
+ "marks": {
+  "P": "Present",
+  "A": "Absent",
+  "E": "Excused"
+ },
+ "dates": [
+  "2026-10-06",
+  "2026-10-13",
+  "2026-10-20",
+  "2026-10-27",
+  "2026-11-03"
+ ],
+ "people": {
+  "<SINGER_1>": [
+   "P",
+   "P",
+   "A",
+   "P",
+   "P"
+  ],
+  "<SINGER_2>": [
+   "P",
+   "E",
+   "P",
+   "P",
+   "A"
+  ],
+  "<SINGER_3>": [
+   "A",
+   "A",
+   "P",
+   "P",
+   "P"
+  ],
+  "<SINGER_4>": [
+   "P",
+   "P",
+   "P",
+   "E",
+   "P"
+  ],
+  "<SINGER_5>": [
+   "P",
+   "P",
+   "P",
+   "P",
+   "P"
+  ],
+  "<SINGER_6>": [
+   "E",
+   "P",
+   "A",
+   "P",
+   "P"
+  ]
+ }
+}
