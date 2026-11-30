@@ -20,3 +20,4 @@ __pycache__/
 # Those live in the user's working folder, not in the plugin.
 evals/**/private/
 **/CLAUDE.local.md
+.claude/
