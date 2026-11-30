@@ -1,0 +1,7 @@
+{"title": "The map rescue", "type": "cue", "size": "3x5", "mode": "stock", "font_pt": 18,
+ "cards": [
+  {"text": "heard water in the basement", "locator": "1 · THE CALL 0:00"},
+  {"text": "fragile first and heavy last", "locator": "2 · THE CARRY 0:25"},
+  {"text": "Not one map was lost.", "locator": "3 · THE ATLASES 0:51"},
+  {"text": "So look at your own shelf tonight.", "locator": "CLOSE 1:10"}
+ ]}
