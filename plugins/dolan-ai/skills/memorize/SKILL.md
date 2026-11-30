@@ -112,7 +112,7 @@ python3 <this skill's folder>/scripts/drill.py answer <id> "<what the user typed
 - End every session with `drill.py report --out "00 Inbox/<set> - weak items.md"`, the next session date, and the save step.
 - Flashcard app: `drill.py export --inventory <inv> --out "00 Inbox/<set> - cards.csv"` writes front, back, locator, kind, id.
 
-When the rules file says `Label assisted work: yes`, the saved inventory and report carry "Drafted with AI assistance (Dolan AI). The author owns the words." at the top. "Ask me each time" means ask once.
+When the rules file says `Label assisted work: yes`, the saved inventory and report carry "Drafted with AI assistance (Dolan AI). The author owns the words." at the top. "Ask me each time" means ask before each product, and the answer covers that product only.
 
 ## Scripts
 

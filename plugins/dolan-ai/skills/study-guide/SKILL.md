@@ -27,7 +27,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 2. `Reference/Exemplars/study-guide/`, if it has files. The user's approved products beat the example here.
 3. The catalog (standard 11). Search `INDEX.md`, or run `python _build/make_index.py --find <words>`, for an existing guide or spec on this topic. Name each set found and ask which to use. A spec's exam tracker is at `<spec folder>/_progress/`, which the catalog does not index.
 4. The AI policy line in the rules file (standard 13), before any school or employer material is used. Where the policy forbids AI for this material, stop and say so.
-5. The rules file's `Label assisted work:` line. On yes, pass `--label` to every builder and to `exam.py report`. "Ask me each time" means ask once per chat. With no line, ask once at the first rendered product and record the answer (standard 13).
+5. The rules file's `Label assisted work:` line. On yes, pass `--label` to every builder and to `exam.py report`. "Ask me each time" means ask before each product, and the answer covers that product only. With no line, ask once at the first rendered product and record the answer (standard 13).
 6. The source. Nothing is built before the source is captured to a file in the working folder (`capture-source`). A capture proves presence, never absence. If the lesson has figures, check the rendered lesson before saying something is not in it.
 
 ## Before you draft

@@ -26,7 +26,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. The rules file's `Lessons queue` line for the queue path. The default is `LEARNINGS.md` at the top of the working folder. A missing or empty queue: say in one line that nothing is pending, and stop.
 4. Before a proposal is written, search `INDEX.md` (or `python3 _build/make_index.py --find <tool>`) for an existing proposal for the same tool in Proposals/ (standard 11). Name each one found and ask whether to add to it or write a new one.
 5. The rules file's AI policy line, before a proposal is written (standard 13). A proposal leaves the folder. It carries no school or employer material the policy does not permit and no other person's name.
-6. The rules file's `Label assisted work` line. When it says yes, the proposal carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top. "Ask me each time" means ask once and use the answer for every proposal in this session. With no such line, ask once, show the new `Label assisted work:` line as a diff, and on the user's yes run python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file> and record the answer there.
+6. The rules file's `Label assisted work` line. When it says yes, the proposal carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top. "Ask me each time" means ask before each product, and the answer covers that product only. With no such line, ask once, show the new `Label assisted work:` line as a diff, and on the user's yes run python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file> and record the answer there.
 
 ## Workflow
 

@@ -116,7 +116,7 @@ ok("<PERSON>" in sk and "privacy-check" in sk and "conventions" in sk, "names be
 ok("LEARNINGS.md" in sk, "points lessons at LEARNINGS.md")
 ok("Label assisted work" in sk and "Drafted with AI assistance (Dolan AI). The author owns the words." in sk, "carries the labeling rule")
 ok(re.search(r"Label assisted work[^\n]*(?:last line|footer)", sk) and "second line" not in sk, "the label goes at the foot of the pattern, never on the Source line")
-ok(re.search(r"[Aa]sk me each time[^\n]*ask once[^\n]*record", sk), "ask me each time means ask once and record the answer")
+ok(re.search(r"[Aa]sk me each time[^\n]*ask before each product", sk), "ask me each time means ask before each product")
 ok(re.search(r"Working label", sk) and "<PERSON 1>" in sk and "<PERSON 2>" in sk, "uses the rules file's Working label and numbers people in one pattern")
 ok(re.search(r"exits 0[^\n]*Source line[^\n]*capitalized word", sk), "after the scrub check passes, the Source line and every capitalized word are read")
 ok(re.search(r"INDEX\.md[^\n]*\n?[^\n]*show[^\n]*stop[^\n]*new dated", sk), "on an INDEX hit, shows the filed pattern and asks to stop or file a new dated one")
