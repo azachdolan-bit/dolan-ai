@@ -1,0 +1,12 @@
+{
+  "title": "Opening a new bed",
+  "type": "reference",
+  "format": "steps",
+  "size": "4x6",
+  "mode": "sheet",
+  "duplex": false,
+  "font_pt": 14,
+  "cards": [
+    {"heading": "Open a new bed, in this order", "lines": ["clear the sod", "loosen the soil to 8 inches", "mix in 2 inches of compost", "rake the surface level", "water deeply"], "locator": "Maple Street Community Garden handbook, Section 2"}
+  ]
+}
