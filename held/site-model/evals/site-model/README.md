@@ -19,6 +19,15 @@ Red team (dolan-ai:red-team, blind, against STANDARDS.md and standard.md), 30 No
 
 Both blind rounds used the misregistered image, on both sides equally. The final proof run below used the corrected data and was not judged blind.
 
-## Final proof run
+## Final proof run and rounds 3 and 4 (corrected data)
 
-Not run. The corrected data was fetched (a 619 by 531 px NAIP export with its returned extent checked, and a 7 by 7 EPQS grid over the same box), and the launch of the final with-skill run was stopped. The proof products of rounds 1 and 2 carry the misregistered image and are not a correct model of the place.
+Zach approved finishing the build on 30 Nov 26. Data: a 619 by 531 px NAIP export (0.19 m by 0.25 m per pixel) with its returned extent checked against the box, and a 7 by 7 EPQS grid over the same box. A fresh with-skill run followed SKILL.md in a mock working folder: 11 buildings, all 11 heights estimated (five from each building's own shadow at an assumed 45 degree sun, six from the median of those, named as estimates built on estimates), 24 open items, every gate passing, saved through save_product.py. A fresh baseline ran on the same data.
+
+| Round | Verdict | Notes |
+|---|---|---|
+| 3, 30 Nov 26 | Baseline, 65 percent. Fidelity 7 to 8, lineage 7 to 8, does what was asked 8 to 9, offline 10 to 9, usability 8 to 6 (skill first). | Judge: the baseline modeled three more plaza roofs, drew a smooth photo draped ground, and grounded more heights in story counts. The skill page had coarse 1.5 m ground cells and a working sheet name in its locators. After it: the photo is drawn per pixel on the ground and the roofs (perspective correct), the camera fits the model to the canvas at any width, the photo check is drawn at true meter proportions with zoom, the selected label is pinned above the model, corners read as (x, y) pairs, page text is sentence cased, the locator never names a working sheet, and the method gives a sun angle range rule and a story count rule for buildings with no shadow. |
+| 4, 30 Nov 26 | Baseline, 60 percent. Fidelity 7 to 7.5, lineage 9 to 7.5, does what was asked 8 to 9, offline 10 to 10, usability 8 to 6 (skill first). | Same with-skill site file, rebuilt on the fixed page. The skill won lineage and usability. The baseline won coverage (three more roofs) and heights (a stated 50 to 70 degree sun range, story counts, an in page height calibration). The skill's weakest point: six heights set to the median of five shadow estimates at an assumed 45 degree sun. |
+
+Visual review of the final page: NO SHIP (phone width model cut off, pixelated ground, label over the model, corner format, casing), NO SHIP (instruction heading, label on an L corner), NO SHIP (phone width ground corners cut), then SHIP with no blocking defects.
+
+Result: the skill won one of four blind rounds (round 2) and lost rounds 1, 3, and 4. It is left in place. Open for the next pass: the trace step reads "first building on each side" narrowly against an inclusive rule and still left out plaza roofs, the height rules let a run fall back to a median of other estimates, and no rule yet covers facade strips seen through lean beyond tracing the roof.
