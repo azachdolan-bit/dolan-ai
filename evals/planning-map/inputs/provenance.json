@@ -1,0 +1,7 @@
+{
+ "note": "Raw service answers saved 30 Nov 26 for offline tests. dem.tif and naip.jpg are U.S. public domain (USGS). osm.json is OpenStreetMap data under the Open Database License 1.0, credit OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+ "bbox": "-122.6020,45.5060,-122.5863,45.5170",
+ "elevation": {"file": "dem.tif", "retrieved": "30 Nov 26", "copyright": "USGS National Map 3D Elevation Program (3DEP). November 24, 2026."},
+ "imagery": {"file": "naip.jpg", "retrieved": "30 Nov 26", "acquired": "11 Jul 22", "copyright": "USGS, USDA, The National Map: Orthoimagery. January 09, 2025."},
+ "paths": {"file": "osm.json", "retrieved": "30 Nov 26", "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."}
+}
