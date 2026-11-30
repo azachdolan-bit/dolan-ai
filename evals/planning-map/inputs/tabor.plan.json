@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "title": "Mount Tabor Cleanup Map",
+ "purpose": "Park cleanup, Saturday 12 Dec 26: check in, sweep zones, and the litter loop",
+ "data": {"elevation": "data/elevation.json", "imagery": "data/imagery.json", "paths": "data/paths.json"},
+ "contour_m": 5,
+ "pace_min_per_km": 15,
+ "notes": ["Bring gloves and a bucket. Bags are at check in."],
+ "overlays": {
+  "points": [
+   {"id": "checkin", "name": "Volunteer check in", "note": "At the summit, by the statue.", "pts": [[531795, 5040015]],
+    "basis": {"kind": "user", "given": "Meet at the summit, 10T ER 31795 40015"}},
+   {"id": "res5", "name": "Reservoir 5 overlook", "note": "Water station.", "pts": [[531420, 5039913]],
+    "basis": {"kind": "layer", "source": "osm", "feature": "way/28155350"}}
+  ],
+  "routes": [
+   {"id": "loop", "name": "Litter sweep loop", "note": "Walk it slowly with bags.", "pts": [[531600, 5039800], [531900, 5039750], [532000, 5040050], [531800, 5040250], [531550, 5040100], [531600, 5039800]],
+    "basis": {"kind": "drawn"}}
+  ],
+  "areas": [
+   {"id": "zone_a", "name": "Zone A, north slope", "note": "Team of six.", "pts": [[531600, 5040100], [531950, 5040100], [531950, 5040350], [531600, 5040350]],
+    "basis": {"kind": "drawn"}}
+  ]
+ }
+}

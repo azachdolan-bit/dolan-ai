@@ -1,0 +1,20 @@
+# planning-map: evals and the blind test record
+
+`python3 evals/planning_map_check.py` runs the graded cases offline: the fetch from saved service answers, the plan gate, the grid and route math, the offline build, and the headless browser check with the print to PDF (skipped, and said so, when no Chrome or Edge is found).
+
+The fixture is a small real public sample of Mount Tabor Park, Portland, Oregon, saved 30 Nov 26 (about 1.1 MB in all): `dem.tif` (USGS 3DEP, public domain), `naip.jpg` (USGS NAIP Imagery, USDA photographs taken 11 Jul 22, public domain), and `osm.json` (OpenStreetMap ways, Open Database License 1.0, credit OpenStreetMap contributors, https://www.openstreetmap.org/copyright). `provenance.json` records each file's service credit text and dates.
+
+## Blind test against a no skill baseline
+
+Request, both sides: an offline single page planning map for a park cleanup at Mount Tabor Park on 12 Dec 26, with terrain from public elevation, an aerial photo, a grid volunteers can read aloud, drawing of zones and a sweep route with length and climb, the check in at US National Grid 10T ER 31795 40015, only public data the group may share with every layer's source and license on the page, nothing loaded at run time, under 20 MB of data, and a print for volunteers.
+
+The baseline agent had no skill and no plugin. It fetched 3DEP lidar and NAIP itself and built a capable page with a strong print. A fresh judge saw both pages as A and B with the request, the source terms, and criteria written before either product was seen: fidelity to the sources first, then meeting the request, works offline, use to volunteers on the day, usability and access.
+
+| Round | Verdict | Notes |
+|---|---|---|
+| 1, 30 Nov 26 | Baseline, 65 percent. Fidelity 8 to 7, request 8 to 9 (skill), offline 8 to 8, volunteers 9 to 6, access 3 to 7 (skill). | The baseline won on its print (high resolution map, labels on four edges, swatch legend, stated scale, profile, team column) and a spoken grid reference. The judge found the skill's page carried the builder's local folder paths. After it: the page keeps data file names only, the print was rebuilt (scaled map, edge labels, swatch legend, stated scale, profiles, a team column, points with references on page 1), a spoken form of every reference, 8 digit references for drawn points, the race course line only when the plan asks for it, an editable pace, the print header in black and white, the phone view and the sand table framing fixed. |
+| 2, 30 Nov 26 | Skill, 62 percent. Fidelity 8 to 7, request 9 to 9, offline 8 to 9, volunteers 8 to 9, access 8 to 3. | The page was rebuilt from the round 2 run's own plan file with the engine after the phone fix that run's reviewer asked for. Judge's weaknesses of the winner: a double click finish added a duplicate last point, the print used the selection color, the printed map is busy and the check in reference sat on page 2 only. |
+
+After round 2 and the red team (no further blind round): a double click no longer adds a duplicate point (and the self test requires exactly three points), the print clears the selection, points and their references print under the map, the steepest grade shows to the whole percent, the band letter follows each point's own latitude, the steep classes follow the trail table (5, 8.33, 10, and 12.5 percent), a user basis needs a USNG reference of 6 digits or more or a latitude and longitude that lands on the point, a drawn overlay carries the user's words and prints its basis, `--from-file` needs an explicit license and never calls the service, the photo date is read from the service's catalog and shown apart from the retrieval date, a 10 m post spacing snaps to the imagery box, and the place lookup must name its gazetteer. These changes are covered by the harness but were not judged blind.
+
+Open: a map that crosses a UTM zone line keeps the map's zone for references on the far side. The OpenStreetMap corner credit is text with no link (the page loads nothing, and the sources panel carries the address).
