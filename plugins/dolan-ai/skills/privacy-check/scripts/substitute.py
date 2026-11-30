@@ -19,14 +19,17 @@ import zipfile
 def forms(label, name):
     base = label.strip("<>")
     last = name.split()[-1] if name.split() else name
-    return {
+    first = name.split()[0] if name.split() else name
+    # A run for one name part (--label <FIRST>, <LAST>, <SURNAME>) fills only that label, never the other parts.
+    part_run = base in ("FIRST", "LAST", "SURNAME")
+    table = {} if part_run else {"<FIRST>": first, "<FIRST_CAPS>": first.upper(), "<LAST>": last, "<LAST_CAPS>": last.upper()}
+    table.update({  # the label's own forms come last, so they win when the label is <LAST> or <FIRST>
         f"<{base}>": name,
         f"<{base}_CAPS>": name.upper(),
-        "<LAST>": last,
-        "<LAST_CAPS>": last.upper(),
         f"<{base}'S>": name + "'s",
         f"<{base}'S_CAPS>": name.upper() + "'S",
-    }
+    })
+    return dict(sorted(table.items(), key=lambda kv: -len(kv[0])))  # longer keys first, so <X_CAPS> is replaced before <X>
 
 
 def sub_text(text, table, xml=False):
@@ -42,7 +45,7 @@ def sub_docx(src, dst, table):
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
-            if item.filename.startswith("word/") and item.filename.endswith(".xml"):
+            if (item.filename.startswith("word/") or item.filename.startswith("docProps/")) and item.filename.endswith(".xml"):  # docProps holds the title
                 text = data.decode("utf-8")
                 # A placeholder split across two runs is not rejoined. Write each placeholder inside one run.
                 text = sub_text(text, table, xml=True)

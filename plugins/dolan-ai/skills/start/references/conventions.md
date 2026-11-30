@@ -4,7 +4,7 @@ Five conventions make Dolan AI yours instead of the author's, and make its think
 
 ## 1. Names stay out of the session
 
-Another person's name never goes into a prompt or a saved draft. The tools work on a label, `<PERSON>` by default (`<PERSON_CAPS>` where the product is in capitals, `<LAST>` and `<LAST_CAPS>` for the surname alone). When the product is finished, the user runs `privacy-check/scripts/substitute.py <file>` on their own computer. It asks for the name once, writes a named copy beside the labeled original, and stores nothing. The named copy is sent and deleted. The labeled original is the record.
+Another person's name never goes into a prompt or a saved draft. The tools work on a label, `<PERSON>` by default (`<PERSON_CAPS>` where the product is in capitals, `<LAST>` and `<FIRST>` for the surname or first name alone). When the product is finished, the user runs `privacy-check/scripts/substitute.py <file>` on their own computer. It asks for the name once, writes a named copy beside the labeled original, and stores nothing. The named copy is sent and deleted. The labeled original is the record.
 
 A draft about a named person is that person's personal information (NIST SP 800-122). The label makes the safe way the easy way. It is a mitigation, not a permission, and the user decides.
 
