@@ -40,6 +40,12 @@ label = re.search(r'"(Drafted with AI assistance \(Dolan AI\)\. The author owns 
 res.append(("conventions label line matches standard 13", bool(label) and label.group(1) in cv))
 res.append(("start reads the standards", "../../STANDARDS.md" in st))
 res.append(("start archives the rules file before any edit", "Before any edit to the rules file" in st and "_archive" in st))
+# Cold install 30 Nov 26: start picked an existing folder from memory and offered to scaffold into it.
+res.append(("start never picks a folder itself: the user names it in this chat", re.search(r"(?i)never (choose|pick) a folder", st) is not None and "in this chat" in st))
+res.append(("an existing folder is adapted only on the user's yes to that exact folder", re.search(r"(?i)only when the user names it and says yes", st) is not None))
+res.append(("a folder from memory, an earlier chat, or another project is asked about, never assumed", re.search(r"(?i)memory", st) is not None and re.search(r"(?i)never assume", st) is not None))
+res.append(("a folder the user marks read only is never written to", re.search(r"(?i)read only", st) is not None))
+res.append(("the old adapt it instead line is gone", "adapt it instead of making a new one" not in st))
 bad = 0
 for n, k in res:
     print(f"{'PASS' if k else 'FAIL'}  {n}")
