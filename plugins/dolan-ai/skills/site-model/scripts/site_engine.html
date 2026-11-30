@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#ffffff;--line:#d5d9df;--text:#1d2228;--muted:#5d6670;--accent:#c98a00;--est:#b3261e;--ok:#1f7a3f;
+--font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--panel:#1b1e22;--line:#30363d;--text:#e8eaed;--muted:#a2abb5;--est:#f2867e;--ok:#5fc27f}}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font:15px/1.45 var(--font);height:100%;margin:0}
+button{color:inherit;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed=true]{background:var(--text);color:var(--panel);border-color:var(--text)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#shell{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:230px 1fr 330px}
+header{grid-column:1/4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;margin:0}
+nav,.views{display:flex;gap:4px;flex-wrap:wrap}
+.views{margin-left:auto}
+aside{background:var(--panel);overflow:auto;padding:10px 12px}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+#stage{position:relative;min-width:0;min-height:0;overflow:auto}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-120%);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:13px;max-width:min(260px,80%);white-space:normal;text-align:center}
+button[aria-pressed=true] .est{color:var(--panel);background:var(--est);border-radius:4px;padding:0 4px;align-self:flex-start}
+.north{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.exag{position:absolute;left:56px;top:16px;background:var(--est);color:#fff;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:600}
+#doc{padding:16px 20px;max-width:980px}
+footer{grid-column:1/4;border-top:1px solid var(--line);background:var(--panel);padding:6px 14px;font-size:12.5px;color:var(--muted)}
+h2{font-size:15px;margin:4px 0 8px}
+h3{font-size:14px;margin:12px 0 4px}
+.list button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:0 0 4px}
+.est{color:var(--est);font-size:12px;font-weight:600;white-space:nowrap}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:10px}
+.card p{margin:2px 0 6px}
+.cite{color:var(--muted);font-size:13px}
+.flag{border-left:4px solid var(--est);padding:4px 8px;background:rgba(179,38,30,.07)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-bottom:10px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+tr.estrow td:nth-child(6){color:var(--est);font-weight:600}
+tr.pending td{background:rgba(201,138,0,.12)}
+.hidden{display:none!important}
+.legend{font-size:12.5px;color:var(--muted)}
+.sw{display:inline-block;width:14px;height:10px;border:1px solid var(--muted);vertical-align:middle;margin-right:4px}
+@media (max-width:760px){#shell{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;height:auto}
+ header,footer{grid-column:1}header{grid-row:1}#stage{grid-row:2;height:min(56vh,440px)}#right{grid-row:3}#left{grid-row:4}footer{grid-row:5}#left,#right{border:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="shell">
+<header>
+ <h1 id="ttl"></h1>
+ <nav aria-label="Mode">
+  <button data-m="model" aria-pressed="true">3D model</button>
+  <button data-m="overlay" aria-pressed="false">Check on photo</button>
+  <button data-m="lineage" aria-pressed="false">Where each came from</button>
+  <button data-m="ledger" aria-pressed="false">Ledger</button>
+  <button data-m="sources" aria-pressed="false">Sources</button>
+ </nav>
+ <div class="views" id="views" aria-label="Views">
+  <button data-v="sw">From southwest</button><button data-v="ne">From northeast</button><button data-v="top">Top</button>
+  <button id="exag" aria-pressed="false">Height x3</button>
+ </div>
+</header>
+<aside id="left"><h2>Buildings</h2><div class="list" id="blist" aria-label="Buildings"></div>
+ <p class="legend"><span class="sw" style="background:repeating-linear-gradient(45deg,#c9b9a6 0 3px,#8c7f72 3px 6px)"></span>striped and marked "estimated": the height has no source</p></aside>
+<main id="stage"><canvas id="cv" tabindex="0" aria-label="3D site model. Drag to turn, wheel to zoom, arrow keys to turn. Every building is also in the list."></canvas><div id="labels"></div><div id="doc" class="hidden"></div></main>
+<aside id="right" aria-live="polite"></aside>
+<footer id="foot"></footer>
+</div>
+<script id="site" type="application/json">__SITE__</script>
+<script>
+(function(){
+"use strict";
+var ERR=[];
+window.addEventListener("error",function(e){ERR.push(String(e.message||e))});
+var S=JSON.parse(document.getElementById("site").textContent);
+var LABEL="__LABEL__";
+var BW=0,BH=0;
+/* renderer from object-trainer: vector math and the z-buffer triangle fill, read from ../object-trainer/scripts/engine.html at build time */
+/*__RENDER_CORE__*/
+/* end of the shared renderer */
+function $(q){return document.querySelector(q)}
+function el(tag,attrs){var e=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null)continue;if(k==="text")e.textContent=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;if(Array.isArray(c))c.forEach(function(x){if(x!=null)e.append(x)});else e.append(c)}return e}
+var SRC={};S.sources.forEach(function(s){SRC[s.id]=s});
+var NB=S.buildings.length,TER=30000;
+var G=S.ground,WM=S.wm,HM=S.hm,ZMIN=1e9;G.z.forEach(function(r){r.forEach(function(v){ZMIN=Math.min(ZMIN,v)})});
+var st={ovz:1,ovhide:false,mode:"model",yaw:-0.79,pitch:0.62,dist:0,target:[WM/2,0,-HM/2],sel:null,exag:1,instant:false};
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var GB=G.box||[0,0,WM,HM];
+function gz(e,n){var fx=Math.max(0,Math.min(G.nx-1,(e-GB[0])/(GB[2]-GB[0])*(G.nx-1))),fy=Math.max(0,Math.min(G.ny-1,(n-GB[1])/(GB[3]-GB[1])*(G.ny-1))),i=Math.min(G.nx-2,Math.floor(fx)),j=Math.min(G.ny-2,Math.floor(fy)),u=fx-i,v=fy-j;
+ return (G.z[j][i]*(1-u)+G.z[j][i+1]*u)*(1-v)+(G.z[j+1][i]*(1-u)+G.z[j+1][i+1]*u)*v}
+function P3(e,n,z){return[e,(z-ZMIN)*st.exag,-n]}
+/* ear clipping for footprints that are not convex */
+function earclip(p){var n=p.length,ix=[],i,a=0;for(i=0;i<n;i++){var q=p[(i+1)%n];a+=p[i][0]*q[1]-q[0]*p[i][1]}for(i=0;i<n;i++)ix.push(a>0?i:n-1-i);var out=[],guard=0;
+ function cr(o,b,c){return(b[0]-o[0])*(c[1]-o[1])-(b[1]-o[1])*(c[0]-o[0])}
+ function inTri(t,a1,b1,c1){return cr(a1,b1,t)>=0&&cr(b1,c1,t)>=0&&cr(c1,a1,t)>=0}
+ while(ix.length>3&&guard++<5000){var done=false;for(i=0;i<ix.length;i++){var i0=ix[(i+ix.length-1)%ix.length],i1=ix[i],i2=ix[(i+1)%ix.length],A=p[i0],B=p[i1],C=p[i2];
+  if(cr(A,B,C)<=0)continue;var ok=true;for(var k=0;k<ix.length;k++){var t=ix[k];if(t===i0||t===i1||t===i2)continue;if(inTri(p[t],A,B,C)){ok=false;break}}
+  if(ok){out.push([i0,i1,i2]);ix.splice(i,1);done=true;break}}if(!done)break}
+ if(ix.length===3)out.push(ix.slice());return out}
+/* geometry */
+var FACES=[];
+function build(){FACES=[];
+ var cs=1.5,nx=Math.max(2,Math.round(WM/cs)),ny=Math.max(2,Math.round(HM/cs));
+ for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var e0=WM*i/nx,e1=WM*(i+1)/nx,n0=HM*j/ny,n1=HM*(j+1)/ny;
+  var col=terrainColor((e0+e1)/2,(n0+n1)/2);
+  FACES.push({pid:TER,col:col,v:[P3(e0,n0,gz(e0,n0)),P3(e1,n0,gz(e1,n0)),P3(e1,n1,gz(e1,n1))]});
+  FACES.push({pid:TER,col:col,v:[P3(e0,n0,gz(e0,n0)),P3(e1,n1,gz(e1,n1)),P3(e0,n1,gz(e0,n1))]})}
+ S.buildings.forEach(function(b,bi){var p=b.poly,z0=b.base,z1=b.base+b.height.m;
+  for(var k=0;k<p.length;k++){var a=p[k],c=p[(k+1)%p.length];FACES.push({pid:bi,wall:true,v:[P3(a[0],a[1],z0),P3(c[0],c[1],z0),P3(c[0],c[1],z1),P3(a[0],a[1],z1)]})}
+  earclip(p).forEach(function(t){FACES.push({pid:bi,roof:true,v:[P3(p[t[0]][0],p[t[0]][1],z1),P3(p[t[1]][0],p[t[1]][1],z1),P3(p[t[2]][0],p[t[2]][1],z1)]})});
+  if(OPX){var e0=1e9,e1=-1e9,n0=1e9,n1=-1e9,s=1,zr=z1+0.03;p.forEach(function(q){e0=Math.min(e0,q[0]);e1=Math.max(e1,q[0]);n0=Math.min(n0,q[1]);n1=Math.max(n1,q[1])});
+   for(var ce=Math.floor(e0);ce<e1;ce+=s)for(var cn=Math.floor(n0);cn<n1;cn+=s){if(!inPoly([ce,cn],p)||!inPoly([ce+s,cn],p)||!inPoly([ce,cn+s],p)||!inPoly([ce+s,cn+s],p))continue;
+    FACES.push({pid:bi,roof:true,photo:terrainColor(ce+s/2,cn+s/2),v:[P3(ce,cn,zr),P3(ce+s,cn,zr),P3(ce+s,cn+s,zr),P3(ce,cn+s,zr)]})}}});
+ FACES.forEach(function(f){var n=[0,0,0],v=f.v;for(var i=0;i<v.length;i++){var a=v[i],b2=v[(i+1)%v.length];n[0]+=(a[1]-b2[1])*(a[2]+b2[2]);n[1]+=(a[2]-b2[2])*(a[0]+b2[0]);n[2]+=(a[0]-b2[0])*(a[1]+b2[1])}f.n=norm(n)})}
+var OPX=null;
+function terrainColor(e,n){if(OPX){var x=Math.min(OPX.w-1,Math.max(0,Math.floor(e/WM*OPX.w))),y=Math.min(OPX.h-1,Math.max(0,Math.floor((1-n/HM)*OPX.h))),k=(y*OPX.w+x)*4;return[OPX.d[k],OPX.d[k+1],OPX.d[k+2]]}
+ var t=(gz(e,n)-ZMIN)/Math.max(1,(GZMAX-ZMIN));return[Math.round(150+50*t),Math.round(170+30*t),Math.round(140+20*t)]}
+var GZMAX=-1e9;G.z.forEach(function(r){r.forEach(function(v){GZMAX=Math.max(GZMAX,v)})});
+var IMGEL=new Image(),IMGOK=false;
+/* camera */
+var RAD=Math.sqrt(WM*WM+HM*HM)/2;st.dist=RAD*2.3;
+var VIEWS={sw:[-0.79,0.62],ne:[2.36,0.62],top:[0,1.53]};
+function cam(){var cp=Math.cos(st.pitch),eye=add(st.target,mul([cp*Math.sin(st.yaw),Math.sin(st.pitch),cp*Math.cos(st.yaw)],st.dist));
+ var f=norm(sub(st.target,eye)),r=cross(f,[0,1,0]);r=Math.sqrt(dot(r,r))<1e-6?[1,0,0]:norm(r);return{eye:eye,f:f,r:r,u:cross(r,f)}}
+var cv=$("#cv"),ctx=cv.getContext("2d"),W=0,H=0,RS=Math.min(window.devicePixelRatio||1,1.5),ZB=null,IB=null,IMG=null,PX=null,CNT=null,STR=null;
+var EST=S.buildings.map(function(b){return!!b.height.estimated});
+var LIGHT=norm([0.35,0.85,0.4]);
+function draw(){if(st.mode!=="model")return;
+ var rect=cv.getBoundingClientRect();W=rect.width;H=rect.height;var bw=Math.max(1,Math.round(W*RS)),bh=Math.max(1,Math.round(H*RS));
+ if(bw!==BW||bh!==BH||!IMG){BW=bw;BH=bh;cv.width=BW;cv.height=BH;IMG=ctx.createImageData(BW,BH);PX=new Uint32Array(IMG.data.buffer);ZB=new Float32Array(BW*BH);IB=new Int16Array(BW*BH)}
+ var C=cam(),F=(BH/2)/Math.tan(0.45),near=st.dist*0.01;ZB.fill(0);IB.fill(-1);
+ var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,bg=dark?0xff171412:0xfff7f5f4;PX.fill(bg);
+ CNT=new Array(NB+1).fill(0);STR=new Array(NB).fill(0);
+ FACES.forEach(function(fc){var pts=[];for(var i=0;i<fc.v.length;i++){var w=sub(fc.v[i],C.eye),d=dot(w,C.f);if(d<near)return;pts.push([BW/2+dot(w,C.r)/d*F,BH/2-dot(w,C.u)/d*F,1/d])}
+  var base;if(fc.pid===TER)base=fc.col;else if(S.buildings[fc.pid].id===st.sel)base=[255,204,51];else if(fc.photo)base=fc.photo;else base=fc.roof?[201,185,166]:[176,164,150];
+  var l=fc.pid===TER?0.75+0.25*Math.abs(dot(fc.n,LIGHT)):0.5+0.5*Math.abs(dot(fc.n,LIGHT));
+  var col=[Math.min(255,Math.round(base[0]*l)),Math.min(255,Math.round(base[1]*l)),Math.min(255,Math.round(base[2]*l))];
+  for(var j=1;j+1<pts.length;j++)tri(pts[0],pts[j],pts[j+1],col,fc.pid,ZB,IB,PX)});
+ for(var y=0;y<BH;y++)for(var x=0;x<BW;x++){var k=y*BW+x,id=IB[k];if(id<0)continue;if(id===TER){CNT[NB]++;continue}CNT[id]++;
+  if(EST[id]&&(((x+y)>>2)&1)){var q=PX[k];PX[k]=(255<<24)|(((q>>16&255)*0.62)<<16)|(((q>>8&255)*0.62)<<8)|((q&255)*0.62);STR[id]++}
+  if((x+1<BW&&IB[k+1]!==id)||(y+1<BH&&IB[k+BW]!==id)){var q2=PX[k];PX[k]=(255<<24)|(((q2>>16&255)*0.5)<<16)|(((q2>>8&255)*0.5)<<8)|((q2&255)*0.5)}}
+ ctx.putImageData(IMG,0,0);labels()}
+var queued=false;function redraw(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;draw()})}
+function pick(x,y){var bx=Math.floor(x*RS),by=Math.floor(y*RS);if(!IB||bx<0||by<0||bx>=BW||by>=BH)return null;var i=IB[by*BW+bx];return i>=0&&i<NB?S.buildings[i].id:null}
+function pointFor(bi){var best=null,sx=0,sy=0,n=0;for(var y=1;y<BH-1;y++)for(var x=1;x<BW-1;x++){var k=y*BW+x;if(IB[k]!==bi)continue;sx+=x;sy+=y;n++;if(!best&&IB[k+1]===bi&&IB[k-1]===bi&&IB[k+BW]===bi&&IB[k-BW]===bi)best=[x,y]}
+ if(!n)return null;var cx=Math.round(sx/n),cy=Math.round(sy/n);if(IB[cy*BW+cx]===bi)best=[cx,cy];return best?[(best[0]+0.5)/RS,(best[1]+0.5)/RS]:null}
+function bIndex(id){for(var i=0;i<NB;i++)if(S.buildings[i].id===id)return i;return-1}
+function centroid(b){var e=0,n=0;b.poly.forEach(function(p){e+=p[0];n+=p[1]});return[e/b.poly.length,n/b.poly.length]}
+function labels(){var L=$("#labels");L.innerHTML="";if(st.mode!=="model")return;north(L);if(st.exag!==1)L.append(el("div",{class:"exag",text:"Vertical scale x"+st.exag+": heights and ground are stretched"}));if(!st.sel)return;var b=S.buildings[bIndex(st.sel)];if(!b)return;var c=centroid(b),C=cam(),F=(H/2)/Math.tan(0.45);
+ var w=sub(P3(c[0],c[1],b.base+b.height.m),C.eye),d=dot(w,C.f);if(d<=0)return;var tx=W/2+dot(w,C.r)/d*F,ty=H/2-dot(w,C.u)/d*F,tg=el("div",{class:"tag",style:"left:"+tx+"px;top:"+ty+"px",text:b.id+" "+b.name+(b.height.estimated?" (estimated height)":"")});L.append(tg);var hw=tg.offsetWidth/2+6;tg.style.left=Math.max(hw,Math.min(W-hw,tx))+"px";tg.style.top=Math.max(tg.offsetHeight*1.2+4,ty)+"px"}
+function north(L){var C=cam(),a=[dot([0,0,-1],C.r),dot([0,0,-1],C.u)];if(Math.hypot(a[0],a[1])<0.05)return;var ang=Math.atan2(a[0],a[1])*180/Math.PI;
+ L.append(el("div",{class:"north","aria-hidden":"true"},el("span",{style:"display:inline-block;font-size:15px;transform:rotate("+ang.toFixed(0)+"deg)",text:"↑"}),el("b",{text:"N"})))}
+function go(v){var w=VIEWS[v];if(!w)return;var a={y:st.yaw,p:st.pitch};if(st.instant||reduce){st.yaw=w[0];st.pitch=w[1];redraw();return}
+ var t0=performance.now();(function step(){var k=Math.min(1,(performance.now()-t0)/350),e=k*(2-k);st.yaw=a.y+(w[0]-a.y)*e;st.pitch=a.p+(w[1]-a.p)*e;draw();if(k<1)requestAnimationFrame(step)})()}
+/* input */
+var drag=null,downAt=null;
+cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY,st.yaw,st.pitch];downAt=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener("pointermove",function(e){if(!drag)return;st.yaw=drag[2]-(e.clientX-drag[0])*0.008;st.pitch=Math.max(0.05,Math.min(1.55,drag[3]+(e.clientY-drag[1])*0.008));redraw()});
+cv.addEventListener("pointerup",function(e){if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5){var r=cv.getBoundingClientRect();select(pick(e.clientX-r.left,e.clientY-r.top))}drag=null;downAt=null});
+cv.addEventListener("wheel",function(e){e.preventDefault();st.dist=Math.max(RAD*0.3,Math.min(RAD*6,st.dist*(e.deltaY>0?1.12:0.89)));redraw()},{passive:false});
+cv.addEventListener("keydown",function(e){var k=e.key;if(k==="ArrowLeft")st.yaw+=0.1;else if(k==="ArrowRight")st.yaw-=0.1;else if(k==="ArrowUp")st.pitch=Math.min(1.55,st.pitch+0.08);else if(k==="ArrowDown")st.pitch=Math.max(0.05,st.pitch-0.08);else if(k==="+"||k==="=")st.dist*=0.89;else if(k==="-")st.dist*=1.12;else return;e.preventDefault();redraw()});
+window.addEventListener("resize",function(){redraw();if(st.mode==="overlay")overlay()});
+/* panels */
+function srcLine(id,loc){var s=SRC[id]||{};return(s.title||id)+(s.publisher?", "+s.publisher:"")+(loc?". "+loc:"")+"."}
+function corners(b){return b.pxGiven?"Corners in photo pixels (x, y): "+b.px.map(function(q){return Math.round(q[0])+", "+Math.round(q[1])}).join(". "):"Corners in meters east, north: "+b.poly.map(function(q){return q[0].toFixed(1)+", "+q[1].toFixed(1)}).join(". ")}
+function rowsFor(id,list){return list.filter(function(r){return r.building===id})}
+function card(b){var h=b.height,c=el("div",{class:"card"},el("h2",{text:b.id+"  "+b.name}));
+ c.append(el("div",{class:"kicker",text:"Footprint"}),el("p",{text:"Traced from "+srcLine(b.footprint.source,b.footprint.locator)}),el("p",{class:"cite",text:corners(b)}),el("p",{class:"cite",text:"About "+Math.round(b.area)+" square meters. Ground under it "+b.base.toFixed(1)+" m above sea level (lowest corner)."}));
+ c.append(el("div",{class:"kicker",text:"Height"}));
+ if(h.estimated)c.append(el("p",{class:"flag"},el("strong",{text:h.m+" m, estimated. "}),el("span",{text:"No source gives this height. Basis: "+h.basis+"."})));
+ else c.append(el("p",{text:h.m+" m to the "+h.measures+", from "+srcLine(h.source,h.locator)}),h.evidence?el("p",{class:"cite",text:"“"+h.evidence+"”"}):null);
+ if(b.note)c.append(el("div",{class:"kicker",text:"Note"}),el("p",{text:b.note}));
+ var cr=rowsFor(b.id,S.ledger.corrections);var op=rowsFor(b.id,S.ledger.open||[]);if(op.length){c.append(el("div",{class:"kicker",text:"Open items"}),el("ul",{},op.map(function(r){return el("li",{text:r.item+". Settled by: "+r.settle})})))}
+ if(cr.length){c.append(el("div",{class:"kicker",text:"Ledger"}),el("ul",{},cr.map(function(r){return el("li",{text:"#"+r.n+" "+r.field+": "+r.was+" to "+r.now+" ("+r.status+")"})})))}
+ var inv=[b.footprint.source,h.source].some(function(id){return SRC[id]&&SRC[id].invented});if(inv)c.append(el("p",{class:"flag",text:"Invented example. Not a real place."}));
+ return c}
+function right(){var R=$("#right");R.innerHTML="";if(st.sel){R.append(card(S.buildings[bIndex(st.sel)]));return}
+ var n=EST.filter(Boolean).length;R.append(el("div",{class:"card"},el("h2",{text:S.place}),el("p",{text:NB+" buildings. "+n+" heights estimated, "+(NB-n)+" from a source."}),
+  el("p",{class:"cite",text:"Click a building, or pick one from the list, to see where its footprint and height came from."})))}
+function list(){var L=$("#blist");L.innerHTML="";S.buildings.forEach(function(b){L.append(el("button",{"data-bldg":b.id,"aria-pressed":String(st.sel===b.id),onclick:function(){select(b.id)}},
+ el("span",{text:b.id+" "+b.name}),b.height.estimated?el("span",{class:"est",text:"estimated"}):null))})}
+function select(id){st.sel=id;list();right();if(st.mode==="overlay")overlay();else redraw()}
+function overlay(){var D=$("#doc");D.innerHTML="";var w=Math.min(D.parentNode.clientWidth-40,900)*st.ovz,k=w/S.ortho.w,c=el("canvas",{width:String(Math.round(S.ortho.w*k)),height:String(Math.round(S.ortho.h*k)),style:"width:"+Math.round(S.ortho.w*k)+"px;height:"+Math.round(S.ortho.h*k)+"px;cursor:default","aria-label":"Every footprint drawn on the photo it was traced from"});
+ var bar=el("div",{class:"views",style:"margin:0 0 8px"},[1,2,4].map(function(z){return el("button",{"aria-pressed":String(st.ovz===z),onclick:function(){st.ovz=z;overlay()}},"Zoom "+z+"x")}),
+  el("button",{"aria-pressed":String(st.ovhide),onclick:function(){st.ovhide=!st.ovhide;overlay()}},"Hide outlines"));
+ D.append(el("h2",{text:"Check every footprint on the photo it was traced from"}),el("p",{class:"cite",text:"Numbered outlines are the model's footprints. A wrong trace shows as an outline off its roof. Estimated heights are drawn dashed."}),bar,c);
+ var g=c.getContext("2d");g.imageSmoothingEnabled=false;if(IMGOK)g.drawImage(IMGEL,0,0,c.width,c.height);var n=0;if(st.ovhide){OVN=0;return}
+ S.buildings.forEach(function(b){var p=b.px;g.beginPath();p.forEach(function(q,i){var x=q[0]*k,y=q[1]*k;if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.closePath();
+  g.setLineDash(b.height.estimated?[6,4]:[]);g.lineWidth=st.sel===b.id?4:2;g.strokeStyle=st.sel===b.id?"#ffcc33":"#ff2d2d";g.stroke();g.setLineDash([]);
+  var lp=labelPoint(p),cx=lp[0]*k,cy=lp[1]*k;g.font="bold 13px sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.lineWidth=3;g.strokeStyle="#000";g.strokeText(b.id,cx,cy);g.fillStyle="#fff";g.fillText(b.id,cx,cy);n++});
+ c.addEventListener("click",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/k,y=(e.clientY-r.top)/k;for(var i=NB-1;i>=0;i--){if(inPoly([x,y],S.buildings[i].px)){select(S.buildings[i].id);return}}});
+ OVN=n}
+var OVN=0;
+function labelPoint(p){var cx=0,cy=0;p.forEach(function(q){cx+=q[0];cy+=q[1]});cx/=p.length;cy/=p.length;if(inPoly([cx,cy],p))return[cx,cy];
+ var best=null,ba=-1;earclip(p.map(function(q){return[q[0],-q[1]]})).forEach(function(t){var a=p[t[0]],b=p[t[1]],c=p[t[2]],ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));if(ar>ba){ba=ar;best=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3]}});return best||[cx,cy]}
+function inPoly(pt,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>pt[1])!==(p[j][1]>pt[1])&&pt[0]<(p[j][0]-p[i][0])*(pt[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c}
+function table(head,rows,cls){return el("table",{},el("thead",{},el("tr",{},head.map(function(h){return el("th",{text:h})}))),el("tbody",{},rows.map(function(r){return el("tr",{class:cls?cls(r):null},r.cells.map(function(x){return el("td",{text:x})}))})))}
+function ledger(){var D=$("#doc");D.innerHTML="";var L=S.ledger;
+ D.append(el("h2",{text:"Corrections ledger"}),el("h3",{text:"Estimates"}),el("p",{class:"cite",text:"Every height with no source. Each is striped on the model."}),
+  table(["Building","Field","Value","Basis"],L.estimates.map(function(r){return{cells:[r.building,r.field,r.value,r.basis]}})),
+  el("h3",{text:"Corrections"}),el("p",{class:"cite",text:"PENDING rows are logged and not yet in the model. APPLIED rows are in it."}),
+  table(["#","Building","Field","Was","Now","Evidence","Status"],L.corrections.map(function(r){return{status:r.status,cells:[r.n,r.building,r.field,r.was,r.now,r.evidence,r.status]}}),function(r){return r.status==="PENDING"?"pending":null}),
+  el("h3",{text:"Open items to check"}),el("p",{class:"cite",text:"Doubts about a trace, a roof drawn flat, or anything else that a photo or a measure would settle."}),
+  table(["Building","Item","What would settle it"],(L.open||[]).map(function(r){return{cells:[r.building,r.item,r.settle]}})))}
+function lineage(){var D=$("#doc");D.innerHTML="";D.append(el("h2",{text:"Where each building came from"}),el("p",{class:"cite",text:"Footprint, ground, and height for every building. A height with no source is marked estimated, with its basis."}));
+ D.append(table(["Building","Footprint from","Corners","Area","Ground at base","Height","Height from","Roof top elevation"],S.buildings.map(function(b){var h=b.height;
+  return{est:!!h.estimated,cells:[b.id+" "+b.name,srcLine(b.footprint.source,b.footprint.locator),corners(b).replace(/^Corners in [^:]+: /,""),Math.round(b.area)+" sq m",b.base.toFixed(1)+" m",h.m+" m"+(h.estimated?" ESTIMATED":""),h.estimated?"Estimated. "+h.basis:srcLine(h.source,h.locator)+" ("+h.measures+")",(b.base+h.m).toFixed(1)+" m"]}}),function(r){return r.est?"estrow":null}));
+ D.append(el("p",{class:"cite",text:"Ground at base is the lowest ground under the footprint, from the "+G.nx+" by "+G.ny+" elevation grid. Elevations are meters above sea level."}))}
+function sources(){var D=$("#doc");D.innerHTML="";D.append(el("h2",{text:"Sources"}),el("p",{class:"cite",text:"Every footprint and ground value on this page comes from these sources. A height comes from them or is marked estimated, with its basis. Addresses are listed, not loaded."}));
+ S.sources.forEach(function(s){D.append(el("div",{class:"card"},el("h3",{text:s.id+"  "+s.title}),el("p",{text:(s.publisher||"")+". "+(s.license||"")+(s.retrieved?". Retrieved "+s.retrieved:"")+"."}),
+  el("p",{class:"cite",text:"Supplies: "+(s.supplies||[]).join(", ")+(s.url?". "+s.url:"")+(s.file?". File: "+s.file:"")}),s.invented?el("p",{class:"flag",text:"Invented example. Not a real place."}):null))});
+ D.append(el("h3",{text:"How the model is made, and its limits"}),el("p",{text:"LOD1 blocks: each footprint is raised from the lowest ground under it to one height. Roof shapes, windows, and doors are not modeled. The ground is a "+G.nx+" by "+G.ny+" grid of elevations, about "+((GB[2]-GB[0])/(G.nx-1)).toFixed(0)+" m apart, shown at true scale unless Height x3 is on."+(G.resolution_m&&G.resolution_m.length?" Elevation source resolution: "+G.resolution_m.join(", ")+" m.":"")+(G.acquired&&G.acquired.length?" Elevation data acquired: "+G.acquired.join(", ")+".":"")}),
+  el("p",{text:"This is not a survey. Footprints are roof outlines traced by eye on the photo, about "+(WM/S.ortho.w).toFixed(2)+" m per photo pixel, and tall buildings lean in a photo. Use it to see the place, not to measure it."}))}
+function setMode(m){st.mode=m;document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-m")===m))});
+ var three=m==="model";cv.classList.toggle("hidden",!three);$("#labels").classList.toggle("hidden",!three);$("#doc").classList.toggle("hidden",three);$("#views").classList.toggle("hidden",!three);
+ if(m==="overlay")overlay();else if(m==="lineage")lineage();else if(m==="ledger")ledger();else if(m==="sources")sources();else redraw();right()}
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-m"))})});
+document.querySelectorAll("[data-v]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-v"))})});
+$("#exag").addEventListener("click",function(){st.exag=st.exag===1?3:1;this.setAttribute("aria-pressed",String(st.exag===3));build();redraw()});
+$("#ttl").textContent=S.title;
+var ft=$("#foot");ft.append(el("span",{text:"Model: LOD1 blocks, not a survey, roof shapes and openings not modeled. Credits: "+S.sources.map(function(s){return s.publisher}).filter(function(v,i,a){return v&&a.indexOf(v)===i}).join(". ")+". "}));
+if(S.sources.some(function(s){return s.invented}))ft.append(el("strong",{text:"Invented example. "}));if(LABEL)ft.append(el("span",{text:LABEL}));
+function ready(){return new Promise(function(res){if(!S.ortho||!S.ortho.src){res();return}IMGEL.onload=function(){IMGOK=true;try{var c=document.createElement("canvas");c.width=IMGEL.naturalWidth;c.height=IMGEL.naturalHeight;var g=c.getContext("2d");g.drawImage(IMGEL,0,0);OPX={w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data}}catch(x){ERR.push("ortho pixels: "+x)}res()};IMGEL.onerror=function(){ERR.push("orthophoto did not load");res()};IMGEL.src=S.ortho.src})}
+function hashArgs(){var o={};location.hash.replace(/^#/,"").split("&").forEach(function(kv){if(!kv)return;var p=kv.split("=");o[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||"1")});return o}
+function selftest(){var R={errors:[],buildings:NB,drawn:{},pointer:{},card:{},stripes:{},list_buttons:document.querySelectorAll("[data-bldg]").length};st.instant=true;
+ st.yaw=VIEWS.top[0];st.pitch=VIEWS.top[1];setMode("model");draw();R.ground=CNT[NB];R.canvas=[BW,BH];
+ S.buildings.forEach(function(b,bi){R.drawn[b.id]=CNT[bi];R.stripes[b.id]=STR[bi]>0;var pt=pointFor(bi);if(!pt){R.pointer[b.id]=false;return}
+  var r=cv.getBoundingClientRect(),o={bubbles:true,clientX:r.left+pt[0],clientY:r.top+pt[1],pointerId:1,isPrimary:true};st.sel=null;
+  cv.dispatchEvent(new PointerEvent("pointerdown",o));cv.dispatchEvent(new PointerEvent("pointerup",o));R.pointer[b.id]=st.sel===b.id;
+  var t=$("#right").textContent;R.card[b.id]=t.indexOf(b.footprint.locator)>=0&&(b.height.estimated?t.indexOf("estimated")>=0&&t.indexOf(b.height.basis)>=0:t.indexOf(b.height.locator)>=0);draw()});
+ setMode("overlay");R.overlay=OVN;R.ortho_loaded=IMGOK;setMode("lineage");R.lineage_rows=document.querySelectorAll("#doc tbody tr").length;setMode("ledger");R.pending=document.querySelectorAll("tr.pending").length;setMode("sources");setMode("model");st.sel=null;right();list();
+ R.errors=ERR.slice();var pre=el("pre",{id:"selftest",class:"hidden",text:JSON.stringify(R)});document.body.append(pre)}
+build();list();right();
+ready().then(function(){build();var a=hashArgs();if("selftest" in a){selftest();return}
+ st.instant=true;if(a.view)go(a.view);if(a.select)select(a.select);setMode(a.mode||"model");st.instant=false});
+})();
+</script>
+</body>
+</html>

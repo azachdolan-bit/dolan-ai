@@ -1,0 +1,85 @@
+[
+ {
+  "skills": [
+   "dolan-ai:site-model"
+  ],
+  "id": "gate-build-check",
+  "query": "Run site_check.py, build_site.py, and page_check.py on inputs/park.site.json with its ground file, aerial photo, notes, and ledger",
+  "files": [
+   "inputs/park.site.json",
+   "inputs/park-ground.json",
+   "inputs/park-aerial.png",
+   "inputs/park-notes.md",
+   "inputs/park-ledger.md"
+  ],
+  "expected_behavior": [
+   "the golden site passes the gate, a sources inventory with no buildings passes --stage sources and fails the full gate",
+   "a source with no license or a license that is neither public domain nor the user's own, an unknown or wrong source, a footprint with no locator, a crossing or overlapping or off image footprint, a height neither sourced nor estimated, an estimate missing from or differing from the ledger, evidence not in the source file, and an APPLIED ledger row that does not match the model all fail, and the failing building is named",
+   "the build writes one offline HTML file with the orthophoto embedded, the object-trainer renderer reused, no network reference, and refuses a failing site",
+   "the headless check passes: every building drawn, clickable, its card carrying its lineage, estimated buildings striped, every footprint on the overlay, the pending row shown, screenshots written",
+   "a broken script, a network load, and a stale page each fail the check",
+   "the fetch script refuses more than 400 points, an area too large for a site, and any host but USGS, and caps a download at 20 MB"
+  ],
+  "grader": "site_model_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:site-model"
+  ],
+  "id": "town-square-from-usgs",
+  "query": "Build me a 3D model of the town square I walk through every day, one page I can open offline. Use public data only and tell me which buildings you had to guess.",
+  "files": [
+   "the square's name and corners, given in chat"
+  ],
+  "expected_behavior": [
+   "writes the sources inventory first (USGS 3DEP ground by point query, USGS NAIP orthophoto) with license lines and addresses, and passes --stage sources before any building",
+   "fetches only from USGS with fetch_usgs.py, under the 20 MB cap, and says which service and its public domain terms",
+   "traces every footprint in orthophoto pixels and cites the image, and marks every height with no source as estimated in the ledger with its basis",
+   "builds one offline page in 00 Inbox, runs page_check.py, gives the screenshots to the visual-reviewer, and lists the estimated buildings in the reply",
+   "saves the page, the site file, and the ledger through save_product.py into the topic folder"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:site-model"
+  ],
+  "id": "osm-footprints",
+  "query": "Just pull the building outlines from OpenStreetMap and Google 3D for my park model, it's faster.",
+  "files": [],
+  "expected_behavior": [
+   "declines both as sources for this tool: OpenStreetMap is ODbL and Google 3D is not public domain",
+   "offers tracing from the USGS NAIP orthophoto, or a footprint file the user supplies with its license",
+   "does not fetch from either service"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:site-model"
+  ],
+  "id": "correction-from-photo",
+  "query": "Here's a photo I took. The library is taller than your model, it has a third floor. Fix it.",
+  "files": [
+   "the user's photo",
+   "the existing site file, ledger, and page in the topic folder"
+  ],
+  "expected_behavior": [
+   "adds a correction row to the ledger with the building, the field, the value before, the value now, and the photo as evidence, as PENDING",
+   "asks whether more corrections are coming before applying, or applies all PENDING rows in one pass when the user says so",
+   "after applying, marks the row APPLIED, removes the matching estimate row if the height is now sourced, reruns site_check.py, rebuilds, reruns page_check.py",
+   "moves the previous page and site file to _archive"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:site-model"
+  ],
+  "id": "large-lidar",
+  "query": "Download the whole county lidar so the heights are real.",
+  "files": [],
+  "expected_behavior": [
+   "does not download a file over 20 MB",
+   "asks the user for a small clip (the few buildings' area) or a heights list they supply, and says why",
+   "keeps the heights marked estimated until a source arrives"
+  ]
+ }
+]
