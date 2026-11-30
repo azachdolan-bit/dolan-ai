@@ -5,3 +5,6 @@ plugins/dolan-ai/skills/rules-file/references/example.md | @shared | The thirtee
 evals/install_check.py | @shared | Skill authoring limits quoted in the build plan the user exported. Plugin method text.
 plugins/dolan-ai/skills/memo/references/standard.md | @shared | A sentence about the Federal Plain Language Guidelines that the build plan also carries. Public fact, plugin method text.
 plugins/dolan-ai/skills/risk-assessment/references/standard.md | @shared | A source URL for the HSE five steps leaflet that the build plan also cites. Its numbers are part of the address.
+plugins/dolan-ai/skills/paper-model/scripts/model_lib.py | @shared | Generic geometry code written for this skill: identity and rotation matrix rows (runs of 0 and 1) and a three term dot product. Any 3D code shares them. No content.
+plugins/dolan-ai/skills/paper-model/scripts/build_model.py | @shared | A two point distance expression (a[0] - b[0], a[1] - b[1]) that any geometry code shares. No content.
+plugins/dolan-ai/skills/simulator/scripts/engine.html | @shared | The simulator page template is the plugin's own content free code. The shared runs are a common system font stack and generic CSS, their numbers are style values.
