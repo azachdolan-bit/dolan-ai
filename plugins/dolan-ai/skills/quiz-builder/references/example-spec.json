@@ -1,0 +1,26 @@
+{
+  "_note": "Fictional example on home bicycle tire care. Its content is not to be taken into a real quiz. Copy only its shape.",
+  "title": "Bicycle Tire Care at Home",
+  "seed": 20261129,
+  "time_by_difficulty": {"easy": 20, "medium": 20, "hard": 30},
+  "decks": [
+    {"name": "Bike tires 1, pressure and valves", "questions": [
+      {"q": "Where is a tire's recommended pressure range printed?", "o": ["On the tire sidewall", "On the rim", "On the valve cap", "On the frame"], "a": 0, "e": "The range is printed on the tire sidewall.", "d": "easy", "ref": "Section 1, Pressure, page 1"},
+      {"q": "A tire has no puncture. Why is its pressure still checked before every ride?", "o": ["A tube loses some air every day", "Sun on the tire adds air", "The valve opens during a ride", "The gauge loses its accuracy"], "a": 0, "e": "A tube loses some air every day even with no puncture.", "d": "medium", "src": "a tube loses some air every day", "ref": "Section 1, page 1"},
+      {"q": "What is the usual pressure range for a road tire?", "o": ["80 to 100 psi", "60 to 80 psi", "40 to 60 psi", "100 to 120 psi"], "a": 0, "e": "A road tire usually runs between 80 and 100 psi.", "d": "medium", "src": "between 80 and 100 psi", "ref": "Section 1, page 1"},
+      {"q": "Low pressure leaves two small parallel cuts in the tube. What are they called?", "o": ["A snakebite", "A sidewall bulge", "A bead line", "A casing tear"], "a": 0, "e": "The pinch against the rim leaves a snakebite.", "d": "hard", "src": "called a snakebite", "ref": "Section 1, page 1"},
+      {"q": "What does pressure above the range do on wet roads?", "o": ["Reduces grip", "Improves grip", "Pinches the tube", "Loosens the bead"], "a": 0, "e": "Pressure above the range reduces grip on wet roads.", "d": "medium", "src": "reduces grip on wet roads", "ref": "Section 1, page 1"},
+      {"q": "Which valve type has a small locknut at the tip?", "o": ["Presta", "Schrader"], "a": 0, "e": "The Presta valve has the locknut.", "d": "easy", "ref": "Section 2, Valves, page 2"},
+      {"q": "How is the Presta locknut tightened after filling?", "o": ["By hand", "With pliers", "With a small wrench", "With a valve tool"], "a": 0, "e": "By hand. Never use a tool on the locknut.", "d": "medium", "src": "tighten the presta locknut again by hand", "ref": "Section 2, page 2"},
+      {"q": "Mountain bike tires usually run up to how many psi?", "o": ["35", "25", "80", "100"], "a": 0, "e": "Between 25 and 35 psi.", "d": "medium", "src": "between 25 and 35 psi", "ref": "Section 1, page 1"}
+    ]},
+    {"name": "Bike tires 2, flats and replacement", "questions": [
+      {"q": "What lifts the tire bead over the rim?", "o": ["Two tire levers", "A screwdriver", "A pair of pliers", "A spoke wrench"], "a": 0, "e": "Two tire levers, not a screwdriver.", "d": "easy", "src": "use two tire levers", "ref": "Section 3, Fixing a flat, page 3"},
+      {"q": "Before the new tube goes in, what is found inside the tire and removed?", "o": ["Whatever caused the flat", "The rim tape", "The valve core", "The old patch glue"], "a": 0, "e": "Whatever caused the flat, or the new tube goes flat too.", "d": "medium", "src": "find whatever caused the flat", "ref": "Section 3, page 3"},
+      {"q": "Before the patch is pressed on, what must the glue do?", "o": ["It turns dull", "It stays wet", "It turns clear", "It dries overnight"], "a": 0, "e": "Wait 5 minutes, until the glue turns dull.", "d": "medium", "src": "the glue turns dull", "ref": "Section 3, page 3"},
+      {"q": "A tire is replaced when a cut is longer than how many millimeters?", "o": ["3", "1", "5", "10"], "a": 0, "e": "Any cut longer than 3 millimeters.", "d": "medium", "src": "longer than 3 millimeters", "ref": "Section 4, When to replace a tire, page 4"},
+      {"q": "A tire bulges at the sidewall. When is it replaced?", "o": ["Before the next ride", "Within a week", "At the next tread check", "When the casing shows"], "a": 0, "e": "A bulging tire must be replaced before the next ride.", "d": "hard", "src": "must be replaced before the next ride", "ref": "Section 4, page 4"},
+      {"q": "Small cracks in the rubber from sun and age. When is the tire replaced?", "o": ["Within a month", "Within a year", "At the next flat", "At the next pressure check"], "a": 0, "e": "The tire should be replaced within a month.", "d": "medium", "src": "should be replaced within a month", "ref": "Section 4, page 4"}
+    ]}
+  ]
+}
