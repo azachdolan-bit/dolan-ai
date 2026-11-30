@@ -20,10 +20,19 @@ if os.path.exists(SUB):
     with zipfile.ZipFile(f"{t}/l.docx", "w") as z:
         z.writestr("[Content_Types].xml", "<Types/>")
         z.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>Thank you, &lt;PERSON&gt;, for the book drive.</w:t></w:r></w:p></w:body></w:document>")
+    with zipfile.ZipFile(f"{t}/l.docx", "a") as z:
+        z.writestr("docProps/core.xml", "<cp:coreProperties><dc:title>Thanks to &lt;PERSON&gt;</dc:title></cp:coreProperties>")
     r = run(SUB, f"{t}/l.docx", "--out", f"{t}/ln.docx", input="Ana M. Reyes\n")
     x = zipfile.ZipFile(f"{t}/ln.docx").read("word/document.xml").decode()
     o = zipfile.ZipFile(f"{t}/l.docx").read("word/document.xml").decode()
     res.append(("substitute docx", r.returncode == 0 and "Ana M. Reyes" in x and "PERSON" not in x and "PERSON" in o))
+    res.append(("substitute docx title in docProps", "PERSON" not in zipfile.ZipFile(f"{t}/ln.docx").read("docProps/core.xml").decode()))
+    open(f"{t}/f.txt", "w").write("Dear <FIRST>, thank you. <PERSON> covered three shifts.")
+    r = run(SUB, f"{t}/f.txt", "--out", f"{t}/fn.txt", input="Ana Van Dyke\n")
+    res.append(("<FIRST> fills the first name", r.returncode == 0 and open(f"{t}/fn.txt").read() == "Dear Ana, thank you. Ana Van Dyke covered three shifts."))
+    open(f"{t}/g.txt", "w").write("Ms. <LAST> led it.")
+    r = run(SUB, f"{t}/g.txt", "--label", "<LAST>", "--out", f"{t}/gn.txt", input="Van Dyke\n")
+    res.append(("a label's own key wins over the surname form", r.returncode == 0 and open(f"{t}/gn.txt").read() == "Ms. Van Dyke led it."))
     r = run(SUB, f"{t}/c.txt", "--out", f"{t}/e.txt", input="\n")
     res.append(("no name, nothing written", r.returncode != 0 and not os.path.exists(f"{t}/e.txt")))
 else:
