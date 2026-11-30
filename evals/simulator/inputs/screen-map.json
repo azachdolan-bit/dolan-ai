@@ -1,0 +1,44 @@
+{
+  "device": "Countertop microwave, model MW-20",
+  "source": "manual.md",
+  "start": "home",
+  "keypad": [
+    [{"id": "1", "label": "1"}, {"id": "2", "label": "2"}, {"id": "3", "label": "3"}],
+    [{"id": "4", "label": "4"}, {"id": "5", "label": "5"}, {"id": "6", "label": "6"}],
+    [{"id": "7", "label": "7"}, {"id": "8", "label": "8"}, {"id": "9", "label": "9"}],
+    [{"id": "0", "label": "0"}, {"id": "clock", "label": "CLOCK"}, {"id": "timecook", "label": "TIME COOK"}],
+    [{"id": "power", "label": "POWER"}, {"id": "stop", "label": "STOP/CLEAR"}, {"id": "start", "label": "START"}]
+  ],
+  "screens": {
+    "home": {"display": ["12:00"], "source": "Page 1", "keys": {"clock": "clock_set", "timecook": "cook_time"}},
+    "clock_set": {"display": ["ENTER TIME"], "source": "Page 2, step 1", "entry": {"keys": ["0","1","2","3","4","5","6","7","8","9"], "max": 4}, "keys": {"start": "home", "stop": "home"}},
+    "cook_time": {"display": ["ENTER COOK TIME"], "source": "Page 3, step 1", "entry": {"keys": ["0","1","2","3","4","5","6","7","8","9"], "max": 4}, "keys": {"power": "power_level", "stop": "home"}},
+    "power_level": {"display": ["POWER LEVEL"], "source": "Page 3, step 3", "entry": {"keys": ["1","2","3","4","5","6","7","8","9"], "max": 1}, "keys": {"start": "cooking", "stop": "home"}},
+    "cooking": {"display": ["COOKING"], "source": "Page 3, step 5", "keys": {"stop": "paused"}, "events": {"cooking ends": "end"}},
+    "paused": {"display": ["PAUSED"], "source": "Page 3", "keys": {"start": "cooking", "stop": "home"}},
+    "end": {"display": ["END"], "source": "Page 3", "keys": {"stop": "home"}}
+  },
+  "paths": [
+    {"id": "set-clock", "name": "Set the clock", "source": "Page 2", "steps": [
+      {"keys": ["clock"], "say": "Press CLOCK.", "expect": "clock_set"},
+      {"keys": ["1", "2", "3", "0"], "say": "Enter the time with the number pad, up to four digits.", "expect": "clock_set"},
+      {"keys": ["start"], "say": "Press START.", "expect": "home"}
+    ]},
+    {"id": "cook-by-time", "name": "Cook by time", "source": "Page 3", "steps": [
+      {"keys": ["timecook"], "say": "Press TIME COOK.", "expect": "cook_time"},
+      {"keys": ["3", "0"], "say": "Enter the cooking time with the number pad, up to four digits.", "expect": "cook_time"},
+      {"keys": ["power"], "say": "Press POWER.", "expect": "power_level"},
+      {"keys": ["7"], "say": "Enter a power level from 1 to 9 with the number pad.", "expect": "power_level"},
+      {"keys": ["start"], "say": "Press START.", "expect": "cooking"}
+    ]},
+    {"id": "pause-cancel", "name": "Pause, then cancel", "source": "Page 3", "steps": [
+      {"keys": ["timecook"], "say": "Press TIME COOK.", "expect": "cook_time"},
+      {"keys": ["1", "0"], "say": "Enter the cooking time with the number pad, up to four digits.", "expect": "cook_time"},
+      {"keys": ["power"], "say": "Press POWER.", "expect": "power_level"},
+      {"keys": ["5"], "say": "Enter a power level from 1 to 9 with the number pad.", "expect": "power_level"},
+      {"keys": ["start"], "say": "Press START.", "expect": "cooking"},
+      {"keys": ["stop"], "say": "Press STOP/CLEAR once while COOKING to pause.", "expect": "paused"},
+      {"keys": ["stop"], "say": "Press STOP/CLEAR at PAUSED to cancel and return to the time of day.", "expect": "home"}
+    ]}
+  ]
+}

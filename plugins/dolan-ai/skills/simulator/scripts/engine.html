@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root { --bg:#f4f4f1; --ink:#1d1f21; --mute:#5b6066; --line:#c9ccd0; --body:#d9dbde; --lcd:#c8d8b0; --lcdink:#17220f; --accent:#0b5cad; --good:#1f7a3a; --bad:#a3261c; --next:#ffd24d; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding:16px; border-bottom:1px solid var(--line); background:#fff; }
+h1 { font-size:1.3rem; margin:0 0 4px; }
+.sub { margin:0 0 10px; color:var(--mute); font-size:.92rem; }
+.modes { display:flex; gap:8px; flex-wrap:wrap; }
+.modes button, .tool { min-height:44px; padding:8px 16px; border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; cursor:pointer; }
+.modes button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+main { display:grid; grid-template-columns:minmax(260px, 380px) 1fr; gap:16px; padding:16px; max-width:1100px; margin:0 auto; }
+@media (max-width:760px) { main { grid-template-columns:1fr; } }
+.device { background:var(--body); border:1px solid #b5b9be; border-radius:18px; padding:16px; box-shadow:inset 0 2px 0 #fff, 0 2px 6px rgba(0,0,0,.12); }
+.screen { background:var(--lcd); color:var(--lcdink); border:3px solid #6f7a63; border-radius:8px; min-height:110px; padding:12px; font-family:"Consolas","Courier New",monospace; font-size:1.25rem; letter-spacing:.04em; display:flex; flex-direction:column; justify-content:center; }
+.screen .line { white-space:pre-wrap; }
+.screen .entry { margin-top:6px; min-height:1.4em; }
+.screen .entry .hint { opacity:.45; }
+.cursor { animation:blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+.events { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+.events button { min-height:44px; padding:6px 10px; border:1px dashed #6f7a63; background:#eef2e8; border-radius:8px; font:inherit; font-size:.85rem; cursor:pointer; }
+.keypad { display:grid; gap:8px; margin-top:14px; }
+.keypad .row { display:grid; gap:8px; grid-auto-flow:column; grid-auto-columns:1fr; }
+.key { min-height:48px; min-width:44px; border:1px solid #8d9197; border-bottom-width:3px; border-radius:10px; background:#fbfbfb; font:600 .95rem system-ui, sans-serif; cursor:pointer; padding:4px; }
+.key:active { transform:translateY(1px); }
+.key:focus-visible, button:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.key.next { background:var(--next); border-color:#b38900; box-shadow:0 0 0 3px rgba(255,210,77,.6); }
+.key.miss { background:#f6d3cf; }
+.note { min-height:1.5em; margin-top:10px; font-size:.92rem; color:var(--mute); }
+.note.bad { color:var(--bad); }
+.note.good { color:var(--good); }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+.panel h2 { font-size:1.05rem; margin:0 0 8px; }
+.banner { background:#eef4fb; border-left:4px solid var(--accent); padding:10px 12px; margin:10px 0; }
+.banner .count { font-size:.85rem; color:var(--mute); }
+ol.steps { padding-left:1.4em; margin:8px 0; }
+ol.steps li { margin:4px 0; }
+ol.steps li.done { color:var(--good); }
+ol.steps li.done::marker { content:"\2713  "; }
+ol.steps li.current { font-weight:600; }
+ol.steps li.pending { color:var(--mute); }
+select { min-height:44px; font:inherit; padding:6px; border-radius:8px; border:1px solid var(--line); max-width:100%; }
+.meta { font-size:.9rem; color:var(--mute); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; padding:0; list-style:none; }
+.chips li { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:.85rem; }
+details { margin-top:16px; border-top:1px solid var(--line); padding-top:10px; }
+summary { cursor:pointer; font-weight:600; min-height:32px; }
+pre { white-space:pre-wrap; font-size:.85rem; background:#f6f7f8; padding:8px; border-radius:6px; }
+[hidden] { display:none !important; }
+footer { text-align:center; color:var(--mute); font-size:.85rem; padding:12px 16px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{TITLE}}</h1>
+  <p class="sub">Practice simulator built from your screen map. It is not the device itself.</p>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="guided" aria-pressed="false">Guided</button>
+    <button type="button" data-mode="free" aria-pressed="true">Free</button>
+  </div>
+</header>
+<main>
+  <section class="device" aria-label="Device">
+    <div class="screen" id="screen" data-screen="" aria-live="polite"><div id="lines"></div><div class="entry" id="entry"></div></div>
+    <div class="events" id="events"></div>
+    <div class="keypad" id="keypad"></div>
+    <div class="note" id="note" role="status"></div>
+    <p><button type="button" class="tool" id="reset">Restart</button></p>
+  </section>
+  <section class="panel">
+    <div id="guided-panel" hidden>
+      <h2>Guided</h2>
+      <label for="path-select">Task</label><br>
+      <select id="path-select"></select>
+      <div class="banner" id="banner"></div>
+      <ol class="steps" id="steps"></ol>
+      <p class="meta" id="guided-score"></p>
+    </div>
+    <div id="free-panel">
+      <h2>Free</h2>
+      <p class="meta">Screen source: <span id="free-source"></span></p>
+      <p class="meta">Keys your map documents on this screen:</p>
+      <ul class="chips" id="free-keys"></ul>
+      <p class="meta" id="free-seen"></p>
+    </div>
+    <details id="fidelity">
+      <summary>Fidelity notes and self test</summary>
+      <ul id="fidelity-list"></ul>
+      <p><button type="button" class="tool" id="self-test">Run self test</button></p>
+      <pre id="self-test-out" hidden></pre>
+    </details>
+  </section>
+</main>
+<footer>{{FOOTER}}</footer>
+<script id="screen-map" type="application/json">{{MAP}}</script>
+<script>
+"use strict";
+const MAP = JSON.parse(document.getElementById("screen-map").textContent);
+const LABEL = {};
+MAP.keypad.forEach(row => row.forEach(k => { LABEL[k.id] = k.label; }));
+const KEYS = MAP.keypad.flat().map(k => k.id);
+const S = { mode: "free", screen: MAP.start, entry: "", path: null, step: 0, sub: 0, misses: 0, firstTry: 0, stepMissed: false, seen: new Set([MAP.start]), done: false };
+const $ = id => document.getElementById(id);
+const label = k => k.startsWith("event:") ? "When " + k.slice(6) : (LABEL[k] || k);
+
+function engine(screenId, entry, key) {
+  const scr = MAP.screens[screenId];
+  const ent = scr.entry;
+  if (ent && (ent.keys || []).includes(key) && entry.length < (ent.max || 1)) return { screen: screenId, entry: entry + key, documented: true };
+  const t = key.startsWith("event:") ? (scr.events || {})[key.slice(6)] : (scr.keys || {})[key];
+  if (t === undefined) return { screen: screenId, entry: entry, documented: false };
+  return { screen: t, entry: "", documented: true };
+}
+
+function note(text, cls) { const n = $("note"); n.textContent = text; n.className = "note" + (cls ? " " + cls : ""); }
+
+function press(key) {
+  let st = null;
+  if (S.mode === "guided" && S.path) {
+    st = S.path.steps[S.step];
+    if (!st) { note("Task complete. Pick another task or press Restart."); return { ignored: true }; }
+    const want = st.keys[S.sub];
+    if (key !== want) {
+      S.misses++; S.stepMissed = true;
+      const b = document.querySelector('[data-key="' + CSS.escape(key) + '"]');
+      if (b) { b.classList.add("miss"); setTimeout(() => b.classList.remove("miss"), 400); }
+      note("Not that key. The highlighted key is the next one in this step.", "bad");
+      render(); return { miss: true };
+    }
+  }
+  const r = engine(S.screen, S.entry, key);
+  if (!r.documented && r.screen === S.screen) note("That key is not documented on this screen in your screen map. Nothing happens.");
+  else note("");
+  S.screen = r.screen; S.entry = r.entry; S.seen.add(S.screen);
+  if (st) {
+    S.sub++;
+    if (S.sub >= st.keys.length) {
+      if (!S.stepMissed) S.firstTry++;
+      if (S.screen !== st.expect) note("This step ended on a different screen than your map gives.", "bad");
+      S.step++; S.sub = 0; S.stepMissed = false;
+      if (S.step >= S.path.steps.length) { S.done = true; note("Task complete: " + S.firstTry + " of " + S.path.steps.length + " steps right on the first try.", "good"); }
+    }
+  }
+  render(); return r;
+}
+
+function render() {
+  const scr = MAP.screens[S.screen];
+  const el = $("screen");
+  el.dataset.screen = S.screen;
+  $("lines").innerHTML = "";
+  scr.display.forEach(t => { const d = document.createElement("div"); d.className = "line"; d.textContent = t; $("lines").appendChild(d); });
+  const ent = $("entry");
+  ent.innerHTML = "";
+  if (scr.entry) {
+    if (S.entry) { ent.textContent = S.entry; }
+    else if (scr.entry.hint) { const h = document.createElement("span"); h.className = "hint"; h.textContent = scr.entry.hint; ent.appendChild(h); }
+    const c = document.createElement("span"); c.className = "cursor"; c.textContent = "_"; ent.appendChild(c);
+  }
+  const ev = $("events");
+  ev.innerHTML = "";
+  Object.keys(scr.events || {}).forEach(e => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.key = "event:" + e; b.textContent = "When " + e;
+    b.addEventListener("click", () => press("event:" + e)); ev.appendChild(b);
+  });
+  let want = null;
+  if (S.mode === "guided" && S.path && S.path.steps[S.step]) want = S.path.steps[S.step].keys[S.sub];
+  document.querySelectorAll("[data-key]").forEach(b => b.classList.toggle("next", b.dataset.key === want));
+  if (S.mode === "guided" && S.path) {
+    const n = S.path.steps.length;
+    const cur = S.path.steps[S.step];
+    $("banner").innerHTML = "";
+    const c = document.createElement("div"); c.className = "count";
+    c.textContent = cur ? "Step " + (S.step + 1) + " of " + n + (cur.keys.length > 1 ? ", press " + (S.sub + 1) + " of " + cur.keys.length : "") : "Done";
+    const t = document.createElement("div"); t.textContent = cur ? cur.say : "Task complete.";
+    $("banner").append(c, t);
+    if (cur) { const k = document.createElement("div"); k.className = "count"; k.textContent = "For this task, press: " + cur.keys.map(label).join(", "); $("banner").appendChild(k); }
+    $("steps").innerHTML = "";
+    S.path.steps.forEach((s, i) => { const li = document.createElement("li"); li.textContent = s.say; li.className = i < S.step ? "done" : i === S.step ? "current" : "pending"; $("steps").appendChild(li); });
+    $("guided-score").textContent = "Source: " + S.path.source + ". Wrong keys so far: " + S.misses + ".";
+  }
+  $("free-source").textContent = scr.source;
+  $("free-keys").innerHTML = "";
+  Object.keys(scr.keys || {}).concat(Object.keys(scr.events || {}).map(e => "event:" + e)).forEach(k => { const li = document.createElement("li"); li.textContent = label(k) + " goes to " + MAP.screens[(scr.keys || {})[k] || (scr.events || {})[k.slice(6)]].display.join(" / "); $("free-keys").appendChild(li); });
+  if (scr.entry) { const li = document.createElement("li"); li.textContent = "Entry: up to " + scr.entry.max + " of " + scr.entry.keys.map(label).join(" "); $("free-keys").appendChild(li); }
+  $("free-seen").textContent = "Screens seen: " + S.seen.size + " of " + Object.keys(MAP.screens).length + ".";
+}
+
+function setMode(mode) {
+  S.mode = mode;
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  $("guided-panel").hidden = mode !== "guided";
+  $("free-panel").hidden = mode !== "free";
+  restart();
+}
+
+function restart() {
+  S.screen = MAP.start; S.entry = ""; S.step = 0; S.sub = 0; S.misses = 0; S.firstTry = 0; S.stepMissed = false; S.done = false;
+  S.path = S.mode === "guided" ? MAP.paths.find(p => p.id === $("path-select").value) || MAP.paths[0] : null;
+  note(S.mode === "guided" ? "Press the highlighted key." : "");
+  render();
+}
+
+function build() {
+  MAP.keypad.forEach(row => {
+    const r = document.createElement("div"); r.className = "row";
+    row.forEach(k => { const b = document.createElement("button"); b.type = "button"; b.className = "key"; b.dataset.key = k.id; b.textContent = k.label; b.setAttribute("aria-label", k.label); b.addEventListener("click", () => press(k.id)); r.appendChild(b); });
+    $("keypad").appendChild(r);
+  });
+  MAP.paths.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; $("path-select").appendChild(o); });
+  $("path-select").addEventListener("change", restart);
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("reset").addEventListener("click", restart);
+  $("self-test").addEventListener("click", selfTest);
+  const fl = [
+    "Built from your screen map of the " + MAP.device + ", from " + MAP.source + ". Only the screens, keys, and moves in the map exist here.",
+    "A key the map does not document on a screen does nothing.",
+    "The faceplate and the key layout follow your map, stylized.",
+  ].concat(Object.values(MAP.screens).some(s => s.entry) ? ["Values you type show on the entry screen and are not carried to later screens."] : []).concat(MAP.notes || []);
+  if ((MAP.notes || []).length) { $("fidelity").open = true; $("fidelity").querySelector("summary").textContent = "Fidelity notes: " + MAP.notes.length + " place(s) where your map and its source differ or the source is silent"; }
+  fl.forEach(t => { const li = document.createElement("li"); li.textContent = t; $("fidelity-list").appendChild(li); });
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target && e.target.tagName === "SELECT") return;
+    const own = MAP.keypad.flat().find(k => k.kbd === e.key);
+    if (!own && e.target && e.target.tagName === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;
+    const arrow = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+    const lk = String(e.key).toLowerCase();
+    const hit = own
+      || MAP.keypad.flat().find(k => k.id.toLowerCase() === lk || k.label.toLowerCase() === lk)
+      || (arrow ? MAP.keypad.flat().find(k => k.id.toLowerCase() === arrow || k.label.toLowerCase() === arrow) : null);
+    if (hit) { e.preventDefault(); press(hit.id); }
+  });
+}
+
+function domState() {
+  return { id: $("screen").dataset.screen, text: Array.from(document.querySelectorAll("#lines .line")).map(x => x.textContent) };
+}
+function click(key) {
+  const b = document.querySelector('[data-key="' + CSS.escape(key) + '"]');
+  if (!b) return false;
+  b.click(); return true;
+}
+
+// Drives the page through the same buttons a person clicks. Used by the self test button.
+// autopilot.py does not use this: it drives the page with its own script and judges it against the map file.
+function runAutopilot() {
+  const out = { paths: [], visited: {}, edges: [], embedded: MAP };
+  const keep = { mode: S.mode, path: $("path-select").value };
+  for (const p of MAP.paths) {
+    $("path-select").value = p.id; setMode("guided");
+    const landings = [];
+    let missing = null;
+    for (const st of p.steps) {
+      for (const k of st.keys) if (!click(k)) { missing = k; break; }
+      if (missing) break;
+      landings.push(domState().id);
+    }
+    out.paths.push({ id: p.id, done: S.done, misses: S.misses, firstTry: S.firstTry, landings: landings, missingKey: missing });
+  }
+  setMode("free");
+  const routes = {}; routes[MAP.start] = [];
+  const queue = [MAP.start];
+  while (queue.length) {
+    const sid = queue.shift();
+    restart();
+    for (const k of routes[sid]) click(k);
+    const here = domState();
+    if (here.id !== sid) { out.edges.push([sid, "(replay)", here.id]); continue; }
+    out.visited[sid] = here.text;
+    const tries = KEYS.concat(Array.from(document.querySelectorAll("#events [data-key]")).map(b => b.dataset.key));
+    for (const k of tries) {
+      restart();
+      for (const r of routes[sid]) click(r);
+      click(k);
+      const now = domState();
+      out.edges.push([sid, k, now.id]);
+      if (!(now.id in routes)) { routes[now.id] = routes[sid].concat([k]); queue.push(now.id); out.visited[now.id] = now.text; }
+    }
+  }
+  $("path-select").value = keep.path; setMode(keep.mode);
+  return out;
+}
+
+function selfTest() {
+  const r = runAutopilot();
+  const lines = [];
+  let bad = 0;
+  r.paths.forEach(p => { const n = MAP.paths.find(x => x.id === p.id).steps.length; const ok = p.done && p.misses === 0; if (!ok) bad++; lines.push((ok ? "PASS " : "FAIL ") + p.id + ": " + p.firstTry + " of " + n + " steps"); });
+  const all = Object.keys(MAP.screens);
+  const seen = all.filter(s => s in r.visited);
+  if (seen.length !== all.length) bad++;
+  lines.push("Screens reached: " + seen.length + " of " + all.length);
+  const adj = {}; r.edges.forEach(([a, , b]) => { (adj[a] = adj[a] || []).push(b); });
+  const dead = seen.filter(s => { const q = [s], v = new Set([s]); while (q.length) { const x = q.shift(); if (x === MAP.start) return false; (adj[x] || []).forEach(y => { if (!v.has(y)) { v.add(y); q.push(y); } }); } return true; });
+  if (dead.length) bad++;
+  lines.push("Dead ends: " + (dead.length ? dead.join(", ") : "none"));
+  lines.push(bad ? "NOT ALL GREEN. The page does not match your map." : "ALL GREEN for tasks, screens reached, and dead ends.");
+  lines.push("The self test does not check a wrong move, a key that should do nothing, or changed text. The full check runs on a computer with Chrome or Edge.");
+  $("self-test-out").hidden = false; $("self-test-out").textContent = lines.join("\n");
+  return !bad;
+}
+
+build();
+setMode("free");
+</script>
+</body>
+</html>
