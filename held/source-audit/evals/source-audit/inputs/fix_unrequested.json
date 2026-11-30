@@ -1,0 +1,120 @@
+{
+  "source": "The Willow Lane Potluck Cookbook, first printing, spring 2026",
+  "audited": "30 Nov 26",
+  "kind": "two way",
+  "scope": "every recipe header count against its ingredient list, and the contents page against every recipe title",
+  "searched": [
+    {
+      "document": "cookbook.md",
+      "where": "pages 1 to 5",
+      "read": "rendered"
+    }
+  ],
+  "fixes_requested": false,
+  "findings": [
+    {
+      "headline": "Recipe 2's count of 5 includes salt and pepper as one ingredient.",
+      "end1": {
+        "quote": "Ingredients (5)",
+        "where": "page 4, recipe 2, header"
+      },
+      "end2": {
+        "quote": "Salt and pepper",
+        "where": "page 4, recipe 2, list line 5"
+      },
+      "consequence": "none, and the finding says so",
+      "status": "kill",
+      "gate": "Gate 0",
+      "reason": "baseline, page 1 says salt and pepper count as one"
+    },
+    {
+      "headline": "The contents page and recipe 3's card give the recipe different names.",
+      "end1": {
+        "quote": "3. Apple Crisp, page 5",
+        "where": "page 2, contents, line 3"
+      },
+      "end2": {
+        "quote": "Recipe 3. Apple Crumble",
+        "where": "page 5, recipe 3, title"
+      },
+      "governs": "not stated",
+      "consequence": "a reader looking up the crumble in the contents does not find it by name.",
+      "status": "survives",
+      "fix": "Rename the contents entry to Apple Crumble."
+    },
+    {
+      "headline": "Recipe 1's header count does not match its ingredient list.",
+      "end1": {
+        "quote": "Ingredients (10)",
+        "where": "page 3, recipe 1, header"
+      },
+      "end2": {
+        "counted": "the ingredient list under the header",
+        "where": "page 3, recipe 1, ingredient list"
+      },
+      "count": {
+        "stated": 10,
+        "what": "ingredients",
+        "items": [
+          {
+            "quote": "2 cups canned pumpkin",
+            "where": "page 3, list line 1"
+          },
+          {
+            "quote": "3 cups flour",
+            "where": "page 3, list line 2"
+          },
+          {
+            "quote": "2 cups sugar",
+            "where": "page 3, list line 3"
+          },
+          {
+            "quote": "4 eggs",
+            "where": "page 3, list line 4"
+          },
+          {
+            "quote": "1 cup vegetable oil",
+            "where": "page 3, list line 5"
+          },
+          {
+            "quote": "2 teaspoons baking soda",
+            "where": "page 3, list line 6"
+          },
+          {
+            "quote": "1 teaspoon cinnamon",
+            "where": "page 3, list line 7"
+          },
+          {
+            "quote": "1/2 teaspoon nutmeg",
+            "where": "page 3, list line 8"
+          },
+          {
+            "quote": "1 teaspoon salt",
+            "where": "page 3, list line 9"
+          }
+        ]
+      },
+      "consequence": "a cook checking the list against the count looks for a tenth ingredient that is not named.",
+      "status": "survives"
+    },
+    {
+      "headline": "Recipe 3 bakes at 375 degrees F where the other baked recipe uses 350 degrees F.",
+      "end1": {
+        "quote": "Heat the oven to 350 degrees F.",
+        "where": "page 3, recipe 1, step 1"
+      },
+      "end2": {
+        "quote": "Heat the oven to 375 degrees F.",
+        "where": "page 5, recipe 3, step 1"
+      },
+      "consequence": "none",
+      "status": "cut",
+      "gate": "Gate 1",
+      "reason": "REACHING, two recipes may bake at different temperatures"
+    }
+  ],
+  "gates": {
+    "gate0": "4 drafted, 3 survive. Killed: finding 1 (baseline).",
+    "gate1": "3 claims, 2 SUBSTANTIVE. Cut: the oven temperature finding (REACHING). Added from the missed list: 0."
+  }
+}
