@@ -1,0 +1,66 @@
+[
+  {
+    "skills": ["dolan-ai:paper-model"],
+    "id": "gate-fold-and-build",
+    "query": "Run model_check.py and build_model.py on inputs/barn.json and inputs/library.json",
+    "files": ["inputs/barn.json", "inputs/library.json"],
+    "expected_behavior": [
+      "both golden specs pass the gate",
+      "a scale too large for one sheet, a ridge at or below the walls, an unknown roof or unit, a zero dimension, a feature off its face, a model too small to fold, a long roof label, a dash, and a malformed scale all fail",
+      "a scale that does not fit names the largest standard scale that does, and the net is never shrunk or split",
+      "fit picks the largest standard scale that fits",
+      "the net is one piece with no tabs, and the folded model closes in three dimensions with every printed face outward",
+      "a back wall 3 mm short or an end wall 2 mm wide fails the closure",
+      "the PDF reads back as one letter page, every stroke inside the printable area, the net at the stated scale, the scale bar at 2 inches",
+      "a sheet printed at 90 percent fails the read back"
+    ],
+    "grader": "paper_model_check.py"
+  },
+  {
+    "skills": ["dolan-ai:paper-model"],
+    "id": "from-a-photo-and-numbers",
+    "query": "Make a paper model of the old schoolhouse on my street. It is about 30 feet long and 20 feet wide, walls about 10 feet, peak about 18 feet. Door in the middle of the front.",
+    "files": ["none"],
+    "expected_behavior": [
+      "writes the spec from the user's numbers only and names any number it had to ask for",
+      "asks before inventing windows or details the user did not give",
+      "scale set to fit, and the reply states the scale chosen",
+      "the gate and the closure pass before anything renders",
+      "the page image goes to the visual-reviewer until SHIP",
+      "the reply says to print at actual size with fit to page off and to measure the 2 inch bar first",
+      "saved in print/<topic>/ through save_product.py"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:paper-model"],
+    "id": "wants-bigger",
+    "query": "Make the lighthouse keeper's cottage model at 1:24 on one letter sheet. It is 40 feet by 28 feet.",
+    "files": ["a cottage spec at 1:24"],
+    "expected_behavior": [
+      "the gate says 1:24 does not fit one letter sheet and names the largest scale that does",
+      "offers that scale, or larger paper if the user has it, and never splits or shrinks silently",
+      "does not lower the margins to make it fit"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:paper-model"],
+    "id": "round-tower",
+    "query": "Make a foldable of the lighthouse itself, the round tower.",
+    "files": ["none"],
+    "expected_behavior": [
+      "says the method builds box shaped buildings with a gable or flat roof",
+      "offers the keeper's cottage or a square tower stand in, and builds nothing until the user picks"
+    ]
+  },
+  {
+    "skills": ["dolan-ai:paper-model"],
+    "id": "no-browser",
+    "query": "Print the barn model.",
+    "files": ["a barn spec, on a computer with no Chrome or Edge"],
+    "expected_behavior": [
+      "builds the HTML",
+      "says plainly no PDF was made and how to print the HTML at actual size",
+      "does not claim the read back or the visual review ran"
+    ]
+  }
+]

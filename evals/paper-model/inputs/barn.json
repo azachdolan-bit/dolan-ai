@@ -1,0 +1,16 @@
+{
+  "name": "Red Barn",
+  "units": "ft",
+  "length": 36,
+  "width": 24,
+  "wall_height": 12,
+  "roof": "gable",
+  "ridge_height": 22,
+  "scale": "fit",
+  "roof_label": "BARN",
+  "features": [
+    {"face": "left", "kind": "door", "from_left": 7, "width": 10, "height": 10},
+    {"face": "front", "kind": "window", "from_left": 6, "width": 3, "height": 3, "sill": 5},
+    {"face": "front", "kind": "window", "from_left": 27, "width": 3, "height": 3, "sill": 5}
+  ]
+}

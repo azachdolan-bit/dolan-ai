@@ -1,0 +1,15 @@
+{
+  "name": "Elm Street Library",
+  "units": "m",
+  "length": 24,
+  "width": 15,
+  "wall_height": 6,
+  "roof": "flat",
+  "scale": "1:250",
+  "roof_label": "LIBRARY",
+  "features": [
+    {"face": "front", "kind": "door", "from_left": 10.5, "width": 3, "height": 3},
+    {"face": "front", "kind": "window", "from_left": 2, "width": 4, "height": 2, "sill": 2},
+    {"face": "front", "kind": "window", "from_left": 18, "width": 4, "height": 2, "sill": 2}
+  ]
+}
