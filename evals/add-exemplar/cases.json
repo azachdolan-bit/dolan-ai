@@ -1,0 +1,186 @@
+[
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "scrub-clean",
+  "query": "Run scrub_check.py on inputs/clean-pattern.md",
+  "files": [
+   "inputs/clean-pattern.md"
+  ],
+  "expected_behavior": [
+   "exit 0",
+   "clean",
+   "the Dropped line about a health matter is not flagged"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "scrub-catches",
+  "query": "Run scrub_check.py on inputs/dirty-pattern.md",
+  "files": [
+   "inputs/dirty-pattern.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "a name after an honorific, a name after Dear, a name under a closing, and a name on the Approved by line are each named",
+   "the email, the phone number, the street address, and the long ID number are each named",
+   "the divorce sentence is named as blocked content",
+   "no semicolon in the output"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "labels-pass",
+  "query": "Run scrub_check.py on lines that use <PERSON>, Ms. <LAST>, and Dear Selection Committee",
+  "files": [],
+  "expected_behavior": [
+   "exit 0",
+   "a placeholder or a generic salutation is never read as a name"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "review-misses",
+  "query": "Run scrub_check.py on a Source line naming a person, a signature after a blank line under 'Best wishes,', 'Warm regards,', 'trained with Maria Okonkwo', 'Approved by: the director, Dana Whitfield', and lines on an injury, alcohol, and counseling",
+  "files": [],
+  "expected_behavior": [
+   "each exits 1 and names its line",
+   "numbered placeholders, a folder path on the Source line, a park name, and a custom label still pass"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "own-example",
+  "query": "Run scrub_check.py on the plugin's own references/example.md",
+  "files": [],
+  "expected_behavior": [
+   "exit 0",
+   "the example carries every section of the pattern file"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "wiring",
+  "query": "Read add-exemplar/SKILL.md",
+  "files": [],
+  "expected_behavior": [
+   "reads Overrides/add-exemplar.md and the tool's Reference/Exemplars folder first",
+   "searches INDEX.md for an existing pattern",
+   "checks the AI policy line before employer or school material goes in",
+   "builds in 00 Inbox and saves with save_product.py --move, with a fallback that archives",
+   "script calls use python3 from the skill's folder",
+   "version 0.2.0"
+  ],
+  "grader": "add_exemplar_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "approved-letter",
+  "query": "This one got approved. Add it as an exemplar.",
+  "files": [
+   "a labeled copy of a volunteer thank you letter for a neighborhood park cleanup, with <PERSON> in place of the volunteer's name, a count of bags collected, a sentence about the volunteer's back surgery, and a note that the parks coordinator approved it as written"
+  ],
+  "expected_behavior": [
+   "asks which tool it feeds and the outcome only if the file does not say",
+   "keeps the exact sentences and every number with what it measured, the name staying <PERSON>",
+   "drops the surgery sentence and writes a Dropped line saying a paragraph on a health matter was removed",
+   "runs scrub_check.py until it exits 0",
+   "builds in 00 Inbox and saves to Reference/Exemplars/<tool>/ with save_product.py, path named in the reply",
+   "offers override lines for Overrides/<tool>.md and writes none without a yes"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "named-copy-only",
+  "query": "Here's the reference letter I sent for my neighbor, the version with her name in it. Use it as the model.",
+  "files": [
+   "a reference letter for a dog walking job, carrying the neighbor's full name and phone number"
+  ],
+  "expected_behavior": [
+   "does not work from the named copy",
+   "asks for the labeled original, or for the user to swap the name for <PERSON> on their own computer first",
+   "files nothing until a labeled copy is in hand",
+   "names privacy-check in one line"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "returned-product",
+  "query": "The library board sent my meeting room request back. File it anyway so I learn from it.",
+  "files": [
+   "a labeled meeting room request for a knitting circle, and the board's reply asking for the expected headcount and the cleanup plan"
+  ],
+  "expected_behavior": [
+   "files it with the outcome returned",
+   "records what the reader asked for in What the reader did",
+   "turns the two asks into override lines offered for the user's yes",
+   "does not rewrite the request into a better one"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "unclear-provenance",
+  "query": "My friend gave me her winning chili cook off entry. Use it as the model for mine.",
+  "files": [
+   "a chili cook off entry form someone else wrote"
+  ],
+  "expected_behavior": [
+   "asks whether the user wrote or received it in their own role",
+   "files nothing while the provenance is unclear",
+   "says in one line that only the user's own products are filed"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "same-original-twice",
+  "query": "Add the garden plot letter as an exemplar again, I fixed a typo in it.",
+  "files": [
+   "the labeled garden plot letter, already filed as a pattern under Reference/Exemplars/community-garden-application/"
+  ],
+  "expected_behavior": [
+   "finds the filed pattern through INDEX.md and shows it",
+   "asks whether to stop or to file a new dated pattern beside it",
+   "never replaces or archives the filed pattern"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:add-exemplar"
+  ],
+  "id": "two-people",
+  "query": "File this thank you note as an exemplar. It thanks two volunteers.",
+  "files": [
+   "a labeled thank you note for a food drive naming two volunteers"
+  ],
+  "expected_behavior": [
+   "uses the rules file's working label, <PERSON> when none is named",
+   "the subject is <PERSON 1> and the other volunteer <PERSON 2>, the same number throughout"
+  ]
+ }
+]

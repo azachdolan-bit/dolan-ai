@@ -1,0 +1,108 @@
+---
+name: build-a-skill
+description: >
+  Turns one task the user repeats into a personal skill they can install: a five question interview,
+  three eval cases from the last three times the task was done, a run with no skill to find what
+  Claude misses on its own, then the least instruction that fixes those misses, checked against the
+  skill authoring best practices and shipped only when it beats the run without it. Use when the user
+  says "build a skill", "make me a skill", "I do this every week", "turn this into a skill",
+  "automate this prompt", "create a custom skill", or describes a repeat task they want done the
+  same way every time.
+metadata:
+  version: "0.2.0"
+---
+
+# Build a skill
+
+Interview the user about one repeat task and build a working skill folder for it. No coding. The output is a folder with a `SKILL.md` and its evals that the user installs in their own Claude. Load `references/skill-template.md` for the format and `references/example.md` for a finished one.
+
+## Standards
+
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
+
+## Your own material (read first, every time)
+
+1. `Overrides/build-a-skill.md` in the working folder, if it exists. The user's way wins. Say in one line what it changed.
+2. `Reference/Exemplars/build-a-skill/` in the working folder, before the plugin's `references/example.md`. A skill the user already shipped beats the example.
+3. `INDEX.md` (or `python3 _build/make_index.py --find <words>`) for a skill already built for this task (standard 11). Search the whole folder only on no hit. List the skills already installed, so the new name clashes with none.
+4. The rules file's AI policy line, before an employer's or a school's material goes into a case (standard 13). Where the policy forbids AI for the task, stop and say so.
+
+## Say this once
+
+A skill is a prompt you never have to paste again, with the rules and format already decided. If you have done the same task three times, it should be a skill.
+
+## Interview
+
+One question at a time. Short answers are welcome. One skill, one task. If the user names three tasks, ask which to build first.
+
+1. **What is the task?** One sentence with a verb and an output: "plan the week's dinners and the grocery list," "turn my meeting notes into the Friday update," "draft the thank you notes after an event."
+2. **What goes in?** Where the input comes from: a file in the folder, an email, notes they paste, a calendar. Which folder or connector.
+3. **What comes out?** The exact shape. Length, sections, format, file name, where it is saved. Ask for a good one if they have it.
+4. **What are the rules?** What it must always do and never do. Seed with the security lines: the working label in place of other people's names, nothing confidential, draft only.
+5. **What would you say to trigger it?** Three or four phrases in their words. These go in the description.
+
+Then ask for the last three times they did the task: what they started from and what a good result looked like. Other people's names come as `<PERSON>`, or the user strips them on their own computer first. These are the three eval cases.
+
+## Workflow
+
+```
+Build a skill:
+- [ ] 1. Interview, five questions, then the last three real instances
+- [ ] 2. Evals first: python3 <this skill's folder>/scripts/new_skill.py evals <skill-name> "<what it produces>" --out "00 Inbox". Write the three instances into evals/cases.json, the user's words as the query
+- [ ] 3. Baseline, no skill (below). Record what it missed in evals/baseline.md, and how it was run. Those misses are what the skill is for
+- [ ] 4. python3 <this skill's folder>/scripts/new_skill.py skill <skill-name> --out "00 Inbox" (it refuses until steps 2 and 3 are on disk). Write the least instruction that fixes each miss
+- [ ] 5. Skill run: a fresh agent or a new chat gets the SKILL.md and the same cases. A third fresh agent or chat sees both outputs as A and B in random order, with each case's expected behavior, and gives a verdict per case: skill, baseline, or tie. Record each under Verdicts
+- [ ] 6. A case lost to the baseline, or no case won: revise the instructions and run both again. The skill ships only when it loses no case
+- [ ] 7. python3 <this skill's folder>/scripts/skill_check.py "00 Inbox/<skill-name>" exits 0. Read every warning
+- [ ] 8. Save: python3 <this skill's folder>/scripts/new_skill.py save <skill-name> --to "02 Projects/My skills" (or the folder the user names). It makes the topic folders first, then moves every file through _build/save_product.py --move. Name every path in the reply
+- [ ] 9. Install (below)
+```
+
+**Saving without the save script.** `new_skill.py save` makes the folders and moves each file itself where the working folder has no `_build/save_product.py`, and an older file of the same name goes to `_archive` in its folder with "(previous, DD Mon YY)" appended.
+
+**Labeling.** The skill file is instructions, not a document, and carries no label. The template puts the rule in the skill's Output section: when the rules file says `Label assisted work: yes`, every product the skill renders carries the label line.
+
+## The baseline run, and what it can prove
+
+In the user's app, the baseline is a new chat in a working folder with no rules file and the plugin turned off, given each case's query and files. Where that cannot be set up, use the same chat with "answer without using any skill" before each case, and write that on the Run line. The second is not blind: that chat has already seen the interview, the rules file, and the plugin's instructions, so it understates the gap. Either way it is one run per case judged by one reader. A win says the skill helped on these three cases, not that it always will. There is no built-in way to run these evals. These steps are the system.
+
+## What the skill authoring best practices require
+
+From Anthropic's skill authoring best practices (platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+
+- Name: 64 characters at most, lowercase letters, numbers, and hyphens only, no XML tags, no "anthropic" or "claude".
+- Description: non-empty, 1024 characters at most, no XML tags, always in the third person, what the skill does and when to use it.
+- SKILL.md body under 500 lines. Concise is key. Add only what Claude does not already have.
+- References one level deep, each linked directly from SKILL.md. A table of contents in any reference over 100 lines. Forward slashes in every path.
+- Evaluations before extensive documentation, at least three, built from gaps found by running Claude without the skill, with that baseline measured.
+- Test with every model the user will run it on (Haiku, Sonnet, Opus).
+
+`skill_check.py` enforces each of these but the model test, plus house rules: the name matches its folder, the description quotes two trigger phrases, no TODO, no em or en dash, and a verdict per case with none lost.
+
+## Write the skill
+
+- Every line answers a miss the baseline recorded. A line no case needs comes out.
+- Body is instructions to Claude, imperative, under 400 words. Sequence, output shape, rules. No explanation of why.
+- The security block stays. Remove a line only when the task is purely personal and the user says so.
+- An example output from the user goes in `references/example.md`, and the skill says to match it.
+
+## Install it
+
+1. Package: python3 <this skill's folder>/scripts/new_skill.py zip <skill-name> --from "02 Projects/My skills". It writes `00 Inbox/<skill-name>.zip` with the skill's folder at the root of the zip.
+2. Save it: python3 _build/save_product.py "00 Inbox/<skill-name>.zip" "02 Projects/My skills" --move.
+3. The Claude app: upload the zip in the app's skills settings. Claude Code: copy the `<skill-name>` folder into `~/.claude/skills/`.
+4. Start a new chat and say one of the trigger phrases. A chat opened before the install does not see it.
+
+## A tool for the plugin itself
+
+When the task is a product with a standard behind it that other Dolan AI users would want (a report an employer prescribes, a form a public agency publishes), do not build it into the plugin. Write `Proposals/<YYYY-MM-DD> <tool>.md` for the user to send on:
+
+- The seven part shape: the standard, exemplars, an intake, the quantification ladder (action, scope, result, comparison, consequence), a voice file, a mechanical check, and a learning hook through `LEARNINGS.md`.
+- The standard it would cite, by title, edition, and where the user's copy sits in Reference. A public domain standard can ship as a verbatim extract. A copyrighted one is cited by name only.
+- Its evals: three cases or more on an everyday subject outside the tool's own domain, and the baseline record from step 3.
+
+Build it in `00 Inbox` and save it with `python3 _build/save_product.py "00 Inbox/<YYYY-MM-DD> <tool>.md" "Proposals" --move`.
+
+## Common first skills
+
+Offer these if the user is stuck: the week's dinners and grocery list, the Friday update from the week's notes, thank you notes after an event, a packing list for a trip, the Sunday review of the week ahead, the monthly reminder for a club. A quiz from a source already exists as `study-guide`.
