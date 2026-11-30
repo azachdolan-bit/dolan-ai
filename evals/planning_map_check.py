@@ -53,7 +53,7 @@ res.append(("elevation carries its zone and band", el.get("crs", {}).get("zone")
 for nm, d, lic in (("elevation", el, "public domain"), ("imagery", im, "public domain"), ("paths", pa, "ODbL")):
     s = d.get("source", {})
     res.append((f"{nm} source record complete with license '{lic}' and the service's copyright text",
-                all(s.get(k) for k in ("id", "title", "publisher", "license", "url", "retrieved", "supplies", "copyright")) and lic in s.get("license", "")))
+                all(s.get(k) for k in ("id", "title", "publisher", "license", "url", "retrieved", "supplies", "copyright")) and lic.lower() in s.get("license", "").lower()))
 res.append(("imagery box equals the elevation box, 1200 by 1200 px", im.get("E0") == 531100 and im.get("N1") == 5040450 and im.get("px") == [1200, 1200]))
 res.append(("paths converted to UTM lines and areas (water) with OSM ids", len(pa.get("lines", [])) > 100 and any(a.get("cls") == "water" for a in pa.get("areas", []))
             and any(a.get("id") == "way/28155350" for a in pa.get("areas", []))))
@@ -172,7 +172,7 @@ res.append(("a plan with no OpenStreetMap layer passes", run(GATE, nopaths).retu
 res.append(("a layer basis on a plan with no paths layer fails", run(GATE, variant("np2", lambda d: d["data"].update(paths=None))).returncode == 1))
 r = run(GATE, PLAN, "--table")
 res.append(("--table lists each overlay with its USNG, and route length and climb", r.returncode == 0 and "10T ER 31795 40015" in r.stdout and "Litter sweep loop" in r.stdout and re.search(r"\d+ m", r.stdout) and "climb" in r.stdout.lower()))
-res.append(("--table lists every layer with its license", "ODbL" in r.stdout and "public domain" in r.stdout))
+res.append(("--table lists every layer with its license", "ODbL" in r.stdout and "public domain" in r.stdout.lower()))
 
 # 4. The build: one offline file
 out = os.path.join(T, "out")
@@ -198,6 +198,7 @@ res.append(("the user's notes are on the page", all(n in plain for n in golden["
 res.append(("map estimate wording and the grade wording are on the page", "map estimate" in h.lower() and "not a field measurement" in h.lower()))
 res.append(("the ground is called bare earth", "bare earth" in h.lower()))
 res.append(("no em or en dash in the page", EM not in h and EN not in h))
+res.append(("dates print as DD Mon YY, never a locale date", "ddmonyy(new Date())" in h and "toLocaleDateString" not in h))
 res.append(("respects reduced motion and has a print layout", "prefers-reduced-motion" in h and "@media print" in h))
 res.append(("an overlay list beside the map (keyboard route)", 'aria-label="Overlays"' in h and "data-ov" in h))
 res.append(("a typed USNG entry box", 'id="usng-in"' in h))
@@ -237,6 +238,8 @@ if browser and html_files:
     lay = st.get("layers", {})
     res.append(("every layer is drawn: relief, imagery, contours, grid, paths", all(lay.get(k, 0) > 0 for k in ("relief", "imagery", "contours", "grid", "paths"))))
     res.append(("grid labels drawn", st.get("grid_labels", 0) >= 4))
+    res.append(("no label overlaps the north arrow, scale bar, credit, or another label: on screen, at phone width, and in print",
+                st.get("label_overlaps") == 0 and st.get("phone_overlaps") == 0 and st.get("print_overlaps") == 0 and st.get("labels_phone", 0) >= 4))
     res.append(("the page's USNG matches the script's for every check point", st.get("usng_ok") is True))
     res.append(("route measures match the script within 1 percent", st.get("measures_ok") is True))
     res.append(("a route drawn with real pointer clicks is added and measured", (st.get("pointer") or {}).get("added") is True and (st.get("pointer") or {}).get("length", 0) > 10))
@@ -259,6 +262,13 @@ if browser and html_files:
     res.append(("a page that loads anything from the network fails", run(CHECK, ext, "--plan", PLAN).returncode == 1))
     stale = run(CHECK, html_files[0], "--plan", variant("stale", lambda d: ov(d, "loop").update(note="Changed after the build.")))
     res.append(("a stale page (the plan changed after the build) fails and names the overlay", stale.returncode == 1 and "loop" in stale.stdout))
+    crowd = os.path.join(T, "crowd.html")
+    open(crowd, "w", encoding="utf-8").write(h.replace("for(var i=0;i<keep.length;i++)if(rectHit(r,keep[i]))return false;", ""))
+    res.append(("a page whose labels run under the north arrow or scale bar fails", run(CHECK, crowd, "--plan", PLAN).returncode == 1))
+    tags = os.path.join(T, "tags.html")
+    open(tags, "w", encoding="utf-8").write(h.replace("reserveTags(c,T,opt);", ""))
+    res.append(("a page whose contour or grid labels run under an overlay name fails", run(CHECK, tags, "--plan", PLAN).returncode == 1))
+    res.append(("labels are drawn after every line (no grid line or path over a label)", "flushLabels(c,opt);" in h))
     nolic = os.path.join(T, "nolic.html")
     open(nolic, "w", encoding="utf-8").write(h.replace("Map data from OpenStreetMap", "Map data"))
     res.append(("a page with the OpenStreetMap credit removed fails", run(CHECK, nolic, "--plan", PLAN).returncode == 1))

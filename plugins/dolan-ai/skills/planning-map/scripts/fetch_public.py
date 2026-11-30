@@ -132,7 +132,7 @@ def elevation(a):
     out = dict(kind="elevation", crs=dict(zone=b["zone"], band=b["band"], south=b["south"]), E0=b["E0"], N0=b["N0"],
                step=a.step, nx=nx, ny=nx, z_dm=z,
                source=src(a, "usgs-3dep", "3D Elevation Program (3DEP) bare earth elevation", "U.S. Geological Survey, The National Map",
-                          "public domain (USGS). Credit: U.S. Geological Survey", DEM, cp, f"elevation, {a.step} m posts"))
+                          "Public domain (USGS). Credit: U.S. Geological Survey", DEM, cp, f"elevation, {a.step} m posts"))
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, "elevation.json"), "w", encoding="utf-8"), separators=(",", ":"))
     print(f"Wrote elevation.json: {nx} by {nx} posts, {min(z) / 10:.1f} to {max(z) / 10:.1f} m. Credit: U.S. Geological Survey, 3DEP")
@@ -196,7 +196,7 @@ def imagery(a):
     out = dict(kind="imagery", file="imagery.jpg", E0=b["E0"], N0=b["N0"], E1=b["E1"], N1=b["N1"], px=[px, px],
                source=src(a, "usgs-naip", "NAIP aerial imagery (USDA National Agriculture Imagery Program)",
                           "U.S. Geological Survey, The National Map, with the U.S. Department of Agriculture",
-                          "public domain (USGS and USDA). Credit: USGS, USDA, The National Map", NAIP, cp, f"aerial photograph, {a.mpp} m per pixel",
+                          "Public domain (USGS and USDA). Credit: USGS, USDA, The National Map", NAIP, cp, f"aerial photograph, {a.mpp} m per pixel",
                           acquired=", ".join(acquired) or "not given by the service"))
     json.dump(out, open(os.path.join(a.out, "imagery.json"), "w", encoding="utf-8"), indent=1)
     print(f"Wrote imagery.jpg and imagery.json: {px} by {px} px, {len(data) // 1024} KB. Credit: USGS, USDA, The National Map")

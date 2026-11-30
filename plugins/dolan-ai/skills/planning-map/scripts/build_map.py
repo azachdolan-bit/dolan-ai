@@ -46,7 +46,7 @@ def page_data(plan, base, label=False, built=None):
         im["src"] = "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
         data["imagery"] = im
         s = sources[-1]
-        data["credits"]["imagery"] = ("Aerial photo: USGS, USDA, The National Map (NAIP), public domain" if "public domain" in s["license"]
+        data["credits"]["imagery"] = ("Aerial photo: USGS, USDA, The National Map (NAIP), public domain" if "public domain" in s["license"].lower()
                                       else f"Aerial photo: {s['publisher']}, {s['license']}")
     if "paths" in layers:
         pa = dict(layers["paths"][1])
