@@ -1,0 +1,91 @@
+{
+ "kind": "list",
+ "title": "Lake Trip Packing List",
+ "columns": [
+  {
+   "name": "Item",
+   "type": "text"
+  },
+  {
+   "name": "Carried by",
+   "type": "person"
+  },
+  {
+   "name": "Quantity",
+   "type": "number"
+  },
+  {
+   "name": "Ounces each",
+   "type": "each"
+  },
+  {
+   "name": "Packed",
+   "type": "check"
+  }
+ ],
+ "line_total": {
+  "name": "Total ounces",
+  "of": [
+   "Quantity",
+   "Ounces each"
+  ]
+ },
+ "rows": [
+  [
+   "Two person tent",
+   "<HIKER_1>",
+   1,
+   68,
+   "yes"
+  ],
+  [
+   "Sleeping bag",
+   "<HIKER_1>",
+   2,
+   40,
+   "yes"
+  ],
+  [
+   "Water filter",
+   "<HIKER_2>",
+   1,
+   11,
+   ""
+  ],
+  [
+   "Stove",
+   "<HIKER_2>",
+   1,
+   4,
+   "yes"
+  ],
+  [
+   "Fuel canister",
+   "<HIKER_2>",
+   2,
+   8,
+   ""
+  ],
+  [
+   "Headlamp",
+   "<HIKER_1>",
+   2,
+   3,
+   "yes"
+  ],
+  [
+   "Dinner pouch",
+   "<HIKER_2>",
+   4,
+   5,
+   "yes"
+  ],
+  [
+   "First aid kit",
+   "<HIKER_1>",
+   1,
+   9,
+   ""
+  ]
+ ]
+}
