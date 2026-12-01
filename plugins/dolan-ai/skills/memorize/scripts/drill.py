@@ -20,7 +20,7 @@ percent at a year out, never less than one day, never past the test). With no te
 import collections, csv, datetime, json, math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from memo_lib import DONT_KNOW, grade, is_group, load, missing_extra, sep, show  # noqa: E402
+from memo_lib import DONT_KNOW, grade, is_group, load, missing_extra, near_miss, sep, show  # noqa: E402
 
 
 def opt(a, name, default=None):
@@ -64,13 +64,21 @@ def kind_hint(it):
     return ""
 
 
+def intro_days(left):
+    """Days on which new items may be introduced, counting today. With the test 6 or more days out, every item is
+    introduced by the test date minus 4 days, so each has time for three separate sessions before the test.
+    Closer in, new items stop two days before the test."""
+    if left >= 6:
+        return left - 3
+    return max(1, left - 2)
+
+
 def new_cap(t, today, n_new, intro_today):
-    """New items a session may introduce, so every item is introduced with two days left for spaced reviews."""
+    """New items a session may introduce, so every item is introduced in time for its spaced reviews."""
     if not t.get("test_date"):
         return 20
     left = (datetime.date.fromisoformat(t["test_date"]) - today).days
-    days = max(1, left - 2)
-    return math.ceil((n_new + intro_today) / days)
+    return math.ceil((n_new + intro_today) / intro_days(left))
 
 
 def first_seen(s):
@@ -131,9 +139,13 @@ def cmd_plan(inv, t, today, out):
         L.append(f"No test date given. Up to 20 new items a session, {n_new} not yet seen. Reviews come back after 1, 3, and 7 days.")
     else:
         test = datetime.date.fromisoformat(t["test_date"])
-        days = max(1, (test - today).days - 2)
+        left_days = (test - today).days
+        days = intro_days(left_days)
         per = math.ceil(n_new / days) if n_new else 0
+        last_new = today + datetime.timedelta(days=days - 1)
         L.append(f"Test {test.strftime('%a %d %b %y')}. {n_new} items not yet seen. A session is one sitting a day.")
+        if n_new and left_days >= 6:
+            L.append(f"Every new item is introduced by {last_new.strftime('%a %d %b')}, four days before the test, so each has time to be right in three separate sessions.")
         L.append("")
         d, left = today, n_new
         while d < test:
@@ -213,6 +225,8 @@ def cmd_answer(inv, t, today, iid, typed):
                 where += " Missing: " + "; ".join(miss) + "."
             if extra:
                 where += " Not in the list: " + "; ".join(extra) + "."
+        if not is_group(it) and not dk:
+            where += near_miss(it, typed)
         print("Here it is. Counted as a miss, it comes back later today." if dk else f"Not quite.{where}")
     print(f"Answer: {show(it['answer'])}")
     print(f"Source ({it['locator']}): \"{it['source_line']}\"")

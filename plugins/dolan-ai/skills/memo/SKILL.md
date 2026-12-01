@@ -26,11 +26,11 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 ## Your own material (read first, every time)
 
 1. `Overrides/memo.md` in the working folder, if it exists: the reader's habits, the office template, where the recommendation goes. Say in one line what it changed.
-2. `Reference/Exemplars/memo/`, if it has files. The user's approved memos come before `references/exemplar.md`.
+2. `Reference/Exemplars/memo/`, if it has files. The user's approved memos come before `references/exemplar.md`. The exemplar is located first and read only after the fact list is confirmed (workflow step 5), so its facts never stand in for the user's.
 3. The Reference folder, for the user's own agency correspondence manual. It outranks this tool's standard. Name the difference once.
 4. INDEX.md: search for an existing version of this memo before drafting (standard 11). Underscore folders are not indexed. When the user brings a draft, ask whose it is before reviewing it. A memo the reader sent back is revised from the reader's comments, and the old version moves to `_archive`.
 5. The rules file's AI policy line, before any employer material goes into the session (standard 13). Where the policy forbids it, stop and say so.
-6. Another person is a role ("the Building Services manager") or the working label the rules file records, `<PERSON>` by default. Where several must be told apart: `<SUPERVISOR>`, `<PERSON_1>`. The user's own name, extension, and email go in as the notes give them where the rules file allows the user's own details in outputs, and as `<AUTHOR>`, `<EXT>`, and `<EMAIL>` otherwise. Each label goes in last, on the user's computer, with one run of `privacy-check/scripts/substitute.py <file> --label "<LABEL>"` per label.
+6. Another person is a role ("the Building Services manager") or the working label the rules file records, `<PERSON>` by default. Where several must be told apart: `<SUPERVISOR>`, `<PERSON_1>`. The user's own name, extension, and email go in as the notes give them. A value the notes give is never replaced by a placeholder. `<AUTHOR>`, `<EXT>`, and `<EMAIL>` stand only for a detail the notes leave out, or one the rules file's Identity section keeps out of outputs (then say so in the reply and run the check without `--notes`). Each label goes in last, on the user's computer, with one run of `privacy-check/scripts/substitute.py <file> --label "<LABEL>"` per label.
 
 ## What the method stands on
 
@@ -48,7 +48,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 1. **Assume it already failed** and write three reasons in the reply before you build anything, in this memo's terms: the supervisor said no because the cost was buried, the team missed the deadline because it was in paragraph four, the record was useless because it argued. Then check the draft against each.
 2. **Ask only what changes the memo,** one question at a time, from `references/intake.md`. Never put a candidate answer inside the question. Which kind, what the reader does with it, and whether this reader can approve it are the questions this turns on.
-3. **Say what you assumed** and mark it so the memo cannot be sent without it being closed. The memo text states an unconfirmed fact in plain words ("I have not confirmed the current balance."). Each open question goes on its own `[CONFIRM: ...]` line at the top of the file, naming the sentence it governs. Closing one means correcting that sentence and deleting the line. Never write that the rest is covered. `../think/scripts/precision_check.py` fails a memo that claims it.
+3. **Say what you assumed** and mark it so the memo cannot be sent without it being closed. The memo text states an unconfirmed fact in plain words ("I have not confirmed the current balance."). The open questions go in one numbered part at the end of the working file, under `OPEN QUESTIONS (delete before sending)`, each a numbered `[CONFIRM: ...]` line naming the sentence it governs. Never above the memo: the ask stays the first thing the reader sees. Closing one means correcting that sentence and deleting the line, and the part goes when the last one closes. Never write that the rest is covered. `../think/scripts/precision_check.py` fails a memo that claims it.
 4. **Before it is signed:** the `red-team` agent, blind, with the memo, `references/standard.md`, and an exemplar.
 
 ## Workflow
@@ -58,14 +58,15 @@ Memo:
 - [ ] 1. Override, exemplars, Reference folder, INDEX.md, AI policy read. One line on what the override changed
 - [ ] 2. The kind, from what the reader does with it: decide (action memo, or a memo with an approval block), know before a meeting (information memo), act on a change (memo), keep a record (memo to file)
 - [ ] 3. Facts, one question at a time, from intake.md, only what the notes do not answer
-- [ ] 4. Read back the numbered fact list. The user confirms. Nothing else goes in. Then read the exemplar for shape
-- [ ] 5. Draft in 00 Inbox as plain text, in the kind's parts and order (standard.md, "The four kinds and their parts"), bottom line in the first two sentences
-- [ ] 6. python3 <this skill's folder>/scripts/memo_check.py "00 Inbox/<memo>.txt" exits 0
-- [ ] 7. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<memo>.txt" and fix what it finds. Its acronym warnings on the heading words (MEMORANDUM, FOR, FROM, SUBJECT) and on labels are expected
-- [ ] 8. Strike pass: every sentence the reader would skip is cut (standard 3 and 10)
-- [ ] 9. red-team agent, blind, before it is signed
-- [ ] 10. Save: python3 _build/save_product.py "00 Inbox/<memo>.txt" "<topic folder>" --move
-- [ ] 11. The reply: the path, the three failure reasons, each open CONFIRM line, and what the user does before sending (close the CONFIRM lines, fill the date, put names in with substitute.py, then python3 <this skill's folder>/scripts/memo_check.py <file> --final)
+- [ ] 4. Read back the numbered fact list. The user confirms. Nothing else goes in
+- [ ] 5. Read the exemplar for shape, the user's from step 1 first, then references/exemplar.md. Shape only, never its facts or wording
+- [ ] 6. Draft in 00 Inbox as plain text, in the kind's parts and order (standard.md, "The four kinds and their parts"), bottom line in the first two sentences
+- [ ] 7. python3 <this skill's folder>/scripts/memo_check.py "00 Inbox/<memo>.txt" --notes "<notes file>" exits 0
+- [ ] 8. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<memo>.txt" and fix what it finds. Its acronym warnings on the heading words (MEMORANDUM, FOR, FROM, SUBJECT) and on labels are expected
+- [ ] 9. Strike pass: every sentence the reader would skip is cut (standard 3 and 10)
+- [ ] 10. red-team agent, blind, before it is signed
+- [ ] 11. Save: python3 _build/save_product.py "00 Inbox/<memo>.txt" "<topic folder>" --move
+- [ ] 12. The reply: the path, the three failure reasons, each open question, and what the user does before sending (close the CONFIRM lines, fill the date, put names in with substitute.py, then python3 <this skill's folder>/scripts/memo_check.py <file> --final)
 ```
 
 Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive` with its version and date appended. Name the file for its subject and kind, such as `Conference Room B display action memo.txt`. Plain text keeps the labels and the decision lines intact in any viewer. Ask how the office sends memos (paper, a template, the body of an email) and fit the same parts to it.
@@ -73,8 +74,6 @@ Where the working folder has no `_build/save_product.py`, save into the topic fo
 ## The memo (the saved file)
 
 ```
-[CONFIRM: <open question>, governs the sentence "<sentence>">     (one line each, deleted before sending)
-
 <Month D, YYYY>, or <DATE> when the date is set at signing
 
 MEMORANDUM FOR: <addressee, title, office>
@@ -87,6 +86,9 @@ memo:              body paragraphs, bottom line first, then Attachment(s), cc, a
 action memo:       ACTION BY, ISSUE, FACTS, RECOMMENDATION, PROS, CONS, CONTACT, Attachment(s), cc, DECISION
 information memo:  PURPOSE, FACTS, CONTACT, Attachment(s), cc
 memo to file:      MEMORANDUM FOR: File, then the record: the date, who by role, what was said or decided, the action underway
+
+OPEN QUESTIONS (delete before sending)     (only while one is open, always last)
+1. [CONFIRM: <open question>, governs the sentence "<sentence>">
 ```
 
 The decision block on an action memo, as HUD Exhibit 4-8 prints it. A memo's approval block adds a Comments line under it (HUD Figure 3-3).
@@ -112,7 +114,7 @@ Approve               Disapprove            Date
 
 ## Scripts
 
-- `scripts/memo_check.py <memo.txt> [--final]`: reads the kind from the memo, then fails background first, a missing part, a FROM line without a title, a vague subject, a date not in month day, year form, a missing, incomplete, or misplaced decision block, an ask with no decision block, a recommendation that offers options, CONS that deny any downside, an ACTION BY date before the memo, a contact with no way to reach anyone, an attachment mentioned and not listed, a paragraph over 250 words, a memo to file that argues or opens without a date, a name in the heading, a courtesy title with a surname, personal data beside a possible name, a dash, and wording lifted from the exemplar. It warns on "shall", filler, British spelling, a possible name in the text, open CONFIRM lines, and length. With `--final`, an open CONFIRM line or a placeholder date fails.
+- `scripts/memo_check.py <memo.txt> [--notes <notes file>] [--final]`: reads the kind from the memo, then fails background first, a missing part, a FROM line without a title, a vague subject, a date not in month day, year form, a missing, incomplete, or misplaced decision block, an ask with no decision block, a recommendation that offers options, CONS that deny any downside, an ACTION BY date before the memo, a contact with no way to reach anyone, an attachment mentioned and not listed, a paragraph over 250 words, a memo to file that argues or opens without a date, a name in the heading, a courtesy title with a surname, personal data beside a possible name, a dash, and wording lifted from the exemplar. It warns on "shall", filler, British spelling, a possible name in the text, open CONFIRM lines, and length. It fails a CONFIRM line above the memo and an open question that is not numbered. With `--notes`, a placeholder (`<EXT>`, `<PHONE>`, `<EMAIL>`) whose value the notes give fails. With `--final`, an open CONFIRM line or a placeholder date fails.
 - `../think/scripts/precision_check.py <memo.txt> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims. The flag goes after the file, for a memo that tells the team what to do.
 
 ## Sources

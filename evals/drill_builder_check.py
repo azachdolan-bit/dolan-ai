@@ -50,7 +50,8 @@ bad = {
     "debrief without quotes": lambda t: t.replace("with a quote of what the learner said, or \"not said\"", "briefly").replace("one line, with a quote", "one line"),
     "debrief with no next run line": lambda t: t.replace("5. For the next run:", "5. Afterward:").replace("For the next run", "Afterward"),
     "no run log table": lambda t: t.replace("| Run | Date | Level | Score | One change |\n|---|---|---|---|---|", "Keep notes."),
-    "a real name": lambda t: t.replace("a patron, <PERSON>, at the desk", "a patron, Mrs. Alvarez, at the desk"),
+    "a real name": lambda t: t.replace("a patron, Robin, a made up role, at the desk", "a patron, Mrs. Alvarez, at the desk"),
+    "a debrief with no filled run log line": lambda t: t.replace("| 2 | 03 Dec 26 | 2 | 6 of 8 | Ask for the card before you look up the fine. |\n", ""),
     "points to a file the chat will not have": lambda t: t.replace("Facts the role player may use, and no others:", "See the attached handout for the facts:"),
     "no hint word": lambda t: t.replace('Say "hint" when you freeze', 'Ask when you freeze'),
     "no voice debrief": lambda t: t.replace(" In voice mode, say items 1, 4, and 5 and offer the rest:", ":"),
@@ -61,8 +62,26 @@ for name, fn in bad.items():
     res.append((f"gate fails: {name}", r.returncode == 1))
 nf = os.path.join(T, "names.txt")
 open(nf, "w").write("Jordan Okafor\n")
-r = run(CHECK, variant("named", lambda t: t.replace("The patron is <PERSON>.", "The patron is Jordan Okafor.")), "--source", SRC, "--names", nf)
+r = run(CHECK, variant("named", lambda t: t.replace("The patron is Robin, a made up role.", "The patron is Jordan Okafor.")), "--source", SRC, "--names", nf)
 res.append(("gate fails on a name from the names file", r.returncode == 1 and "Jordan Okafor" in r.stdout))
+
+# A made up role takes an invented first name. <PERSON> is for a real person the drill is about.
+r = run(CHECK, GOOD, "--source", SRC)
+res.append(("golden drill (a made up role with an invented first name) draws no <PERSON> warning", "made up role" not in r.stdout.lower() or "warn" not in r.stdout.lower()))
+r = run(CHECK, variant("made_up_person", lambda t: t.replace("a patron, Robin, a made up role, at the desk", "a patron, <PERSON>, at the desk").replace("The patron is Robin, a made up role.", "The patron is <PERSON>.")), "--source", SRC)
+res.append(("gate warns, without blocking, when a made up role is <PERSON>", r.returncode == 0 and "<PERSON>" in r.stdout and "invented first name" in r.stdout))
+r = run(CHECK, variant("real_person", lambda t: t.replace("a patron, Robin, a made up role, at the desk", "<PERSON>, the real person this drill is about, at the desk").replace("The patron is Robin, a made up role.", "The patron is <PERSON>.")), "--source", SRC)
+res.append(("<PERSON> marked as the real person the drill is about draws no warning", r.returncode == 0 and "invented first name" not in r.stdout))
+ROW = r"^\|\s*\d+\s*\|\s*\d{2} \w{3} \d{2}\s*\|\s*\d+\s*\|\s*\d+ of \d+\s*\|[^|]*\w[^|]*\|\s*$"
+for nm, fp in (("template", os.path.join(SK, "references", "drill-template.md")), ("example", os.path.join(SK, "references", "example-drill.md"))):
+    t = open(fp, encoding="utf-8").read() if os.path.exists(fp) else ""
+    deb = t.split("## Debrief", 1)[-1].split("## Run log", 1)[0]
+    res.append((f"the {nm}'s debrief shows a filled run log line naming the level and the one change", re.search(ROW, deb, re.M) is not None))
+    log = t.split("## Run log", 1)[-1].split("## Stop rule", 1)[0]
+    res.append((f"the {nm}'s run log table itself starts empty, so the first run is Level 1", re.search(ROW, log, re.M) is None))
+tp = open(os.path.join(SK, "references", "drill-template.md"), encoding="utf-8").read()
+res.append(("the template's scene makes an invented first name the default for a made up role", re.search(r"(?i)made up role (takes|gets) an invented first name", tp) is not None))
+res.append(("the example drill names its made up role with an invented first name, not <PERSON>", "<PERSON>" not in open(os.path.join(SK, "references", "example-drill.md"), encoding="utf-8").read()))
 
 # 2. The run log
 d = variant("logged", lambda t: t)
@@ -96,6 +115,7 @@ res.append(("saves through save_product.py from 00 Inbox", "save_product.py" in 
 res.append(("cites the research it stands on", all(n in txt for n in ("Ericsson", "Taylor", "PEARLS"))))
 res.append(("the checklist comes from the user's source, never general knowledge", re.search(r"(?i)general knowledge", txt) is not None))
 res.append(("names go in as <PERSON>", "<PERSON>" in txt))
+res.append(("a made up role takes an invented first name by default, <PERSON> only for a real person", re.search(r"(?i)made up role takes an invented first name", txt) is not None and re.search(r"(?i)<PERSON>.{0,40}only for a real person|only for a real person.{0,60}<PERSON>", txt) is not None))
 res.append(("blind test run before delivery", "fresh chat" in txt.lower() or "fresh agent" in txt.lower()))
 res.append(("script calls are paths from the skill's folder", "<this skill's folder>/scripts/" in txt))
 res.append(("no em or en dashes", "—" not in txt and "–" not in txt))

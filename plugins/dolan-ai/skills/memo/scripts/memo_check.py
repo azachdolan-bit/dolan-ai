@@ -14,8 +14,11 @@ a recommendation that offers options, CONS that deny any downside, an ACTION BY 
 contact with no way to reach anyone, an attachment mentioned and not listed, a paragraph over 250 words, a
 memo to file that argues or is undated, another person's name, a dash, and wording lifted from the
 exemplar. It warns on "shall", filler, British spelling, possible names, open CONFIRM marks, and length.
+It fails a CONFIRM line above the memo (open questions go in one numbered OPEN QUESTIONS part at the end)
+and, with --notes, a placeholder (<EXT>, <PHONE>, <EMAIL>) whose value the notes give.
 
-Usage:  python3 memo_check.py memo.txt [--final]
+Usage:  python3 memo_check.py memo.txt [--notes notes.md] [--final]
+  --notes   the user's notes: a placeholder whose value the notes give fails.
   --final   the last check before sending: an open CONFIRM mark or a placeholder date fails.
 Exit 0 = passes (warnings allowed). 1 = a failure.
 """
@@ -268,15 +271,53 @@ def check_opening(label, text, fails, warns, need_ask=True):
         fails.append(f"the first two sentences of {label} carry no bottom line (no ask, decision, change, date, or result). Plain Language Guidelines II: 'Put the most important information at the beginning'")
 
 
+OPEN_QUESTIONS = re.compile(r"^\s*OPEN QUESTIONS\b.*$", re.M)
+NOTE_VALUES = (
+    ("<EXT>", re.compile(r"\b(?:ext\.?|extension)\s*(?:number\s*)?(?:is\s*|:\s*|#\s*)?(\d{3,6})\b", re.I)),
+    ("<PHONE>", re.compile(r"(\(?\b\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b)")),
+    ("<EMAIL>", re.compile(r"([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")),
+)
+
+
+def check_placeholders(memo, notes, fails):
+    """A value the notes give is never replaced by a placeholder."""
+    for label, pat in NOTE_VALUES:
+        m = pat.search(notes)
+        if label in memo and m:
+            fails.append(f"{label} stands in for a value the notes give ('{m.group(1)}'). A value the notes give is never replaced by a placeholder. Write it in")
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    final = "--final" in sys.argv[1:]
+    argv = sys.argv[1:]
+    notes_path = None
+    if "--notes" in argv:
+        k = argv.index("--notes")
+        if k + 1 >= len(argv):
+            sys.exit(__doc__)
+        notes_path = argv[k + 1]
+        del argv[k:k + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    final = "--final" in argv
     if len(args) != 1:
         sys.exit(__doc__)
     path = args[0]
-    raw = open(path, encoding="utf-8").read()
-    head, date_zone, sections, notations, block, paras = parse(raw)
+    whole = open(path, encoding="utf-8").read()
     fails, warns = [], []
+    # Open questions: one numbered part at the end of the working file, never above the memo
+    oq = OPEN_QUESTIONS.search(whole)
+    raw, oq_text = (whole[:oq.start()], whole[oq.start():]) if oq else (whole, "")
+    first_head = re.search(r"^\s*(?:MEMORANDUM FOR|TO|FROM|SUBJECT)\b", raw, re.M)
+    above = raw[:first_head.start()] if first_head else ""
+    if re.search(r"\[CONFIRM\b", above, re.I):
+        fails.append("a CONFIRM line above the memo. Open questions go in one numbered part at the end of the working file, under OPEN QUESTIONS (delete before sending), never above the memo, so the ask stays first")
+    if oq:
+        for ln in oq_text.splitlines()[1:]:
+            if re.search(r"\[CONFIRM\b", ln, re.I) and not re.match(r"^\s*\d+\.\s", ln):
+                fails.append(f"an open question that is not numbered ('{ln.strip()[:60]}'). Number each one 1, 2, 3 in the OPEN QUESTIONS part")
+                break
+    head, date_zone, sections, notations, block, paras = parse(raw)
+    if notes_path:
+        check_placeholders(raw, open(notes_path, encoding="utf-8", errors="ignore").read(), fails)
     to = head.get("MEMORANDUM FOR") or head.get("TO") or []
     subject = " ".join(head.get("SUBJECT", [])).strip()
     prose = [t for _, t in paras]
@@ -493,7 +534,7 @@ def main():
         warns.append(f"{total} words in the body, past about one page. Cut, or move detail to an attachment")
 
     # Open questions: one [CONFIRM: ...] line each above the date, deleted before the memo is sent
-    marks = re.findall(r"\[CONFIRM\b", raw, re.I)
+    marks = re.findall(r"\[CONFIRM\b", whole, re.I)
     if marks:
         (fails if final else warns).append(f"{len(marks)} CONFIRM mark(s) remain. Close each one, correct the sentence it names, and delete its line before the memo is sent")
     if re.search(r"\[CONFIRM\b", body_all, re.I):

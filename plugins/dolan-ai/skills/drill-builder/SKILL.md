@@ -62,11 +62,12 @@ Ask which topic folder the drill belongs in. Where the working folder has no `_b
 
 - The source is the only authority. Every checklist line quotes it with a locator. Every fact a level needs is in the facts list. A fact the source does not give is named as a gap in the reply, never filled from general knowledge.
 - The drill file stands alone. A fresh chat has nothing else, so the file carries every fact the scene needs and never points to the source file.
-- A real person the drill is about appears as `<PERSON>`, or the working label in the rules file. A made up role may take an invented first name. A trait (defensive, rushed) becomes a level. The name stays out of the file. Pass the user's names file with `--names` when one exists.
+- A made up role takes an invented first name by default ("the clerk, Sam, a made up role"). `<PERSON>`, or the working label in the rules file, is only for a real person the drill is about, and the scene says so: "<PERSON>, the real person this drill is about". `drill_check.py` warns on a made up role left as `<PERSON>`. A trait (defensive, rushed) becomes a level. A real person's name stays out of the file. Pass the user's names file with `--names` when one exists.
 - Each level adds one trap the source itself defines: a boundary value, a request outside the rules, the source's stop or escalation condition. The top level is the hardest case the source covers.
 - Role player turns stay under 40 words for voice. The role player reacts to what the learner said, hands over a fact only when asked, and never supplies a skipped step.
 - "hint" gives a learner who freezes one key point, never the words to say. The debrief counts each hint.
 - In voice mode the debrief speaks the score, the one change, and the next run, and offers the rest.
+- The debrief ends with the next run's level and the new run log line filled in: run, date, level, score, and the one change. The template and the example show a filled line.
 - The debrief quotes the learner. "Not said" is a score, not a gap to fill with what the learner probably meant.
 - When the user asks for coaching mid scene, say once that the debrief carries the feedback and "stop" ends the scene early. If they still want it, record it in `Overrides/drill-builder.md` and build it their way.
 
@@ -85,7 +86,7 @@ When the rules file says `Label assisted work: yes`, the drill carries "Drafted 
 
 ## Scripts
 
-- `scripts/drill_check.py`: the gate. Sections, quotes, key point mapping, ladder, role rules, debrief, run log, names, dashes.
+- `scripts/drill_check.py`: the gate. Sections, quotes, key point mapping, ladder, role rules, debrief and its filled run log line, run log, names, dashes. Warns on a made up role left as `<PERSON>`.
 - `scripts/drill_log.py`: append a run, set the next level.
 
 ## Sources

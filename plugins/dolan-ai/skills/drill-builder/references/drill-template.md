@@ -33,7 +33,7 @@ Facts the role player may use, and no others:
 
 ## The scene
 
-[Who the learner is. Who the role player is. A real person the drill is about is always <PERSON>. A made up role may take an invented first name. What the role player has in hand, handed over only when asked. Every fact stays inside the list above.]
+[Who the learner is. Who the role player is. A made up role takes an invented first name, such as "a patron, Robin, a made up role". <PERSON> is only for a real person the drill is about, written as "<PERSON>, the real person this drill is about". What the role player has in hand, handed over only when asked. Every fact stays inside the list above.]
 
 ## Role player rules
 
@@ -43,7 +43,7 @@ Facts the role player may use, and no others:
 - On "hint", step out for one line: the key point that fits this moment. Then back in character.
 - React to what the learner actually says. A step the learner skips stays skipped. Do not supply it.
 - Never state a rule or a fact for the learner.
-- Never use a real person's name. The other person is <PERSON>.
+- Never use a real person's name. The [role] is [the invented first name], a made up role. (For a real person: the [role] is <PERSON>.)
 
 ## Difficulty ladder
 
@@ -61,7 +61,9 @@ After the scene, step out of character and give the debrief in this order. In vo
 2. Each checklist line that applied: met or not met, with a quote of what the learner said, or "not said".
 3. What went well: one line, with a quote.
 4. What to change: one line, the single change with the biggest effect.
-5. For the next run: the level (up one after 80 percent or more, down one under 50 percent, else the same) and the new run log line.
+5. For the next run: the level (up one after 80 percent or more, down one under 50 percent, else the same) and the new run log line, filled in, such as:
+
+| 2 | 03 Dec 26 | 2 | 3 of 4 | [the one change, in one line] |
 
 ## Run log
 

@@ -64,6 +64,21 @@ r = run(CHECK, variant(lambda d: d.update(items=[x for x in d["items"] if x["id"
 res.append(("gate names a source number no item carries", r.returncode == 1 and "140" in r.stdout))
 
 
+# An answer that drops the qualifier its source line puts right before it warns, without blocking.
+qsrc = os.path.join(T, "qsource.md")
+open(qsrc, "w", encoding="utf-8").write("# Storms\n\nLightning can strike more than 10 miles from the storm.\n")
+def qinv(answer, cue):
+    p = os.path.join(T, "qinv.json")
+    json.dump({"title": "q", "items": [{"id": "Q1", "kind": "numbers", "cue": cue, "answer": answer, "source_line": "Lightning can strike more than 10 miles from the storm.", "locator": "Storms"}]}, open(p, "w", encoding="utf-8"))
+    return run(CHECK, p, "--source", qsrc)
+r = qinv("10 miles", "How far from the storm can lightning strike?")
+res.append(("gate warns on an answer that drops 'more than' from its source line, without blocking", r.returncode == 0 and "drops \"more than\"" in r.stdout))
+r = qinv("more than 10 miles", "How far from the storm can lightning strike?")
+res.append(("an answer that keeps the qualifier draws no warning", r.returncode == 0 and "drops" not in r.stdout))
+r = qinv("10 miles", "Lightning can strike more than how far from the storm?")
+res.append(("a qualifier carried in the cue draws no warning", r.returncode == 0 and "drops" not in r.stdout))
+res.append(("golden inventory draws no qualifier warning", "drops" not in run(CHECK, INV, "--source", SRC).stdout))
+
 r = run(CHECK, variant(lambda d: d.update(items=[x for x in d["items"] if x["id"] != "T1"]), "missing_t1"), "--source", SRC)
 res.append(("gate warns on a source sentence no item quotes, without blocking", r.returncode == 0 and "Never put meat or dairy" in r.stdout))
 res.append(("golden inventory has no unquoted sentence warning", "no item quotes" not in run(CHECK, INV, "--source", SRC).stdout))
@@ -92,6 +107,13 @@ r = drill(tr, "answer", "L1", "label every row, keep paths clear, remove weeds w
 res.append(("an unordered list is right in any order", r.returncode == 0 and re.search(r"(?i)\bright\b|correct", r.stdout)))
 r = drill(tr, "answer", "S1", "loosen the soil to 8 inches, clear the sod, mix in 2 inches of compost, rake the surface level, water deeply", today="2026-12-01")
 res.append(("a sequence out of order is wrong, and names the first slip", r.returncode == 0 and re.search(r"(?i)not quite|wrong|miss", r.stdout) and "1" in r.stdout))
+r = drill(tr, "answer", "N1", "10 feet by 14 feet", today="2026-12-01")
+res.append(("a part right single answer is still a miss and says which part matched and which number is different",
+            "Not quite." in r.stdout and "You had" in r.stdout and "feet" in r.stdout.split("You had")[1].split(".")[0] and "you typed 14" in r.stdout and "the answer has 12" in r.stdout))
+r = drill(tr, "answer", "N3", "April", today="2026-12-01")
+res.append(("a near miss names what is missing", "Not quite." in r.stdout and "You had april right." in r.stdout and "Missing: 15." in r.stdout))
+r = drill(tr, "answer", "N2", "$40", today="2026-12-01")
+res.append(("an answer that shares nothing gets no near miss line", "Not quite." in r.stdout and "You had" not in r.stdout))
 r = drill(tr, "answer", "N3", "i don't know", today="2026-12-01")
 res.append(("'I don't know' counts as a miss", r.returncode == 0 and re.search(r"(?i)not quite|wrong|miss", r.stdout)))
 r = drill(tr, "answer", "L1", "keep paths clear, label every row, remove weeds weekly", today="2026-12-01")
@@ -168,9 +190,22 @@ for _ in range(40):
 firsts = list(dict.fromkeys(order))
 res.append(("a whole list is not offered before its parts", "L1" not in firsts or firsts.index("L1") > max(firsts.index(c) for c in ("L1.1", "L1.2", "L1.3", "L1.4") if c in firsts) if any(c in firsts for c in ("L1.1",)) else "L1" not in firsts))
 new_today = len(firsts)
-res.append(("new items a day are capped so all fit before the test (24 items, 7 days: 5 a day)", new_today == 5))
+res.append(("new items a day are capped so all are introduced by the test date minus 4 days (24 items, 7 days out: 4 days, 6 a day)", new_today == 6))
 r = run(DRILL, "plan", "--inventory", INV, "--tracker", os.path.join(T, "t7.json"), "--today", "2026-12-01", "--test-date", "2026-12-08")
-res.append(("plan lists each day to the test with its new items", r.returncode == 0 and "Tue 01 Dec: 5 new items" in r.stdout and "Tue 08 Dec: test" in r.stdout))
+res.append(("plan lists each day to the test with its new items", r.returncode == 0 and "Tue 01 Dec: 6 new items" in r.stdout and "Tue 08 Dec: test" in r.stdout))
+res.append(("plan introduces the last new items on the test date minus 4 days and none after", "Fri 04 Dec: 6 new items" in r.stdout and not re.search(r"(?:Sat 05|Sun 06|Mon 07) Dec: \d+ new", r.stdout)))
+res.append(("plan says every new item is in by four days before the test, for three separate sessions", "introduced by Fri 04 Dec" in r.stdout and "three separate sessions" in r.stdout))
+r = run(DRILL, "plan", "--inventory", INV, "--tracker", os.path.join(T, "t8.json"), "--today", "2026-12-01", "--test-date", "2026-12-06")
+res.append(("a test 5 days out keeps the two day rule (24 items over 3 days: 8 a day)", "Tue 01 Dec: 8 new items" in r.stdout and "Thu 03 Dec: 8 new items" in r.stdout and not re.search(r"Fri 04 Dec: \d+ new", r.stdout)))
+# Every item introduced on the last new item day still gets three separate sessions before the test.
+tr9 = os.path.join(T, "t9.json")
+last_ok = True
+for day in ("2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"):
+    st9 = json.load(open(tr9, encoding="utf-8")) if os.path.exists(tr9) else {"items": {}}
+    if day == "2026-12-04" or st9["items"].get("N1", {}).get("next_due", "9") <= day:
+        run(DRILL, "answer", "N1", "10 feet by 12 feet", "--inventory", INV, "--tracker", tr9, "--today", day, "--test-date", "2026-12-08")
+st9 = json.load(open(tr9, encoding="utf-8")) if os.path.exists(tr9) else {"items": {}}
+res.append(("an item first seen on the test date minus 4 days is learned before the test", st9["items"].get("N1", {}).get("learned") is True))
 sp = os.path.join(T, "sheet.md")
 r = run(DRILL, "sheet", "--inventory", INV, "--out", sp)
 sh = open(sp, encoding="utf-8").read() if os.path.exists(sp) else ""

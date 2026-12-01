@@ -84,6 +84,7 @@ Ask which topic folder the inventory belongs in. Suggest `03 Study/<topic>/` for
 
 - The source is the only authority. Never fill a gap from general knowledge. A value the source does not give is written as not stated, and the gap is named in the reply.
 - Every item carries its verbatim source line and a locator. The cue never prints its own answer.
+- An answer keeps the qualifier the source puts on it (more than, at least, up to, about, nearly, less than, no more than), or the cue carries it.
 - Every number in the source is an item, or is listed under `not_memorized` with a reason (a page number, a date of issue). The gate names every number no item carries.
 - A memory aid is built from the source's own words, in source order, and is marked as the user's aid, not part of the source. A first letter cue suits a sequence. A memory palace suits a long ordered list the user asks for. A keyword mnemonic or a story is made only when the user asks for one.
 - Distinctions are mixed in with the other items, never drilled as a block.
@@ -105,8 +106,8 @@ python3 <this skill's folder>/scripts/drill.py answer <id> "<what the user typed
 - Pass the user's words exactly. "I don't know" and "just tell me the answer" are misses. Show the answer and its locator, then the next cue, with no lecture.
 - An answer changed after it was graded is not regraded. The item comes back later in the session.
 - First session: run `drill.py plan` and `drill.py sheet --out "00 Inbox/<set> - study sheet.md"`. Show the plan. The user reads the sheet once, closes it, and the drill starts.
-- Order: items due today, then new items (the parts of a list before the whole list, and only as many a day as fit before the test), then items missed today. Keep going until `next` says nothing is left, or the user stops.
-- A part right list answer names what was missing. Say it in one line and move on.
+- Order: items due today, then new items (the parts of a list before the whole list, and only as many a day as fit before the test), then items missed today. With the test 6 or more days out, every new item is introduced by the test date minus 4 days, so each has time to be right in three separate sessions. Keep going until `next` says nothing is left, or the user stops.
+- A part right list answer names what was missing. A part right single answer names the part that matched and what is missing or different, and is still a miss. Say it in one line and move on.
 - The last two days before the test mix every item not yet learned. For questions that apply the facts to a new case, offer `study-guide`'s chat exam on the same source.
 - A session is one calendar day. An item is learned once it is right in three separate sessions. A miss resets the count and the item is due the next day.
 - End every session with `drill.py report --out "00 Inbox/<set> - weak items.md"`, the next session date, and the save step.
@@ -116,7 +117,7 @@ When the rules file says `Label assisted work: yes`, the saved inventory and rep
 
 ## Scripts
 
-- `scripts/inventory_check.py`: the gate. Traceability, splits, pairs, units, and number coverage.
+- `scripts/inventory_check.py`: the gate. Traceability, splits, pairs, units, and number coverage. Warns on an answer that drops a qualifier its source line puts right before it ("more than 10 miles" drilled as "10 miles").
 - `scripts/drill.py`: next, answer, plan, sheet, report, export. The tracker, the daily new item cap, and the spacing.
 - `scripts/memo_lib.py`: shared loading, normalizing, and grading.
 

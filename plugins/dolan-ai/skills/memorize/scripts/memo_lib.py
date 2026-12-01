@@ -58,6 +58,38 @@ def missing_extra(it, typed):
     return miss, extra
 
 
+STOP = {"and", "or", "of", "to", "in", "on", "at", "for", "by", "with", "is", "are", "be", "it", "its", "as",
+        "from", "that", "this", "than", "per", "each", "every"}
+
+
+def content(s):
+    """Content words and numbers of a normalized string, in order, without repeats."""
+    return list(dict.fromkeys(w.strip("'") for w in norm(s).split() if w.strip("'") and w.strip("'") not in STOP))
+
+
+def near_miss(it, typed):
+    """For a part right single answer: which part matched and what is missing or different. Empty when nothing matched."""
+    want = content(it["answer"])
+    got = content(typed)
+    hit = [w for w in want if w in got]
+    if not hit:
+        return ""
+    miss = [w for w in want if w not in got]
+    extra = [w for w in got if w not in want]
+    out = " You had " + ", ".join(hit) + " right."
+    nums_miss = [w for w in miss if NUM.fullmatch(w)]
+    nums_extra = [w for w in extra if NUM.fullmatch(w)]
+    if nums_miss and nums_extra:
+        out += f" The number is different: you typed {', '.join(nums_extra)}, the answer has {', '.join(nums_miss)}."
+        miss = [w for w in miss if w not in nums_miss]
+        extra = [w for w in extra if w not in nums_extra]
+    if miss:
+        out += " Missing: " + ", ".join(miss) + "."
+    if extra:
+        out += " Not in the answer: " + ", ".join(extra) + "."
+    return out
+
+
 def grade(it, typed):
     """Returns (right, slip) where slip names the first wrong position of a sequence."""
     if DONT_KNOW.match(typed or ""):

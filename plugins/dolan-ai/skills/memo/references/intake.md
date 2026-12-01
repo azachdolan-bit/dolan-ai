@@ -20,7 +20,7 @@ One question at a time. Ask only what the notes and the request do not already a
 8. For a decision: the real arguments against, the alternative the user or the team has named, and what happens if the answer is no.
 9. For a memo to file: who was present or on the call, by role, the date and time, what was said or decided, and what action is now underway.
 10. What is attached, and is each attachment mentioned in the text?
-11. The contact line: the extension and the email to show, or placeholders.
+11. The contact line: the extension and the email to show, only when the notes do not give them. A value the notes give goes in as written.
 
 ## 4. Read back
 

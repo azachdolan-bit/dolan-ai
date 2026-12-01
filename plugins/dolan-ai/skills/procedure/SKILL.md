@@ -27,7 +27,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 1. The rules file's AI policy line, first, before any override, exemplar, or Reference file and before any employer or school material goes into the session (standard 13). Where the policy forbids it, stop and say so.
 2. `Overrides/procedure.md` in the working folder, if it exists: the organization's template, ID scheme, sign off column, who approves. Say in one line what it changed.
-3. `Reference/Exemplars/procedure/`, if it has files. The user's approved procedures come before `references/exemplar.md`.
+3. `Reference/Exemplars/procedure/`, if it has files. The user's approved procedures come before `references/exemplar.md`. The exemplar is located first and read only after the fact list is confirmed (workflow step 5), so its steps never stand in for the owner's.
 4. The Reference folder, for the organization's own procedure manual and any rule the work falls under (a code, a policy, the maker's manual). It outranks this tool's standard. Name the difference once.
 5. INDEX.md: search for an existing version of this procedure before drafting, and the whole folder only when INDEX.md has no hit (standard 11). Underscore folders are not indexed. When more than one version turns up, name each one and where it came from, and ask which to use. When the user attaches a draft, ask whose it is. A revision of an existing procedure raises its Revision number by one and adds a Revision history line.
 6. Another person is a role ("the shift lead") or the working label the rules file records, `<PERSON>` by default. A name the procedure truly needs goes in last, on the user's computer, with `../privacy-check/scripts/substitute.py`. A code, a password, a combination, and a phone number never go in. The step says where the person gets it, such as "the number posted by the register".
@@ -58,15 +58,16 @@ Procedure:
 - [ ] 1. AI policy, then override, exemplars, Reference folder, INDEX.md read. One line on what the override changed
 - [ ] 2. Kind: does the work recur (standing, Review by inside 24 months) or end on a date or an event (temporary, Expires)? A higher rule that covers the work is cited, and any departure stated at its step
 - [ ] 3. Facts, one question at a time, from intake.md, only what the notes do not answer. Every gap and conflict becomes one numbered open question
-- [ ] 4. Read back the numbered fact list: roles, steps in order, every condition with its number, every check with its failure path, hazards, records. The user confirms. Nothing else goes in. Then read the exemplar for shape
-- [ ] 5. Draft in 00 Inbox in the parts and order below, each step written to standard.md, "How a step is written"
-- [ ] 6. python3 <this skill's folder>/scripts/procedure_check.py "00 Inbox/<procedure>.md" exits 0. Where it fails a line that is right as the notes give it, keep the line and name the check in the reply. Never reword a fact to pass
-- [ ] 7. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<procedure>.md" --directive. Fix each failure. Fix a warning only where it changes what the reader does
-- [ ] 8. The inconvenient reading pass: python3 <this skill's folder>/scripts/procedure_check.py "00 Inbox/<procedure>.md" --readings, then for every step and the Done when, write the most inconvenient compliant reading and close each one that would leave the work undone, from the notes or with an open question. Rerun step 6
-- [ ] 9. Strike pass: every sentence the reader would skip is cut (standard 3 and 10)
-- [ ] 10. red-team agent, blind, before it is approved
-- [ ] 11. Save: python3 _build/save_product.py "00 Inbox/<procedure>.md" "<topic folder>" --move
-- [ ] 12. The reply: the path, the CONFIRM marks still open, and what the user does next: close each mark, have someone who did not write it follow it once and say where they hesitated, then get it approved
+- [ ] 4. Read back the numbered fact list: roles, steps in order, every condition with its number, every check with its failure path, hazards, records. The user confirms. Nothing else goes in
+- [ ] 5. Read the exemplar for shape, the user's from step 1 first, then references/exemplar.md. Shape only, never its steps or wording
+- [ ] 6. Draft in 00 Inbox in the parts and order below, each step written to standard.md, "How a step is written"
+- [ ] 7. python3 <this skill's folder>/scripts/procedure_check.py "00 Inbox/<procedure>.md" exits 0. Where it fails a line that is right as the notes give it, keep the line and name the check in the reply. Never reword a fact to pass
+- [ ] 8. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<procedure>.md" --directive. Fix each failure. Fix a warning only where it changes what the reader does
+- [ ] 9. The inconvenient reading pass: python3 <this skill's folder>/scripts/procedure_check.py "00 Inbox/<procedure>.md" --readings, then for every step and the Done when, write the most inconvenient compliant reading and close each one that would leave the work undone, from the notes or with an open question. Rerun step 7
+- [ ] 10. Strike pass: every sentence the reader would skip is cut (standard 3 and 10)
+- [ ] 11. red-team agent, blind, before it is approved
+- [ ] 12. Save: python3 _build/save_product.py "00 Inbox/<procedure>.md" "<topic folder>" --move
+- [ ] 13. The reply: the path, the CONFIRM marks still open, and what the user does next: close each mark, have someone who did not write it follow it once and say where they hesitated, then get it approved
 ```
 
 Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive` with its version and date appended. Name the file for its activity, such as `Closing the shop at night procedure.md`.
@@ -122,7 +123,7 @@ WARNING: A pruning saw hung blade out can cut the next person who reaches past i
 - A check comes after the step that sets what it is checked against.
 - An item is described only as the notes describe it. The procedure never adds how a machine or a tool works.
 - WARNING for harm to people, CAUTION for harm to equipment or product, NOTE for information. Each is a statement, never an order, and comes before its step. A hazard that lasts goes in Safety and again at its step.
-- Steps in the order done. A cross reference names the step ("GO TO step 9") and never skips a warning or a step that must come first.
+- Steps in the order done. A cross reference names the step ("GO TO step 9") and never skips a warning or a step that must come first. A reference names a step that exists, never the step itself. The step numbers in Responsibilities match the role prefixes on the steps. Nothing comes after the step that ends the procedure, and an ending step on a condition carries STOP or GO TO.
 - The notes outrank the request. Where the request asks for something the notes contradict, the procedure follows the notes and the conflict is an open question.
 - Plain language by `references/plain-language.md`: "must", never "shall", no "and/or", the same term for the same thing, no semicolons in steps.
 - A draft this tool writes reads "(not yet approved)". The user changes it after the approver signs.
@@ -132,7 +133,7 @@ WARNING: A pruning saw hung blade out can cut the next person who reaches past i
 
 ## Scripts
 
-- `scripts/procedure_check.py <procedure.md>`: reads the kind from the header, then fails a missing header line, a standing procedure with no Review by or one past 24 months, a temporary one with no Expires, a required part missing or out of order, steps out of sequence, a step that is not an imperative, two actions in a step, a condition after its action, "unless" or "except", an IF with no THEN, AND mixed with OR, a judgment word in a step or in Done when, a semicolon or "and/or" or "should" in a step, a role not in Responsibilities, a step reference that does not exist, a check with no failure path, a callout that gives an order or has no step after it, a NOTE ahead of a WARNING, references not cited both ways, a name, a code or password, a phone number, an SSN shaped number, approval claimed while questions are open, a dash, and a step lifted from the exemplar. It warns on "make sure", a step with no stated standard, lowercase logic words, a negative condition, Records with no retention, open CONFIRM marks, and more than five inline marks. It fails a `[CONFIRM n]` with no question n.
+- `scripts/procedure_check.py <procedure.md>`: reads the kind from the header, then fails a missing header line, a standing procedure with no Review by or one past 24 months, a temporary one with no Expires, a required part missing or out of order, steps out of sequence, a step that is not an imperative, two actions in a step, a condition after its action, "unless" or "except", an IF with no THEN, AND mixed with OR, a judgment word in a step or in Done when, a semicolon or "and/or" or "should" in a step, a role not in Responsibilities, a reference anywhere to a step that does not exist or a step that refers to itself, a check with no failure path, a callout that gives an order or has no step after it, a NOTE ahead of a WARNING, references not cited both ways, a name, a code or password, a phone number, an SSN shaped number, approval claimed while questions are open, a dash, and a step lifted from the exemplar. It warns on a role prefix on a step Responsibilities gives that role by another number, a step after the one that ends the procedure (close up, lock up and leave, end the shift), an ending step on a condition with steps after it and no STOP or GO TO, "make sure", a step with no stated standard, lowercase logic words, a negative condition, Records with no retention, open CONFIRM marks, and more than five inline marks. It fails a `[CONFIRM n]` with no question n.
 - `scripts/procedure_check.py <procedure.md> --readings`: prints every step and the Done when as a worksheet for the most inconvenient compliant reading pass.
 - `../think/scripts/precision_check.py <procedure.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
 
