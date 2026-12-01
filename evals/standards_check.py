@@ -46,6 +46,7 @@ ok(re.search(r"^Disclaimer version: \d+$", dis, re.M), "DISCLAIMER.md: no 'Discl
 ok(not re.search("[–—;]", dis), "DISCLAIMER.md: carries a dash or a semicolon")
 ok("produces nothing until you acknowledge" in dis and "Installing or using Dolan AI means" not in dis, "DISCLAIMER.md: acceptance is not tied to the acknowledgment gate")
 ok("section 8" in dis and "liable" in dis, "DISCLAIMER.md: the limit on liability is not in words")
+ok("human resources" in dis and re.search(r"^Disclaimer version: 3$", dis, re.M), "DISCLAIMER.md: version 3 names human resources advice (decided 01 Dec 26)")
 ok("Replace each name with a label" in dis, "DISCLAIMER.md: the label line implies automatic name stripping")
 ok("You are accountable for the result" in dis and "You own the result" not in dis, "DISCLAIMER.md: the heading claims ownership the body denies")
 ok("verify and own" not in read(ROOT, "README.md"), "README.md: summary claims ownership")
