@@ -227,7 +227,7 @@ def cmd_answer(inv, t, today, iid, typed):
                 where += " Not in the list: " + "; ".join(extra) + "."
         if not is_group(it) and not dk:
             where += near_miss(it, typed)
-        print("Here it is. Counted as a miss, it comes back later today." if dk else f"Not quite.{where}")
+        print("Here it is. Counted as a miss: it comes back later in this session, and again at the next review below." if dk else f"Not quite.{where}")
     print(f"Answer: {show(it['answer'])}")
     print(f"Source ({it['locator']}): \"{it['source_line']}\"")
     if not right and it.get("aid"):
