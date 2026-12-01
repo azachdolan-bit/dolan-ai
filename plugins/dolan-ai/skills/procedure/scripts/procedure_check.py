@@ -133,6 +133,22 @@ LIFTED = [
 ]
 
 
+STEP_REF = re.compile(r"\bsteps? (\d+)((?:\s*(?:,|and|or|to|through|thru|-)\s*\d+)*)", re.I)
+FACILITY = r"(?:shop|store|site|building|office|pool|shed|center|facility|business|range|lab|kitchen|library|counter|gym|hall)"
+ENDS = re.compile(r"^(?:close (?:up|out)\b|close the " + FACILITY + r"(?: for the (?:day|night))?\s*(?:[.,]|$|AND\b)"
+                  r"|lock up\b|lock (?:the \w+ )+and leave\b|leave the (?:building|site|premises|shop|store|area)\b"
+                  r"|end (?:the|this) (?:procedure|shift)\b)", re.I)
+
+
+def ref_nums(text):
+    """Every step number a text refers to: 'step 4', 'steps 3 to 11', 'steps 1, 2, and 5'."""
+    out = []
+    for m in STEP_REF.finditer(text):
+        out.append(int(m.group(1)))
+        out += [int(x) for x in re.findall(r"\d+", m.group(2))]
+    return out
+
+
 def norm(s):
     return re.sub(r"\s+", " ", s.strip())
 
@@ -442,9 +458,11 @@ def main():
             fails.append(f"{label} has a semicolon. A semicolon joins actions that belong in separate steps (SAND2021-0153 3.1.3)")
         if re.search(r"\band/or\b", text, re.I):
             fails.append(f"{label} uses 'and/or'. Decide which you mean (Plain Language Guidelines III.a.3.vi)")
-        for m in re.finditer(r"\bsteps? (\d+)\b", text, re.I):
-            if int(m.group(1)) > n_steps or int(m.group(1)) < 1:
-                fails.append(f"{label} refers to step {m.group(1)}, which does not exist")
+        for n in sorted(set(ref_nums(text))):
+            if n > n_steps or n < 1:
+                fails.append(f"{label} refers to step {n}, which does not exist")
+            elif n == top:
+                fails.append(f"{label} refers to itself (step {n}). Name the step the reader goes to next")
         # A check step says what to do when the check fails (SAND2021-0153 4.12)
         fw = first_word(action or "").lower()
         acts = (action or "").lower()
@@ -467,6 +485,40 @@ def main():
                 found = True
             if not found:
                 fails.append(f"{label} is a check with no path for when it fails. Add an IF line under it, or an 'If something goes wrong' entry about the same thing (SAND2021-0153 4.12)")
+
+    # Step references outside the steps, the steps each role is given, and steps after the one that ends it
+    for part in ("scope", "responsibilities", "what you need", "before you start", "safety", "if something goes wrong", "done when"):
+        ptext = " ".join(sections.get(part, []))
+        for n in sorted(set(ref_nums(ptext))):
+            if n > n_steps or n < 1:
+                fails.append(f"{part.capitalize()} refers to step {n}, which does not exist")
+    given = {}
+    for l in sections.get("responsibilities", []):
+        m = re.match(r"^\s*[-*]\s+([^:]{1,40}):\s*(.*)$", l)
+        if m and re.search(r"\bsteps?\b", m.group(2), re.I):
+            nums = set()
+            for a, b in re.findall(r"\b(\d+)(?:\s*(?:to|through|thru|-)\s*(\d+))?", m.group(2)):
+                nums |= set(range(int(a), int(b) + 1)) if b and int(b) >= int(a) else {int(a)}
+            if nums:
+                given.setdefault(re.sub(r"\(.*?\)", "", m.group(1)).strip().lower(), set()).update(nums)
+    ender = None
+    for it in items:
+        if it["kind"] != "step":
+            continue
+        role, cond, action, _ = split_condition(it["text"])
+        if role and role.lower() in given and it["num"] not in given[role.lower()]:
+            warns.append(f"step {it['num']} is done by the {role}, and Responsibilities gives the {role} step {', '.join(map(str, sorted(given[role.lower()])))}. Make the numbers match")
+        if ender is not None:
+            n, conditional = ender
+            if conditional:
+                warns.append(f"step {n} ends the procedure on a condition, and steps follow it. Add STOP or GO TO so the reader knows where that path ends")
+            else:
+                warns.append(f"step {it['num']} comes after step {n}, which ends the procedure. Move it before step {n}, or cut it")
+            ender = None if conditional else ender
+            if not conditional:
+                break
+        if action and ENDS.match(action.strip()) and not FLOW.search(action):
+            ender = (it["num"], cond is not None)
 
     # Callouts (SAND2021-0153 4.13)
     for i, it in enumerate(items):

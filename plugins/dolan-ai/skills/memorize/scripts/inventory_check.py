@@ -9,7 +9,9 @@ sequence, or acronym with no split, a split with a missing or extra position or 
 its parent's, a distinction with no pair, a statement whose cue has no ___ blank or does not rebuild its
 source line with the answer filled in, and any number in the sources that no item carries and the
 inventory's "not_memorized" list does not name. Headings and the TEXT ONLY line are not counted.
-Warns on every source sentence no item quotes. Prints the count by kind. Exit 0 when nothing blocks."""
+Warns on every source sentence no item quotes, and on an answer that drops a qualifier its source line puts
+right before it ("more than", "at least", "up to", "about", "nearly", "less than", "no more than"), such as
+the answer "10 miles" from "more than 10 miles", unless the cue carries the qualifier. Prints the count by kind. Exit 0 when nothing blocks."""
 import collections, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +21,24 @@ from memo_lib import KINDS, NUM, answer_list, flat, is_group, load, norm  # noqa
 def has_unit(a):
     rest = NUM.sub(" ", a)
     return bool(re.search(r"[A-Za-z$%°]", rest))
+
+
+QUALIFIERS = ("no more than", "more than", "at least", "up to", "about", "nearly", "less than")
+
+
+def dropped_qualifier(ans, line, cue):
+    """The qualifier the source line puts right before the answer, when the answer and the cue both leave it out."""
+    a, low = str(ans).strip().lower(), line.lower()
+    if not a:
+        return None
+    k = low.find(a)
+    while k != -1:
+        before = re.sub(r"\s+", " ", low[:k]).rstrip(" ,:")
+        for q in QUALIFIERS:
+            if (before == q or before.endswith(" " + q)) and q not in cue.lower():
+                return q
+        k = low.find(a, k + 1)
+    return None
 
 
 def main():
@@ -32,7 +52,7 @@ def main():
     src = flat(raw)
     items = inv.get("items", [])
     byid = {}
-    fails = []
+    fails, qwarns = [], []
     for it in items:
         i = it.get("id", "?")
         if i in byid:
@@ -55,6 +75,9 @@ def main():
                 fails.append(f"{i}: answer \"{ans}\" not found in its source line")
             if k == "numbers" and not has_unit(ans):
                 fails.append(f"{i}: number \"{ans}\" carries no unit")
+            q = dropped_qualifier(ans, line, it.get("cue", ""))
+            if q:
+                qwarns.append(f"{i}: answer \"{ans}\" drops \"{q}\", which the source line puts right before it. Write \"{q} {ans}\" in the answer, or put \"{q}\" in the cue")
         if k != "distinction" and not is_group(it):
             if norm(it.get("answer", "")) and norm(it["answer"]) in norm(it.get("cue", "")):
                 fails.append(f"{i}: the answer is printed in its own cue")
@@ -119,6 +142,11 @@ def main():
         print(f"## Sentences no item quotes ({len(warns)}). Add a statement item or list it under not_memorized with a reason.")
         for n, w in enumerate(warns, 1):
             print(f"{n}. {w[:160]}")
+        print()
+    if qwarns:
+        print(f"## Answers that drop a qualifier ({len(qwarns)}). The test may turn on it.")
+        for n, w in enumerate(qwarns, 1):
+            print(f"{n}. {w}")
         print()
     if fails:
         print("## Blocking")

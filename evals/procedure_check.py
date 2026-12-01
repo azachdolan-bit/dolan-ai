@@ -201,8 +201,30 @@ r = body(proc(tail=TAIL.replace("The shed door is open and the sign reads OPEN."
 res.append(("'everything is put away' in Done when fails", r.returncode == 1 and has(r, "done when")))
 r = body(proc(tail=TAIL.replace("The coordinator keeps the sheets for 12 months.", "The coordinator keeps the sheets.")))
 res.append(("Records that says keeps with no duration warns", r.returncode == 0 and has(r, "how long")))
+# Step logic from the three model blind test: references to steps that do not exist or to the step itself,
+# a role given the wrong step, and steps after the one that ends the procedure
+r = body(proc(steps=OK_STEPS.replace("with the wooden wedge.", "with the wooden wedge, as step 2 says.")))
+res.append(("a step that refers to itself fails", r.returncode == 1 and has(r, "step 2 refers to itself")))
+r = body(proc(head=HEAD.replace("steps 1 to 3.", "steps 1 to 5.")))
+res.append(("Responsibilities naming a step that does not exist fails", r.returncode == 1 and has(r, "responsibilities", "step 5", "does not exist")))
+r = body(proc(head=HEAD.replace("- Volunteer on duty: steps 1 to 3.", "- Volunteer on duty: steps 1 and 2.\n- Shed coordinator: step 4.")))
+res.append(("Responsibilities giving a role a step that does not exist fails", r.returncode == 1 and has(r, "step 4", "does not exist")))
+r = body(proc(tail=TAIL.replace("The shed door is open and the sign reads OPEN.", "The shed door is open and step 9 is done.")))
+res.append(("Done when naming a step that does not exist fails", r.returncode == 1 and has(r, "done when", "step 9", "does not exist")))
+r = body(proc(head=HEAD.replace("- Volunteer on duty: steps 1 to 3.", "- Volunteer on duty: steps 1 and 3.\n- Shed coordinator: step 3."),
+              steps=OK_STEPS.replace("2. Prop", "2. Shed coordinator: Prop")))
+res.append(("a role prefix on a step Responsibilities gives another number warns", has(r, "step 2", "shed coordinator", "responsibilities gives")))
+r = body(proc(steps="1. Unlock the shed door with the shed key.\n2. Lock up and leave.\n3. Turn the sign on the door to OPEN.\n"))
+res.append(("a step after the step that ends the procedure warns", any("WARN" in l and "ends the procedure" in l for l in r.stdout.splitlines())))
+r = body(proc(steps=OK_STEPS + "4. Lock up and leave.\n", head=HEAD.replace("steps 1 to 3.", "steps 1 to 4.")))
+res.append(("an ending step that comes last draws no warning", "ends the procedure" not in r.stdout))
+r = body(proc(steps="1. Unlock the shed door with the shed key.\n2. IF the shed door is jammed, THEN close the shed for the day.\n3. Prop the shed door open with the wooden wedge.\n4. Turn the sign on the door to OPEN.\n", head=HEAD.replace("steps 1 to 3.", "steps 1 to 4.")))
+res.append(("a step that ends the procedure on a condition, with steps after it and no STOP, warns", has(r, "step 2", "ends the procedure", "stop")))
+r = body(proc(steps="1. Unlock the shed door with the shed key.\n2. IF the shed door is jammed, THEN close the shed for the day AND STOP.\n3. Prop the shed door open with the wooden wedge.\n4. Turn the sign on the door to OPEN.\n", head=HEAD.replace("steps 1 to 3.", "steps 1 to 4.")))
+res.append(("the same step with STOP draws no warning", "ends the procedure" not in r.stdout))
+
 ex = read(os.path.join(SK, "references", "exemplar.md"))
-lifted = re.search(r"<!-- lifted -->\s*\n(.+?)\n", ex)
+lifted =re.search(r"<!-- lifted -->\s*\n(.+?)\n", ex)
 if lifted:
     r = body(proc(steps=OK_STEPS + "4. " + re.sub(r"^\s*\d+\.\s*", "", lifted.group(1).strip()) + "\n"))
     res.append(("a step lifted from the exemplar fails", r.returncode == 1 and has(r, "lifted")))
@@ -235,6 +257,14 @@ res.append(("runs the precision check from think with --directive", "../think/sc
 res.append(("four rules: assume it already failed, red team", "Assume it already failed" in sk and "red-team" in sk))
 res.append(("the inconvenient reading pass is a step", re.search(r"most inconvenient compliant", sk, re.I) is not None and "--readings" in sk))
 res.append(("another person is a role, never a name, and no codes", "<PERSON>" in sk and "substitute.py" in sk and re.search(r"\bcode", sk, re.I) is not None))
+own = sk.split("## Your own material", 1)[-1].split("\n## ", 1)[0]
+res.append(("Your own material: the exemplar is located first and read only after the fact list is confirmed", re.search(r"(?i)located first", own) is not None and re.search(r"(?i)read only after the (numbered )?fact list is confirmed", own) is not None))
+wf = sk.split("## Workflow", 1)[-1].split("\n## ", 1)[0]
+steps = re.findall(r"^- \[ \] (\d+)\. (.+)$", wf, re.M)
+conf = next((int(n) for n, t in steps if re.search(r"(?i)fact list", t) and re.search(r"(?i)confirms", t)), None)
+exr = next((int(n) for n, t in steps if re.match(r"(?i)read the exemplar", t)), None)
+res.append(("workflow: reading the exemplar is its own numbered step, right after the fact list is confirmed", conf is not None and exr == conf + 1 and not any(re.search(r"(?i)exemplar", t) for n, t in steps if int(n) == conf)))
+res.append(("workflow: no step before the fact confirmation reads the exemplar", conf is not None and not any(re.search(r"(?i)read.*exemplar", t) for n, t in steps if int(n) < conf)))
 res.append(("someone other than the writer follows it once", re.search(r"someone who did not write", sk, re.I) is not None))
 
 std = read(os.path.join(SK, "references", "standard.md"))

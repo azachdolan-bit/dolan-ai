@@ -85,8 +85,38 @@ res.append(("a courtesy title and surname fails", r.returncode == 1 and has(r, "
 res.append(("SSN shaped number fails", body(HEAD + ok_body + "Use 123-45-6789 on the form.\n").returncode == 1))
 r = body(HEAD + ok_body + "\nWe will touch base going forward to leverage the schedule.\n")
 res.append(("strike words warn", r.returncode == 0 and has(r, "touch base", "going forward", "leverage")))
-r = body("[CONFIRM: the start date with the front desk]\n" + HEAD + "Starting December 21, 2026, the counter opens at 9 a.m. [CONFIRM: hours]\n")
+OQ = "\nOPEN QUESTIONS (delete before sending)\n\n1. [CONFIRM: the start date with the front desk, governs the sentence \"Starting December 21\"]\n"
+r = body(HEAD + "Starting December 21, 2026, the counter opens at 9 a.m. [CONFIRM: hours]\n" + OQ)
 res.append(("open CONFIRM marks warn, and one inside the text says to move it", r.returncode == 0 and has(r, "2 confirm mark", "inside the memo text")))
+r = body("[CONFIRM: the start date with the front desk]\n\n" + HEAD + ok_body)
+res.append(("a CONFIRM line above the memo fails: open questions go in one numbered part at the end", r.returncode == 1 and has(r, "above the memo", "open questions")))
+r = body(HEAD + ok_body + OQ)
+res.append(("open questions in one numbered part at the end pass a draft check and are not read as memo text", r.returncode == 0 and "inside the memo text" not in r.stdout.lower() and "attachment" not in r.stdout.lower()))
+r = body(HEAD + ok_body + "\nOPEN QUESTIONS (delete before sending)\n\n[CONFIRM: the start date]\n")
+res.append(("an open questions part whose questions are not numbered fails", r.returncode == 1 and has(r, "number")))
+# A value the notes give is never replaced by a placeholder
+CONTACT_MEMO = HEAD + ok_body + "\nFor questions, contact <AUTHOR> at ext. <EXT> or <EMAIL>.\n"
+
+
+def notes(text):
+    f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+    f.write(text)
+    f.close()
+    return f.name
+
+
+n1 = notes("Counter opens late the week of Dec 21. My extension is 4417. Ask the front desk.\n")
+r = body(CONTACT_MEMO, "--notes", n1)
+res.append(("--notes: a placeholder whose value the notes give fails (an extension)", r.returncode == 1 and has(r, "<ext>", "4417")))
+n2 = notes("Counter opens late the week of Dec 21. Reach me at counter.lead@example.org or ext. 4417.\n")
+r = body(CONTACT_MEMO, "--notes", n2)
+res.append(("--notes: an email placeholder fails when the notes give the address", r.returncode == 1 and has(r, "<email>", "counter.lead@example.org")))
+n3 = notes("Counter opens late the week of Dec 21.\n")
+res.append(("--notes: placeholders for values the notes leave out pass", body(CONTACT_MEMO, "--notes", n3).returncode == 0))
+res.append(("without --notes the placeholder check does not run", body(CONTACT_MEMO).returncode == 0))
+res.append(("--notes: the value written in passes", body(CONTACT_MEMO.replace("ext. <EXT>", "ext. 4417"), "--notes", n1).returncode == 0))
+for n in (n1, n2, n3):
+    os.unlink(n)
 
 # 3b. Regressions from the red team review
 AHEAD = "December 7, 2026\n\nMEMORANDUM FOR: <SUPERVISOR>, Section Chief, Permits Section\n\nFROM: <AUTHOR>, Permit Technician, Permits Section\n\n"
@@ -126,7 +156,7 @@ res.append(("'MEMORANDUM FOR RECORD' is read as a memo to file and passes", r.re
 res.append(("a memo to file that argues fails", body(FILE + "On December 4, 2026, the sign vendor called. The vendor is unreliable and management needs to act.\n").returncode == 1))
 res.append(("a memo to file whose first sentence has no date fails", body(FILE + "The sign vendor called about the sign. That was on December 4, 2026. I will hang it December 18.\n").returncode == 1))
 res.append(("personal data beside a name shaped pair fails", body(FILE + "On December 4, 2026, I spoke with Firstname Lastname about a doctor's note. I will file it.\n").returncode == 1))
-OPEN = "[CONFIRM: the start date with the front desk, governs the sentence \"Starting December 21\"]\n\n<DATE>\n\n" + AHEAD.split("\n\n", 1)[1] + "SUBJECT: Front Counter Hours for the Holiday Week\n\nStarting December 21, 2026, the counter opens at 9 a.m.\n"
+OPEN = "<DATE>\n\n" + AHEAD.split("\n\n", 1)[1] + "SUBJECT: Front Counter Hours for the Holiday Week\n\nStarting December 21, 2026, the counter opens at 9 a.m.\n" + OQ
 res.append(("open CONFIRM lines and a placeholder date pass a draft check", body(OPEN).returncode == 0))
 r = body(OPEN, "--final")
 res.append(("--final fails an open CONFIRM line and a placeholder date", r.returncode == 1 and has(r, "confirm", "placeholder")))
@@ -164,6 +194,16 @@ res.append(("script calls are paths from the skill folder with python3", "python
 res.append(("runs the precision check from think", "../think/scripts/precision_check.py" in sk))
 res.append(("four rules: assume it already failed, red team", "Assume it already failed" in sk and "red-team" in sk))
 res.append(("another person is a label, never a name", "<PERSON>" in sk and "substitute.py" in sk))
+own = sk.split("## Your own material", 1)[-1].split("\n## ", 1)[0]
+res.append(("Your own material: the exemplar is located first and read only after the fact list is confirmed", re.search(r"(?i)located first", own) is not None and re.search(r"(?i)read only after the (numbered )?fact list is confirmed", own) is not None))
+wf = sk.split("## Workflow", 1)[-1].split("\n## ", 1)[0]
+steps = re.findall(r"^- \[ \] (\d+)\. (.+)$", wf, re.M)
+conf = next((int(n) for n, t in steps if re.search(r"(?i)fact list", t) and re.search(r"(?i)confirms", t)), None)
+exr = next((int(n) for n, t in steps if re.match(r"(?i)read the exemplar", t)), None)
+res.append(("workflow: reading the exemplar is its own numbered step, right after the fact list is confirmed", conf is not None and exr == conf + 1 and not any(re.search(r"(?i)exemplar", t) for n, t in steps if int(n) == conf)))
+res.append(("workflow: no step before the fact confirmation reads the exemplar", conf is not None and not any(re.search(r"(?i)read.*exemplar", t) for n, t in steps if int(n) < conf)))
+res.append(("open questions go in one numbered part at the end, never above the memo", re.search(r"(?i)one numbered part at the end", sk) is not None and re.search(r"(?i)never above the memo", sk) is not None))
+res.append(("a value the notes give is never replaced by a placeholder, and the check takes --notes", re.search(r"(?i)never replaced by a placeholder", sk) is not None and "--notes" in sk))
 res.append(("answer first is the rule", re.search(r"answer first|bottom line", sk, re.I) is not None))
 
 std = read(os.path.join(SK, "references", "standard.md"))

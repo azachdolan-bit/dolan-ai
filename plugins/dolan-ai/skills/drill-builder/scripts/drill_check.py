@@ -16,13 +16,18 @@ Blocks (exit 1):
 - a title before a capitalized name (Mr., Ms., Mrs., Dr.), or any name in the --names file
 - a pointer to a file the chat will not have (see the attached handout)
 - no hint word for a learner who freezes, or no short debrief for voice mode
+- a debrief that shows no filled run log line (run, date, level, score, the one change) for the next run
 - an em dash or an en dash
+Warns (does not block) when the role player is <PERSON> and the scene does not say it is the real person
+the drill is about: a made up role takes an invented first name.
 Prints the counts. Exit 0 when nothing blocks."""
 import os, re, sys
 
 SECTIONS = ["How to use", "The skill", "Key points", "Checklist", "The scene", "Role player rules",
             "Difficulty ladder", "Debrief", "Run log", "Stop rule"]
 LOG_HEAD = "| Run | Date | Level | Score | One change |"
+LOG_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\d{2} \w{3} \d{2}\s*\|\s*\d+\s*\|\s*\d+ of \d+\s*\|[^|]*\w[^|]*\|\s*$", re.M)
+REAL = re.compile(r"(?i)the real person (?:this|the) drill is about")
 
 
 def norm(s):
@@ -49,7 +54,7 @@ def main():
     srcs = a[a.index("--source") + 1:]
     text = open(path, encoding="utf-8").read()
     src = norm(" ".join(open(p, encoding="utf-8", errors="ignore").read() for p in srcs))
-    fails = []
+    fails, warns = [], []
     secs = split_sections(text)
     heads = [h for h, _ in secs]
     body = {h: b for h, b in secs}
@@ -129,6 +134,8 @@ def main():
 
     if '"hint"' not in body.get("How to use", "") or '"hint"' not in body.get("Role player rules", ""):
         fails.append('no "hint" word in How to use and the role player rules')
+    if not LOG_ROW.search(body.get("Debrief", "")):
+        fails.append("the debrief shows no filled run log line for the next run, such as | 2 | 03 Dec 26 | 2 | 6 of 8 | <the one change> |")
     if "voice mode" not in db:
         fails.append("the debrief has no short form for voice mode")
 
@@ -146,12 +153,20 @@ def main():
     for m in re.finditer(r"(?i)\b(see|refer to|check|open|read) the (attached|uploaded)?\s*(handout|file|document|pdf|policy)\b|\battached (handout|file|document)", text):
         if "paste this" not in m.group(0).lower():
             fails.append(f"points to a file the chat will not have: \"{m.group(0)}\"")
+    scene = body.get("The scene", "") + body.get("Role player rules", "")
+    if "<PERSON>" in scene and not REAL.search(scene):
+        warns.append("the role player is <PERSON>. A made up role takes an invented first name. Keep <PERSON> only for a real person the drill is about, and say so in the scene: \"<PERSON>, the real person this drill is about\"")
     for ch, nm in (("—", "em dash"), ("–", "en dash")):
         if ch in text:
             fails.append(f"an {nm}")
 
     print(f"# Drill check: {os.path.basename(path)}\n")
     print(f"{len(kp)} key points, {len(checks)} checklist lines, {len(levels)} levels.\n")
+    if warns:
+        print("## Warnings")
+        for n, w in enumerate(warns, 1):
+            print(f"{n}. {w}")
+        print()
     if fails:
         print("## Blocking")
         for n, f in enumerate(fails, 1):

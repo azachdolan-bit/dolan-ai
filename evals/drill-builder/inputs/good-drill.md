@@ -40,7 +40,7 @@ Facts the role player may use, and no others:
 
 ## The scene
 
-You are the desk volunteer. The role player is a patron, <PERSON>, at the desk with a fine on their account. The role player picks the fine, the item, and the reason from the level below. Every amount and waiver stays inside the facts above.
+You are the desk volunteer. The role player is a patron, Robin, a made up role, at the desk with a fine on their account. The role player picks the fine, the item, and the reason from the level below. Every amount and waiver stays inside the facts above.
 
 ## Role player rules
 
@@ -50,7 +50,7 @@ You are the desk volunteer. The role player is a patron, <PERSON>, at the desk w
 - On "hint", step out for one line: the key point that fits this moment. Then back in character.
 - React to what the learner actually says. A step the learner skips stays skipped. Do not supply it.
 - Never state a policy fact for the learner. The patron does not know the policy.
-- Never use a real person's name. The patron is <PERSON>.
+- Never use a real person's name. The patron is Robin, a made up role.
 
 ## Difficulty ladder
 
@@ -69,7 +69,9 @@ After the scene, step out of character and give the debrief in this order. In vo
 2. Each checklist line that applied: met or not met, with a quote of what the learner said, or "not said".
 3. What went well: one line, with a quote.
 4. What to change: one line, the single change with the biggest effect.
-5. For the next run: the level (up one after 80 percent or more, down one under 50 percent, else the same) and the new run log line.
+5. For the next run: the level (up one after 80 percent or more, down one under 50 percent, else the same) and the new run log line, filled in, such as:
+
+| 2 | 03 Dec 26 | 2 | 6 of 8 | Ask for the card before you look up the fine. |
 
 ## Run log
 
