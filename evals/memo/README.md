@@ -18,3 +18,13 @@ The round 2 judge's remaining weaknesses for the skill go to the lessons queue: 
 A blind `red-team` agent reviewed the skill against STANDARDS.md and `references/standard.md` and wrote 22 test memos. Fixed: an action memo with options joined by "or", CONS denying any downside, ACTION BY before the memo date, a DECISION heading with no block, ISSUE background and "see below", FROM with an office and no title, variant ACTION prefixes, an approval asked with no block, an information memo that asks, an empty body, keyword stuffed openings ("we will", "please read"), a good news opening failed wrongly, a memo to file that argues or opens undated, names in capitals or as a bare surname, personal data beside a name, hyphens used as dashes, British spelling, lifted exemplar lines reworded by one word, the template date placeholder, a subject date standing in for the memo date, "option year" and "Dr. King Avenue" false alarms, overclaimed study wording, a strike list misattributed to the guidelines, and an exemplar that broke the tool's own rules. Each is now a graded case. Added: personnel records and agency markings are named and stopped, the reader's authority to approve is an intake question, and the delivery format is asked.
 
 Changed after review: "Ask me each time" now means ask before each product, so a tool never overrides the rules file. The State handbook quotations come from the 2002 archived text, which the red team could not reach. They were read from that file on 29 Nov 26.
+
+## Block 4, three models (1 Dec 26)
+
+| Model | Verdict |
+|---|---|
+| Opus | Skill, 65 percent |
+| Sonnet | Skill, 55 percent |
+| Haiku | Baseline, 80 percent. After the Block 4 fixes, two reruns: baseline, 80 and 90 percent |
+
+On Haiku the skill hedges: it leaves open questions in the saved file, invents gaps, and in one run dropped facts the notes give, which memo_check does not catch. The test source was a finished memo, so the baseline only had to reformat it. Known limit: use memo on Sonnet or Opus for a memo that matters, and read the open questions before sending. Candidate fixes for the lessons queue: a check that every number and name in the notes appears in the memo or is listed as left out on purpose.

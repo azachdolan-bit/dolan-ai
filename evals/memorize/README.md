@@ -13,3 +13,13 @@ Source: NOAA JetStream, Lightning Safety (public domain), read 29 Nov 26. Reques
 | 3, 29 Nov 26 | as shipped | Skill, about 60 percent | Shipped. |
 
 The round 3 judge named the skill's remaining weaknesses: bare feedback beside the baseline's hooks and reasons, some low value word blanks, no application items (handed to study-guide's chat exam), and no partial credit on a single answer. These go to the lessons queue.
+
+## Block 4, three models (1 Dec 26)
+
+| Model | Verdict |
+|---|---|
+| Opus | Skill, 65 percent |
+| Sonnet | Skill, 60 percent |
+| Haiku | Baseline, 70 percent. After the Block 4 fixes (near miss feedback, the qualifier warning, every item introduced four days before the test), two reruns: skill, 75 and 80 percent |
+
+Open from the reruns: one blank per sentence leaves list members shown but never asked, and alt_cue was given to number items only.

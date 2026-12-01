@@ -174,6 +174,7 @@ res.append(("a due item is offered before a new one", "[N4]" in r.stdout))
 tr5 = os.path.join(T, "t5.json")
 r = drill(tr5, "answer", "N3", "just tell me the answer", today="2026-12-01")
 res.append(("'just tell me' shows the answer plainly and counts a miss", "Here it is" in r.stdout and "Not quite" not in r.stdout and "April 15" in r.stdout))
+res.append(("a miss says it returns later in this session and again at the next review, with no contradiction", "later in this session" in r.stdout and "later today" not in r.stdout))
 
 # The parts of a list come before the whole list, and new items per day fit before the test.
 tr6 = os.path.join(T, "t6.json")
