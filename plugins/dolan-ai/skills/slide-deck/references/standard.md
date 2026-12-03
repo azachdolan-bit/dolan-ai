@@ -1,11 +1,12 @@
 # The slide-deck standard
 
-Chosen 30 Nov 26 under the build rule that each new skill is researched before it is built. The plugin's author asked for the build to run on its own, so this standard was chosen while the author was away and is written here for the author's review.
+Chosen 30 Nov 26, changed 3 Dec 26 by the author (see "The author's change, 3 Dec 26") under the build rule that each new skill is researched before it is built. The plugin's author asked for the build to run on its own, so this standard was chosen while the author was away and is written here for the author's review.
 
 ## Contents
 
 - What the research found
 - What the research changed
+- The author's change, 3 Dec 26
 - The standard
 - Where the sources disagree, and how the tool settles it
 - Sources
@@ -15,10 +16,10 @@ Chosen 30 Nov 26 under the build rule that each new skill is researched before i
 | Finding | Source | What the tool does |
 |---|---|---|
 | People learn more deeply when extraneous material is excluded. 18 of 19 tests, median effect size 0.86. | Mayer, Research-Based Principles for Designing Multimedia Instruction, 2023 (coherence principle) | Nothing goes on a slide that the script does not say. No decorative picture, no clip art, no background image. An image is a real screenshot or photo the talk speaks about. |
-| Cues that highlight the organization of the essential material help. 26 of 28 tests, median effect size 0.70. Headings and outlines are verbal signals. | Mayer, 2023 (signaling principle) | Every slide has a plain title that states its one point. Each slide is numbered. |
+| Cues that highlight the organization of the essential material help. 26 of 28 tests, median effect size 0.70. Headings and outlines are verbal signals. | Mayer, 2023 (signaling principle) | Every slide has a title that names its topic. Each slide is numbered. |
 | On screen text added to narration does not help, and the speaker's own words on screen compete with the speaker. The effect shrinks or reverses when the text is short. | Mayer, 2023 (redundancy principle, boundary conditions) | The script stays in the speaker's hands, never on the slide. A slide carries short key words only. |
 | Working memory holds about four units. Rules from the same paper: no more than four bulleted items in a list, no more than two lines per bullet, no more on a slide than can be read aloud in about a minute. Limited capacity was violated in every one of 140 slideshows studied. | Kosslyn, Kievit, Russell, and Shephard, 2012, Frontiers in Psychology 3:230 (open access) | Four bullets at most. A bullet fits on two lines at most. A slide holds 40 words at most. |
-| A sentence headline that states the slide's main message, supported by visual evidence, was understood and remembered better than topic phrase headlines with bullets (p < .01). | Garner, Alley, Wolfe, and Sawarynski, 2013, International Journal of Engineering Education 29(6). Alley, assertion-evidence approach | The title states the point ("Plot fees rise to $40 in March"), not a topic ("Fees"). |
+| A sentence headline that states the slide's main message, supported by visual evidence, was understood and remembered better than topic phrase headlines with bullets (p < .01). | Garner, Alley, Wolfe, and Sawarynski, 2013, International Journal of Engineering Education 29(6). Alley, assertion-evidence approach | Overridden for this tool on 3 Dec 26 (see "The author's change, 3 Dec 26"). The title names the slide's topic in a few words ("Plot fees from March"), never a sentence in the presenter's voice. |
 | Make the form of a display compatible with its meaning: a comparison of amounts reads best as lengths. Emphasis should match importance (salience). | Kosslyn and others, 2012 (compatibility and salience principles). Alley, assertion-evidence approach (visual evidence) | The one number a section turns on prints large as a figure. Two to five amounts it compares are bars drawn from zero with their values printed. Both use only the section's own numbers. |
 | Sentence style titles focus attention on one idea and are remembered better than a bullet. Brief, well phrased bullets do not harm a talk. Visual evidence on every slide makes many useless visuals. | Farkas, A brief assessment of Michael Alley's ideas regarding the design of PowerPoint slides, 2010 | Bullets are allowed, four at most, as the user's own rules file asks. An image is used only where the talk shows something. |
 | "Use plain language in both your slides and speech." "Limit the amount of text to include only your main points." "Avoid extra text that you don't plan to speak to." "Don't include visuals that you won't be speaking about." "Include alt text for every image." | Digital.gov, Guidelines for Digital.gov event presenters (U.S. General Services Administration, public domain) | Every bullet traces to the script's own section. Every image carries alt text and a line on where it came from. |
@@ -30,13 +31,24 @@ Chosen 30 Nov 26 under the build rule that each new skill is researched before i
 
 The plan's line was "Slides: the script first as a text file, the main point only on the slide, plain titles, real screenshots", and the user's rules file says a presentation states the slide title and the bullet points, with no explanation. The research kept all of it and gave it numbers. "The main point only" became a title that states the point, four bullets at most, eight words a bullet, 40 words a slide. "Script first" became a check: every slide names the script section it comes from, every bullet is in that section's words, and every number on a slide is a number said in that section. "Real screenshots" became an image rule: a file on disk with alt text and a source line, never a web address or a decorative picture. The type floor and the contrast floor are new. They come from the accessibility guides.
 
+## The author's change, 3 Dec 26
+
+The plugin's author, Zach, set four wording rules on 3 Dec 26 as defaults for every user, from the corrections he made to a real deck built with this tool:
+
+1. A title names the slide's topic in a few words, such as "Output types" or "Lessons loop", and never reads as a sentence in the presenter's voice. This replaces the earlier rule that a title states the point as a plain statement. Garner and Alley (2013) found sentence headlines understood and remembered better. The author's decision after real use, from his corrections to a real deck, overrides that finding for this tool. The checker fails a title with a first or second person word (I, we, you, our, my, us, your, let's), a helping, linking, or past tense verb after its first word, or more than six words.
+2. A bullet or description starts with the verb and drops the subject: "Writes letters", not "It writes letters". The checker fails a bullet that starts with It, This, We, I, You, They, He, She, "The tool", or "This tool".
+3. Plain words a new user knows, no product jargon. A written rule, read in review.
+4. The most important items first, and when a slide lists what something does, all of it, each item concrete. A written rule, read in review.
+
+Sentence case stays the default for titles. An override may set `"title_style": "title"` in the spec for title case, and the checker's capitals rule follows it.
+
 Two blind tests changed it further. In the second, the slides lost to a plain deck because their titles were the script's own sentences, read by the room while the speaker said them. A line may now copy at most six words in a row from the script. The same judges preferred a large number or a short bar chart to a list of figures, so a slide may carry one figure or one set of bars, drawn only from the section's own numbers.
 
 ## The standard
 
 1. **The script comes first.** It is a text file with one `## ` heading per section, saved before any slide is made. The user confirms it. A slide adds nothing the script does not say. To put something on a slide, add it to the script first.
 2. **Every slide traces to one section.** The slide names its section by heading. At least half of each bullet's content words, and of the title's, are words that section uses. Every number on a slide is a number said in that section, in digits or in words, and every day, month, and direction word (up, down, not, record) is one that section uses. The evidence reviewer reads each slide line beside its script sentence for scope. A section may have no slide (it is said, not shown). The checker lists those.
-3. **One point per slide.** The title states the slide's point as a plain statement: sentence case, no closing period, no second sentence, 12 words at most, two lines at most at 44 point. No two slides share a title.
+3. **One point per slide.** The title names the slide's topic in a few words, six at most, never a sentence in the presenter's voice: no first or second person word, no verb after a subject. Sentence case by default, title case when the spec sets `"title_style": "title"`. No closing period, no second sentence, two lines at most at 44 point. No two slides share a title. Bullets start with the verb, in plain words a new user knows, the most important first.
 4. **Title and bullets only.** A slide carries its title, up to four bullets, and at most one image. A title slide carries its title and one subtitle line. Nothing else goes on a slide: no paragraph, no speaker notes, no explanation. A bullet is a phrase of eight words at most, one line or two. A bullet never holds two sentences or a clause that explains ("because", "which means", "so that").
 5. **Word limit.** 40 words at most on a slide, title and bullets together.
 6. **Type.** Sans serif. Titles 44 point, bullets 32 point, never under 24 point on any slide line. The slide number and the label line in the footer print at 16 point. A slide that does not fit is split into two, never shrunk (standard 8).
@@ -49,7 +61,7 @@ Two blind tests changed it further. In the second, the slides lost to a plain de
 ## Where the sources disagree, and how the tool settles it
 
 - **Bullets or visual evidence.** Alley's approach replaces bullets with visual evidence. Farkas argues brief bullets are fine and a visual on every slide makes useless visuals. The user's rules file asks for title and bullets. The tool keeps bullets, short and few, and uses an image only where the talk shows something.
-- **Sentence titles or topic titles.** Alley asks for a full sentence headline. The plan asks for plain titles. The tool asks for a plain statement of the point, 12 words at most, which meets both.
+- **Sentence titles or topic titles.** Alley asks for a full sentence headline (Garner and Alley, 2013). The plan asks for plain titles. Until 3 Dec 26 the tool asked for a plain statement of the point, 12 words at most. The author's decision after real use settles it the other way for this tool: a title names the topic in six words at most, and the speaker says the point.
 - **Type floor.** Guides range from 18 to 24 point. The tool takes 24, the strictest, because the room and the screen are unknown when the deck is built.
 - **Contrast floor.** Section 508 and WCAG set 4.5:1. The New York City guide sets 7:1. The tool takes 7:1 for a projected or shared screen.
 - **Redundancy.** Mayer's redundancy effect is the weakest of his principles (median effect 0.10) and reverses for short text. The tool reads it as "keep the script off the slide", not "no text on slides".
