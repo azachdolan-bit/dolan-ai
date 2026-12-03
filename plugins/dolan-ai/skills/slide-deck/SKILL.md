@@ -2,8 +2,8 @@
 name: slide-deck
 description: >
   Builds a slide deck to show behind a speaker (a club update, a neighborhood meeting, a class talk, a team
-  briefing at work) from the talk's script, written first as a text file. Each slide is a plain title that
-  states one point and up to four short bullets in the script's own words, with a real screenshot or photo
+  briefing at work) from the talk's script, written first as a text file. Each slide is a title that names
+  its topic in a few words and up to four short bullets in the script's own words, with a real screenshot or photo
   only where the talk shows something. A checker ties every slide to a script section, every number, date,
   and direction word to that section, and holds a 40 word limit, no paragraph text, and a 24 point type
   floor. The evidence reviewer reads each slide line beside its script sentence for scope. The deck is
@@ -11,7 +11,7 @@ description: >
   Use when the user says "make slides", "slide deck", "presentation for my talk", "slides to go with my
   script", "PowerPoint for the meeting", or "something to put on the screen while I talk".
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Slide deck
@@ -24,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ## Your own material (read first, every time)
 
-1. `Overrides/slide-deck.md` in the working folder, if it exists: colors, type sizes, a title slide wording. Say in one line what it changed. The build has one layout. An organization's own template, logo, or font is not supported. Say so, and offer the deck in this layout with the organization's colors.
+1. `Overrides/slide-deck.md` in the working folder, if it exists: colors, type sizes, title case (`"title_style": "title"` in the spec, sentence case by default), a title slide wording. Say in one line what it changed. The build has one layout. An organization's own template, logo, or font is not supported. Say so, and offer the deck in this layout with the organization's colors.
 2. The rules file's `Format:` line under "How I want drafts written". Where it says how presentations are written (for example "the slide title and the bullet points only"), that rule governs, and this tool already builds that way.
 3. `Reference/Exemplars/slide-deck/`, if it has files. The user's own approved decks come before anything here. Read them for form after the script is confirmed. Never copy their content.
 4. INDEX.md (or `python3 _build/make_index.py --find <words>`): search for an existing script or deck for this talk before building (standard 11). Underscore folders are not indexed. When more than one set turns up, name each and where it came from, and ask which to use.
@@ -37,10 +37,10 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 | Finding | Source | What the tool does |
 |---|---|---|
-| Extraneous material hurts learning (18 of 19 tests). Signals of organization help (26 of 28). Narration repeated as on screen text does not help, except short text. | Mayer, 2023 (coherence, signaling, redundancy) | Nothing on a slide the script does not say. A plain title states the point. The script stays with the speaker. |
+| Extraneous material hurts learning (18 of 19 tests). Signals of organization help (26 of 28). Narration repeated as on screen text does not help, except short text. | Mayer, 2023 (coherence, signaling, redundancy) | Nothing on a slide the script does not say. A title names the slide's topic. The script stays with the speaker. |
 | Working memory holds about four units. No more than four bullets, two lines a bullet. | Kosslyn and others, 2012 | Four bullets at most, eight words each, two lines each, 40 words a slide. |
 | A display's form should match its meaning: amounts compare best as lengths, and emphasis should match importance. | Kosslyn and others, 2012 (compatibility, salience) | The number a section turns on prints large. Two to five amounts print as bars. |
-| Sentence headlines that state the point were understood and remembered better. Brief bullets do no harm. | Garner, Alley, and others, 2013. Farkas, 2010 | The title is the point as a plain statement. Bullets stay, few and short. |
+| Sentence headlines that state the point were understood and remembered better. Brief bullets do no harm. | Garner, Alley, and others, 2013. Farkas, 2010 | Overridden for this tool by the plugin's author, 3 Dec 26, after real use: the title names the slide's topic in a few words, never a sentence in the presenter's voice. Bullets stay, few and short. |
 | Plain language on slides and in speech. Only the main points. No visual you will not speak about. Alt text for every image. | Digital.gov presenter guidelines | Every bullet in its section's words. Images are real, spoken about, with alt text. |
 | 24 point minimum, sans serif, 7:1 contrast, a unique title on each slide. | NYC Accessible Slidedecks Guide. Section508.gov. W3C WAI | 24 point floor, 44 and 32 by default. 7:1 text contrast. No repeated title. |
 
@@ -58,7 +58,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 Slide deck:
 - [ ] 1. Override, Format line, exemplars, INDEX.md, AI policy read. One line on what the override changed
 - [ ] 2. Script first. With a script: copy it to 00 Inbox and add a ## heading above each part, changing no word or punctuation mark. With notes only: write the script in 00 Inbox from the notes only, one ## heading per section, and mark every gap as [GAP: ...]. The user confirms the full script text, and closes every gap mark, before any slide. The checker refuses a slide whose section still has one
-- [ ] 3. Spec in 00 Inbox (references/spec.md): one point per slide, the title states it in key words, up to four bullets in the section's own words, and at most one of: a figure for the number the section turns on, bars for two to five amounts it compares, or an image the section speaks about. Screenshots and photos go in 00 Inbox beside the spec
+- [ ] 3. Spec in 00 Inbox (references/spec.md): one point per slide, the title names its topic in a few words, up to four bullets in the section's own words, and at most one of: a figure for the number the section turns on, bars for two to five amounts it compares, or an image the section speaks about. Screenshots and photos go in 00 Inbox beside the spec
 - [ ] 4. python3 <this skill's folder>/scripts/deck_check.py "00 Inbox/<talk> - deck.json" exits 0. Fix the spec, or change the script first and have the user confirm the change. Never loosen a rule to pass
 - [ ] 5. python3 <this skill's folder>/scripts/deck_check.py "00 Inbox/<talk> - deck.json" --trace, then the evidence-reviewer agent, blind, with that output and the script: every slide line against its script sentence for figure, scope, direction, and tense. Tell it the slides carry key words, so a line that keeps the facts in fewer words is SUBSTANTIVE. Fix what it grades WRONG or REACHING, never by copying the script's sentence onto the slide
 - [ ] 6. python3 <this skill's folder>/scripts/build_deck.py "00 Inbox/<talk> - deck.json" --out "00 Inbox" --png [--label]. Each build clears 00 Inbox/_slides/ first
@@ -74,11 +74,14 @@ With no Chrome or Edge on the computer, the build writes the HTML and says so. T
 ## Rules
 
 - **Script first.** The script is a text file the user confirmed before any slide was made. A slide adds nothing the script does not say. When the user wants a new line or number on a slide, add it to the script first and have them confirm it.
-- **One point per slide.** The title states it as a plain statement in key words, sentence case, no closing period, 12 words at most ("Plot fees rise in March", not "Fees", and not the script's sentence). No two slides share a title.
+- **One point per slide.** The title names the slide's topic in a few words, six at most ("Output types", "Lessons loop", "Plot fees from March"). It never reads as a sentence in the presenter's voice: no I, we, you, our, my, us, your, or let's, and no verb after a subject ("We raised plot fees", "Fees went up"). Sentence case by default, title case when the override sets `"title_style": "title"`. No closing period. No two slides share a title.
 - **Title and bullets only.** Up to four bullets, each a phrase of eight words at most, in the section's own words. No paragraph, no explanation, no speaker notes on a slide. 40 words at most on a slide.
+- **Bullets start with the verb.** A bullet or description drops its subject and starts with the verb: "Writes letters", not "It writes letters". Never It, This, We, I, You, They, He, She, "The tool", or "This tool" first.
+- **Plain words.** Words a new user already knows. No product jargon, internal names, or abbreviations the room has not heard.
+- **Most important first.** Put the most important items first, in bullets and in slides. When a slide lists what something does, cover all of it, each item concrete ("Writes letters, memos, and awards"), never a sample with "and more".
 - **Key words, not the script.** The room hears the sentence. The slide shows its key words. A line copies at most six words in a row from the script. The checker fails seven.
 - **Show the number.** The one number a section turns on is a figure: the number large, with a label of what it counts ("$40", "a season, was $35"). Two to five amounts the section compares are bars, each with its value printed. Both come only from the section's own numbers. One figure, set of bars, or image to a slide.
-- **Asks and dates.** What the talk asks the audience to do, and the date it is due, is a slide's title, not a bullet under another point. The ask keeps the script's own words ("talk to me after the meeting"). A title keeps the script's tense: "we are making it easier" is not "it is now easier".
+- **Asks and dates.** What the talk asks the audience to do, and the date it is due, gets its own slide. The title names it ("Online sign up by March 1"), and the first bullet is the ask in the script's own words, verb first ("Talk to me after the meeting"). A line keeps the script's tense: "making it easier" is not "now easier".
 - **Numbers, dates, direction.** Every number, day, and month on a slide is one the speaker says in that slide's section, the same figure and the same scope. A direction or truth word (up, down, not, record) is one the section uses. The checker holds the words. The evidence review holds the scope.
 - **Real images only.** A screenshot or photo the user took or was given, with alt text that says what it shows and a source line. A file saved from a website, a stock picture, clip art, or a generated picture is never used, even when it sits in the working folder. Never decoration. The section must speak about it. A screenshot is cropped to the part the section talks about, so it shows at its size on screen or larger. Set `"density": 2` for a screenshot from a high density laptop or phone screen. The checker fails a screenshot shown smaller, and the visual review blocks one too small to read.
 - **Type and color.** 44 point titles, 32 point bullets, never under 24. Sans serif, dark text on a plain light background, text contrast 7:1 or more, colors as plain hex values. No background image, no animation. An override may set the colors and raise the sizes. The checker still holds the floors.
@@ -94,7 +97,7 @@ Blocking: text cut off or running off a slide, text over an image or the footer,
 
 ## Scripts
 
-- `scripts/deck_check.py <deck.json> [--script <script.md>] [--json] [--trace]`: the gate. Fails a slide with no section or one the script lacks, a section with an open gap mark, slides out of order, a missing, repeated, two sentence, capitals, title case, or overlong title, a closing period, more than four bullets, a bullet over eight words, a slide over 40 words, paragraph text, an explaining clause ("because", "so that"), a placeholder or label, any field beyond title, subtitle, bullets, and image, type under 24 point, a slide or a word that does not fit, a number, day, month, or direction word its section does not say, a line mostly in words its section does not use, an image that is not a file on disk, has no alt text or no source, or comes from the web, stock, or a generator, a screenshot shown smaller than on screen, a dash, a semicolon, a color that is not plain hex, and contrast under 7:1. Lists the sections with no slide. `--trace` prints every slide line beside the script sentence it comes from.
+- `scripts/deck_check.py <deck.json> [--script <script.md>] [--json] [--trace]`: the gate. Fails a slide with no section or one the script lacks, a section with an open gap mark, slides out of order, a missing, repeated, two sentence, or capitals title, a title in the wrong case for the spec's `title_style`, a title that reads as a sentence in the presenter's voice (a first or second person word, a helping, linking, or past tense verb after its first word, or over six words), a closing period, more than four bullets, a bullet over eight words, a bullet that starts with its subject, a slide over 40 words, paragraph text, an explaining clause ("because", "so that"), a placeholder or label, any field beyond title, subtitle, bullets, and image, type under 24 point, a slide or a word that does not fit, a number, day, month, or direction word its section does not say, a line mostly in words its section does not use, an image that is not a file on disk, has no alt text or no source, or comes from the web, stock, or a generator, a screenshot shown smaller than on screen, a dash, a semicolon, a color that is not plain hex, and contrast under 7:1. Lists the sections with no slide. `--trace` prints every slide line beside the script sentence it comes from.
 - `scripts/build_deck.py <deck.json> --out <folder> [--label] [--no-pdf] [--png]`: the HTML, the PDF at 16:9, the read back (page count, page size, every slide's text on its own page), and one image per slide in `_slides/`, cleared first.
 - `scripts/deck_lib.py`: geometry, the fit estimate, the script reader, numbers in digits and words, contrast, finding a browser.
 

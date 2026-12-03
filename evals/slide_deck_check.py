@@ -48,15 +48,15 @@ bad = {
     "a slide that names no section": s(1, section=""),
     "a slide whose section is not in the script": s(1, section="Budget"),
     "a slide with no title": s(1, title=""),
-    "two slides with the same title": s(2, title="Plot fees rise to $40 a season in March"),
-    "a title with two sentences": s(1, title="Fees go up. Sign up opens"),
+    "two slides with the same title": s(2, title="Plot fees from March"),
+    "a title with two sentences": s(1, title="Plot fees. March"),
     "a title over 12 words": s(1, title="The plot fee for every member of the club rises to $40 a season in March"),
-    "a title ending in a period": s(1, title="Plot fees rise to $40 a season in March."),
-    "a title in capitals": s(1, title="PLOT FEES RISE TO $40 A SEASON IN MARCH"),
+    "a title ending in a period": s(1, title="Plot fees from March."),
+    "a title in capitals": s(1, title="PLOT FEES FROM MARCH"),
     "five bullets": s(3, bullets=["9 a.m. to noon", "20 volunteers needed", "Spread mulch", "Fix the compost bins", "Bring gloves"]),
-    "a bullet over eight words": s(3, bullets=["We need 20 volunteers to spread mulch on the paths"]),
-    "a slide over 40 words": s(3, title="The spring work day is Saturday April 12 from 9 to noon",
-                               bullets=["We need 20 volunteers on the paths", "Spread mulch on the paths and fix bins", "Bring gloves to the work day at noon", "Lunch is on the club for the volunteers"]),
+    "a bullet over eight words": s(3, bullets=["Spread mulch with 20 volunteers on the paths today"]),
+    "a slide over 40 words": s(3, figure={"value": "20", "label": "volunteers to spread mulch on the paths"},
+                               bullets=["Saturday, April 12, 9 a.m. to noon", "Spread mulch on the paths and fix bins", "Bring gloves to the work day at noon", "Lunch on the club for the 20 volunteers"]),
     "a bullet with two sentences (paragraph text)": s(1, bullets=["Was $35. Now $40"]),
     "a bullet that explains": s(1, bullets=["Up $5 because the water bill went up"]),
     "a paragraph field on a slide": s(1, text="The board voted last month to raise the plot fee."),
@@ -80,18 +80,18 @@ bad = {
     # red team regressions, 30 Nov 26
     "a reversed direction (down where the script says up)": s(1, bullets=["Water bill down 18 percent last year"]),
     "a negation the script does not say": s(3, bullets=["9 a.m. to noon", "Bring gloves, lunch not on the club"]),
-    "a weekday the script does not say": s(3, title="We need 20 volunteers on Sunday, April 12"),
-    "a month the section does not say": s(2, title="Sign up online by April 1"),
-    "a hundred, in words": s(3, title="We need a hundred volunteers on Saturday, April 12"),
+    "a weekday the script does not say": s(3, title="Work day, Sunday, April 12"),
+    "a month the section does not say": s(2, title="Online sign up by April 1"),
+    "a hundred, in words": s(3, title="A hundred volunteers, April 12"),
     "a dozen, in words": s(1, bullets=["A dozen plots at $40 a season"]),
-    "$40k for $40": s(1, title="Plot fees rise to $40k a season in March"),
-    "a record claim the script does not make": s(1, title="Record plot fees of $40 a season in March"),
-    "a title that explains": s(1, title="Fees rise because the water bill went up"),
+    "$40k for $40": s(1, title="Plot fees, $40k a season"),
+    "a record claim the script does not make": s(1, title="Record plot fees from March"),
+    "a title that explains": s(1, title="Higher fee because of water"),
     "an explaining since": s(1, bullets=["Fee rises since the water bill went up"]),
     "a bullet ending in a period": s(1, bullets=["Was $35 a season."]),
     "a bullet that starts mid sentence": s(1, bullets=["the plot fee from $35 to $40"]),
     "two sentences with no space between": s(3, bullets=["Bring gloves.Lunch is on the club"]),
-    "a title in title case": s(1, title="Plot Fees Rise To $40 A Season In March"),
+    "a title in title case": s(1, title="Plot Fees From March"),
     "a double hyphen used as a dash": s(3, bullets=["9 a.m.--noon"]),
     "a working label on a slide": s(3, bullets=["9 a.m. to noon", "Bring gloves, lunch on the club <PERSON>"]),
     "a color with transparency": lambda d: d.update(colors={"text": "#1111111A"}),
@@ -128,7 +128,7 @@ r = run(CHECK, variant("longword", s(2, bullets=["Visit plots.maplestreetgardenc
 res.append(("a word longer than its line fails, so it is never cut off", r.returncode == 1 and "longer than a line" in r.stdout))
 good = {
     "9:00 a.m. where the script says 9 a.m.": s(3, bullets=["9:00 a.m. to noon", "Bring gloves, lunch on the club"]),
-    "an abbreviated weekday (Sat.)": s(3, title="We need 20 volunteers on Sat. April 12"),
+    "an abbreviated weekday (Sat.)": s(3, title="Work day, Sat. April 12"),
     "a high density screenshot (density 2)": lambda d: d["slides"][2]["image"].update(file="signup-page.png", density=2),
     "a photo shown smaller than its pixels (warning only)": lambda d: d["slides"][2]["image"].update(file="signup-page.png", source="Photo of the plot map, taken by the speaker"),
     "a phrasal 'sign up' is not a direction": s(4, bullets=["$40 a plot", "Sign up online by March 1"]),
@@ -137,6 +137,39 @@ good = {
 for name, fn in good.items():
     r = run(CHECK, variant(re.sub(r"\W+", "_", name), fn))
     res.append((f"gate passes: {name}", r.returncode == 0))
+
+
+# Wording rules, the author's decision of 3 Dec 26: a title names the topic, a bullet starts with the verb
+def fails_with(name, fn, words, base=None):
+    r = run(CHECK, variant(re.sub(r"\W+", "_", name), fn, base))
+    return r.returncode == 1 and all(w in r.stdout for w in words)
+
+
+for w in ("I", "we", "you", "our", "my", "us", "your", "let's", "We", "Our", "Let's"):
+    res.append((f"gate fails: a title in the presenter's voice ('{w}')",
+                fails_with(f"voice_{w}", s(1, title=f"Plot fees for {w}" if w not in ("Let's", "let's") else f"{w} plot fees"),
+                           ["first or second person"])))
+for name, t in (("a title over 6 words", "Plot fee and water bill for two plots"),
+                ("a title with a linking verb", "Plot fees are $40 from March"),
+                ("a title with a helping verb", "Plot fees will rise in March"),
+                ("a title with a past tense verb", "Water bill went up 18 percent"),
+                ("a title with a contraction", "Plot fees'll rise in March")):
+    res.append((f"gate fails: {name}", fails_with(name, s(1, title=t), ["topic"])))
+for w in ("It", "This", "We", "I", "You", "They", "He", "She", "The tool", "This tool"):
+    res.append((f"gate fails: a bullet that starts with its subject ('{w}')",
+                fails_with(f"subj_{w}", s(2, bullets=[f"{w} picks the plot on the map"]), ["starts with", "verb"])))
+for name, fn in (("a topic title with an infinitive ('How to get the email back')", s(2, title="How to get the email back")),
+                 ("a bullet that starts with These or Items", s(2, bullets=["These plots on the map", "Itemized fee by email"])),
+                 ("title case when the deck sets title_style title",
+                  lambda d: (d.update(title_style="title"), [x.update(title=t) for x, t in zip(d["slides"], (
+                      "Spring Update", "Plot Fees From March", "Online Sign Up by March 1", "Work Day, Saturday, April 12",
+                      "Plot, Sign Up, and April 12"))])),
+                 ("sentence case when the deck sets title_style sentence", lambda d: d.update(title_style="sentence"))):
+    res.append((f"gate passes: {name}", run(CHECK, variant(re.sub(r"\W+", "_", name), fn)).returncode == 0))
+res.append(("gate fails: sentence case when the deck sets title_style title",
+            fails_with("ts_title_bad", lambda d: d.update(title_style="title"), ["title case"])))
+res.append(("gate fails: a title_style that is neither sentence nor title",
+            fails_with("ts_unknown", lambda d: d.update(title_style="headline"), ["title_style"])))
 sys.path.insert(0, SC)
 try:
     import deck_lib as DL
@@ -229,6 +262,14 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/s
                     ("Label assisted work", "labeling"), ("script first", "script first")):
     res.append((label, need.lower() in txt.lower() if label == "script first" else need in txt))
 res.append(("'Ask me each time' means ask before each product", '"Ask me each time" means ask before each product, and the answer covers that product only.' in txt and "ask once" not in txt.split("Ask me each time")[1][:80]))
+std = open(os.path.join(SK, "references", "standard.md"), encoding="utf-8").read() if os.path.exists(os.path.join(SK, "references", "standard.md")) else ""
+spec_md = open(os.path.join(SK, "references", "spec.md"), encoding="utf-8").read() if os.path.exists(os.path.join(SK, "references", "spec.md")) else ""
+res.append(("SKILL.md: titles name the topic, never a sentence in the presenter's voice", "names the slide's topic" in txt and "plain statement" not in txt))
+res.append(("SKILL.md: bullets start with the verb", "start with the verb" in txt))
+res.append(("SKILL.md: plain words a new user knows, no product jargon", "Plain words" in txt and "jargon" in txt))
+res.append(("SKILL.md: most important first, and all of what something does", "most important" in txt and "cover all of it" in txt))
+res.append(("SKILL.md and spec.md: title_style in the override", "title_style" in txt and '"title_style"' in spec_md))
+res.append(("standard.md records the 3 Dec 26 change over Garner and Alley", "3 Dec 26" in std and "Garner" in std and "names the slide's topic" in std))
 res.append(("cites the research it stands on", all(n in txt for n in ("Mayer", "Kosslyn", "Garner", "Digital.gov", "Accessible Slidedecks"))))
 res.append(("standard file ships", os.path.exists(os.path.join(SK, "references", "standard.md"))))
 res.append(("spec reference ships", os.path.exists(os.path.join(SK, "references", "spec.md"))))

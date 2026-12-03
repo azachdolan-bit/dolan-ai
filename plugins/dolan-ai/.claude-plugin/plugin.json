@@ -1,7 +1,7 @@
 {
   "name": "dolan-ai",
   "displayName": "Dolan AI",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Tools for students and working professionals: capture a source and study it, check work with blind reviewers before it leaves your hands, write to a published standard, and keep a working folder in order. A lessons loop makes the tools yours. Method only, never your data.",
   "author": {
     "name": "Zach Dolan"

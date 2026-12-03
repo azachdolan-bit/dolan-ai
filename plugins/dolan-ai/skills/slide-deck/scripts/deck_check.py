@@ -5,8 +5,10 @@ Usage: python3 deck_check.py <deck.json> [--script <script.md>] [--json] [--trac
 
 Fails: a slide that names no script section or one the script lacks, slides out of script order, a section
 with an open gap mark that has a slide, a missing or repeated title, a title with two sentences, a closing
-period, capitals, or title case, a title over 12 words, more than four bullets, a bullet over eight words, a
-slide over 40 words, paragraph text (two sentences, a closing period, a bullet that starts mid sentence), a
+period, capitals, or the wrong case for the deck's title_style (sentence by default, or title), a title that reads
+as a sentence in the presenter's voice (a first or second person word, a helping, linking, or past tense verb
+after its first word, or over 6 words), more than four bullets, a bullet over eight words, a bullet that starts
+with its subject (It, This, We, I, You, They, He, She, The tool, This tool), a slide over 40 words, paragraph text (two sentences, a closing period, a bullet that starts mid sentence), a
 clause that explains, a placeholder, any field other than section, kind, title, subtitle, bullets, image, type
 under 24 point, a slide or a word that does not fit at its type size, a number, a day or month, or a direction
 word (up, down, not, record) the slide's section does not say, a line mostly in words the section does not use,
@@ -32,6 +34,18 @@ OPEN_GAP = re.compile(r"\[(?:GAP|CONFIRM|TODO|TBD)\b|\bCONFIRM:", re.I)
 BAD_SOURCE = re.compile(r"(?i)\b(stock|unsplash|shutterstock|getty|pexels|pixabay|istock|clip ?art|downloaded|download|"
                         r"from the (?:web|internet)|google images|generated|generator|ai image|midjourney|dall|stable diffusion)\b")
 PHOTO = re.compile(r"(?i)\bphoto(?:graph)?s?\b")
+# Wording rules, the author's decision of 3 Dec 26. A title names the slide's topic ("Output types"), never a
+# sentence in the presenter's voice. A bullet starts with its verb ("Writes letters", not "It writes letters").
+APOS = "'" + chr(0x2019)
+VOICE = re.compile(r"(?i)(?<![\w" + APOS + r"])(?:i|we|you|our|my|us|your|let[" + APOS + r"]s)(?![\w" + APOS + r"])")
+# A sentence's verb, after the title's first word: a helping, linking, or modal verb, a contraction, or a past
+# tense form that is never a noun or a participle. A plain present verb ("Fees rise") cannot be told from a plural
+# noun without a parser, so the six word limit and the written rule hold it, not this pattern.
+SENTENCE_VERB = re.compile(r"(?i)\b(?:am|is|are|was|were|be|been|being|has|have|had|will|would|could|should|shall|must|"
+                           r"might|do|does|did|went|came|wrote|ran|grew|gave|knew|took|began|chose|became)\b"
+                           r"|\w[" + APOS + r"](?:ll|re|ve|d)\b|n[" + APOS + r"]t\b")
+SUBJECT = re.compile(r"(?i)^(?:the tool|this tool|it|this|we|i|you|they|he|she)(?!\w)")
+MINOR = set("a an the and but or nor for so yet at by in of on to up as from with into via per vs".split())
 
 
 def unabbr(t):
@@ -86,6 +100,25 @@ def title_case(title, section):
                and w.lower() not in L.NAMES) >= 2
 
 
+def not_title_case(title):
+    """True when a main word of the title starts in lower case (title_style "title"). Minor words may be either."""
+    toks = [t.strip(",:()\"'") for t in title.split()]
+    toks = [t for t in toks if t and t[0].isalpha() and "." not in t]
+    return any(t[0].islower() and (i == 0 or t.lower() not in MINOR) for i, t in enumerate(toks))
+
+
+def topic_title(title):
+    """Why a title reads as a sentence in the presenter's voice, or '' when it names a topic."""
+    for m in VOICE.finditer(title):
+        if m.group(0) != "US":
+            return f"uses '{m.group(0)}', a first or second person word"
+    if L.word_count(title) > L.MAX_TOPIC_WORDS:
+        return f"is {L.word_count(title)} words, over {L.MAX_TOPIC_WORDS}"
+    parts = title.split(None, 1)
+    m = SENTENCE_VERB.search(parts[1]) if len(parts) > 1 else None
+    return f"reads as a sentence ('{m.group(0)}')" if m else ""
+
+
 def check(spec, spec_dir, script_path=None, trace=None):
     fails, warns, rows = [], [], []
     script_path = script_path or spec.get("script")
@@ -108,6 +141,10 @@ def check(spec, spec_dir, script_path=None, trace=None):
     for k in spec:
         if k not in L.DECK_KEYS:
             fails.append(f"the deck has a field '{k}'. A deck carries {', '.join(sorted(L.DECK_KEYS))}")
+    style = spec.get("title_style", "sentence")
+    if style not in L.TITLE_STYLES:
+        fails.append(f"title_style '{style}' is not one of {', '.join(L.TITLE_STYLES)}. Sentence case is the default")
+        style = "sentence"
     tpt, bpt = spec.get("title_pt", L.TITLE_PT), spec.get("body_pt", L.BODY_PT)
     if not isinstance(tpt, (int, float)) or tpt < L.FLOOR_PT:
         fails.append(f"title type {tpt} point is under the {L.FLOOR_PT} point floor")
@@ -170,13 +207,18 @@ def check(spec, spec_dir, script_path=None, trace=None):
                 fails.append(f"{tag} title holds two sentences. One point per slide, so split it into two slides")
             if plain.endswith("."):
                 fails.append(f"{tag} title ends in a period. A plain title has none")
-            if L.word_count(title) > L.MAX_TITLE_WORDS:
-                fails.append(f"{tag} title is {L.word_count(title)} words, over {L.MAX_TITLE_WORDS}")
+            why = topic_title(title)
+            if why:
+                fails.append(f"{tag} title {why}. A title names the slide's topic in a few words, such as 'Output types', "
+                             "never a sentence in the presenter's voice")
             letters = re.sub(r"[^A-Za-z]", "", title)
             if len(letters) > 6 and letters.isupper():
-                fails.append(f"{tag} title is in capitals. Write it in sentence case")
+                fails.append(f"{tag} title is in capitals. Write it in {style} case")
+            elif style == "title":
+                if not_title_case(title):
+                    fails.append(f"{tag} title is not in title case, which the deck's title_style sets. Capitalize each main word")
             elif src and title_case(title, trace_src):
-                fails.append(f"{tag} title is in title case. Write it in sentence case")
+                fails.append(f"{tag} title is in title case. Write it in sentence case, or set title_style to title in the override")
             if tl > 2:
                 fails.append(f"{tag} title runs {tl} lines at {tpt:g} point, over 2. Cut words or split the slide, never shrink the type")
 
@@ -203,6 +245,9 @@ def check(spec, spec_dir, script_path=None, trace=None):
                 fails.append(f"{tag} bullet {i} holds two sentences. That is paragraph text, so keep one phrase")
             elif plain.endswith("."):
                 fails.append(f"{tag} bullet {i} ends in a period. A bullet is a phrase, the sentence stays in the script")
+            m = SUBJECT.match(b)
+            if m:
+                fails.append(f"{tag} bullet {i} starts with its subject ('{m.group(0)}'). Start with the verb: 'Writes letters', not 'It writes letters'")
             if b and b[0].islower():
                 fails.append(f"{tag} bullet {i} starts in lower case, so it continues a sentence. Each bullet stands alone")
             letters = re.sub(r"[^A-Za-z]", "", b)
