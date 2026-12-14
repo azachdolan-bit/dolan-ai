@@ -19,6 +19,19 @@ Under construction. Nothing here is released. The first block holds the foundati
 
 Six reviewer agents ship with it: red team, significance, evidence, source fidelity, visual, and researcher.
 
+### App tools (0.5.0)
+
+For people who build phone apps by describing them to Claude:
+
+| Tool | What it does |
+|---|---|
+| `app-build` | The plan, approve, build, check, and ship loop: one default setup by need, a merge only at your word, and a check that the live site actually changed |
+| `app-design` | One question per screen, large filled buttons, one home for each thing, light and dark, checked by script and in phone screenshots |
+| `app-walkthrough-test` | Page pass, persona walkthrough, simulated use, play-through, and replay, review only, with a findings file a script checks |
+| `study-app` | An installable offline study game from a captured source, every card and answer quoted word for word and verified before the build |
+
+`screens.mjs` and `playtest.mjs` need Node, the `playwright-core` package, and a Chrome or Edge browser.
+
 ## Build and test
 
 `evals/run_all.sh` runs every harness. `scripts/package.sh` builds `dist/dolan-ai.plugin` and refuses when the install check fails.

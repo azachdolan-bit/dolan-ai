@@ -57,6 +57,10 @@ Share method:
 
 **Judging emphasis and structure.** The scan sees words, not shape, so read the builder twice more. Once for any sentence that tells the peer where to look ("watch the", "most people miss", "the tricky one"). Convert each into its category or cut it. Once for any list that mirrors the source's own structure (its fields, steps, or options, in its order, even in generic words). A list like that is the source's format in disguise. Replace it with the category ("every line, in the order printed").
 
+## Apps
+
+A study app built with `study-app` from material the user does not own follows the same rule: share a builder, not the app. An app built only from public domain or openly licensed sources, and passing `digest_check.py --shared`, may be shared as it is.
+
 ## Reply
 
 The builder's path, the scan report's path, the verdicts of steps 5 through 8, the posture (agnostic or flavored), and one line: share the builder file only. The product stays with the people who built it, and the peer's product is theirs under their own policy.

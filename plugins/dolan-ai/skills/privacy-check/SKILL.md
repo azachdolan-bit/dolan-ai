@@ -70,6 +70,7 @@ Say these when relevant, once, not every turn:
 - Personal account and personal device, unless the user's employer or school has approved another.
 - Drafts stay drafts. Nothing goes into another system by copy and paste until the user has read it.
 - Claude is a drafting tool. It has no authority to approve the use of anyone's data.
+- Before an app is shared: it carries only sources whose rights allow sharing, and its screenshots, promo pages, and demo data use made up people, never friends' names or group names.
 
 ## Utility script
 
