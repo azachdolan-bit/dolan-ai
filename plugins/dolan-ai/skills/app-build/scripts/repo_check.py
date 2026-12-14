@@ -44,6 +44,9 @@ def read(p):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # Windows consoles default to a code page that cannot print every character
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     as_json = "--json" in sys.argv
     if not args or not os.path.isdir(args[0]):
