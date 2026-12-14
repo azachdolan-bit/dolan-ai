@@ -1,0 +1,4 @@
+const CACHE = "shelf-2026-12-02-a";
+const FILES = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest"];
+self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));

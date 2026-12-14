@@ -51,6 +51,7 @@ If the connected folder's rules file has a Modules line, read it and skip the qu
 | Letters, memos, procedures, talks | write | letter, memo, recommendation-letter, thank-you-letter, feedback-record, procedure, risk-assessment, topic-brief, slide-deck, after-action |
 | Keeping my files in order | run my folder | folder-triage, rules-file, library, week-ahead, inbox-triage, debrief, aar, inspect, add-exemplar, build-a-skill |
 | Building trainers, simulators, and models to learn from | build | simulator, object-trainer, paper-model, planning-map, trainer-game |
+| Building phone apps and study apps | build apps | app-build, app-design, app-walkthrough-test, study-app |
 
 Record the answer. It shapes the folder and the first task.
 

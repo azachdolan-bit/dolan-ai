@@ -1,0 +1,14 @@
+{
+  "app": "Book Club Shelf",
+  "check": "replay",
+  "app_version": "shelf-2026-12-09-b",
+  "not_tested": [],
+  "findings": [
+    {"id": "F1", "screen": "Home", "grade": "A", "status": "closed", "what": "The place now sits on the line with the day.",
+     "picture": "_shots/home - iphone - light - first screen.png"},
+    {"id": "F2", "screen": "Reading list", "grade": "B", "status": "still open", "what": "The Read tab is not built yet."},
+    {"id": "F3", "screen": "Host a meeting", "grade": "C", "status": "closed", "what": "A taken night is refused."},
+    {"id": "F4", "screen": "Settings", "grade": "B", "status": "new", "what": "The name change does not say where the name shows.",
+     "fix": "Say the name shows on the hosting list.", "fix_rank": 1}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "app": "Book Club Shelf",
+  "check": "persona walkthrough",
+  "app_version": "shelf-2026-12-02-a",
+  "not_tested": ["Meeting reminders: they need a push key, which demo mode does not have"],
+  "findings": [
+    {"id": "F1", "screen": "Home", "grade": "A", "seen_by": "The twenty second glancer",
+     "what": "The meeting place sits under the big day and reads as small print.",
+     "picture": "_shots/home - iphone - light - first screen.png",
+     "fix": "Put the place on the same line as the day.", "fix_rank": 2, "needs": []},
+    {"id": "F2", "screen": "Reading list", "grade": "B", "seen_by": "The new member",
+     "what": "There is no way to see which books the group already read.",
+     "fix": "Add a Read tab to the reading list.", "fix_rank": 1, "needs": ["decision"]},
+    {"id": "F3", "screen": "Host a meeting", "grade": "C", "seen_by": "The organizer",
+     "what": "Two members could pick the same night, since nothing stops a double booking.",
+     "fix": "Refuse a night that is already taken.", "fix_rank": 3, "needs": ["database"]}
+  ]
+}

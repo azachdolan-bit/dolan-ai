@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'">
+<meta name="theme-color" content="__THEME__">
+__LABEL_META__
+<title>__TITLE__</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f5f1, #161718);
+  --card: light-dark(#ffffff, #222426);
+  --line: light-dark(#e2ddd5, #3a3d40);
+  --fg: light-dark(#1f2328, #eceae6);
+  --muted: light-dark(#5d636b, #aeb3b8);
+  --theme: light-dark(__THEME__, __THEME_DARK__);
+  --on-theme: light-dark(#ffffff, #0f1112);
+  --soft: light-dark(#eef1ee, #2b2f31);
+  --ok: light-dark(#2f7d4f, #74c793);
+  --ok-bg: light-dark(#e6f3ea, #1d3326);
+  --bad: light-dark(#b3412e, #ee8f7c);
+  --bad-bg: light-dark(#f8e7e3, #3a221d);
+  --fb: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fd: var(--fb);
+  --r: 12px;
+  --sh1: 0 1px 2px light-dark(rgba(0,0,0,.08), rgba(0,0,0,.4));
+  --veil: light-dark(rgba(247,245,241,.85), rgba(22,23,24,.85));
+  --gold: light-dark(#d9a441, #e7c37a);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 var(--fb); }
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; min-height: 100vh; }
+.enter { animation: slide .22s ease-out; }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .enter, .medal, .bit { animation: none !important; } }
+h1 { font: 700 30px/1.2 var(--fd); margin: 28px 0 8px; }
+h2 { font: 700 22px/1.25 var(--fd); margin: 8px 0 12px; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+.big { font: 700 48px/1.1 var(--fd); margin: 8px 0; }
+.small { font-size: 14px; color: var(--muted); }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 10px 18px; margin: 8px 0;
+  border: 1px solid transparent; border-radius: var(--r); background: var(--theme); color: var(--on-theme); font: 600 17px/1.3 var(--fb);
+  text-align: center; cursor: pointer; box-shadow: var(--sh1); touch-action: manipulation; }
+.btn.soft { background: var(--card); color: var(--fg); border-color: var(--line); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); box-shadow: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row2 .btn { margin: 0; }
+.rowcard { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 14px; margin: 8px 0; text-align: left;
+  background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); font: inherit; cursor: pointer; box-shadow: var(--sh1); }
+.cico { flex: 0 0 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); color: var(--theme); font-weight: 700; }
+.rowcard .t { font-weight: 600; display: block; }
+.rowcard .s { font-size: 14px; color: var(--muted); display: block; }
+.rowcard .chev { margin-left: auto; color: var(--muted); font-size: 22px; }
+.rowcard[aria-disabled="true"] { opacity: .6; }
+.bars { display: flex; gap: 4px; margin: 4px 0 16px; }
+.bars i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.bars i.on { background: var(--theme); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; box-shadow: var(--sh1); }
+.card p.body { font-size: 19px; line-height: 1.55; margin: 0 0 14px; }
+.chip { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); margin: 0 6px 6px 0; }
+.src { font-size: 14px; color: var(--muted); margin: 0; }
+.opt { display: block; width: 100%; min-height: 56px; margin: 8px 0; padding: 12px 16px; text-align: left; font: 500 17px/1.35 var(--fb);
+  background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; touch-action: manipulation; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.opt[disabled] { cursor: default; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cols .opt { margin: 0 0 8px; font-size: 15px; }
+.opt.pick { border-color: var(--theme); border-width: 2px; }
+.fb { margin-top: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--soft); }
+.fb blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--theme); }
+.meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 16px; }
+.seg .btn { margin: 0; min-height: 48px; font-size: 15px; }
+.seg .btn[aria-pressed="false"] { background: var(--card); color: var(--fg); border-color: var(--line); }
+.prog { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+.prog i { display: block; height: 100%; background: var(--theme); }
+.medal { position: fixed; inset: 0; display: grid; place-items: center; background: var(--veil); z-index: 9; animation: pop .3s ease-out; }
+.medal .card { text-align: center; max-width: 320px; }
+.medal .disc { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px; background: var(--theme); color: var(--on-theme); display: grid; place-items: center; font: 700 34px var(--fd); }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.bit { position: fixed; top: -12px; width: 8px; height: 14px; border-radius: 2px; background: var(--theme); animation: fall 1.4s ease-in forwards; z-index: 10; }
+.bit:nth-child(3n) { background: var(--ok); } .bit:nth-child(3n+1) { background: var(--gold); }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+ul.miss { padding-left: 18px; } ul.miss li { margin: 8px 0; }
+footer { margin-top: 28px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script type="application/json" id="content">__CONTENT__</script>
+<script>
+"use strict";
+const C = JSON.parse(document.getElementById("content").textContent);
+const KEY = C.slug + ".v1";
+const DAYS = [0, 1, 3, 7, 21, 60];
+const DAY = 86400000;
+const blank = () => ({ v: 1, at: 0, seen: {}, items: {}, units: {}, final: { passed: false, at: 0 }, last: null, prefs: { theme: "system", sound: true }, medals: 0 });
+function mergeState(a, b) {
+  const out = blank();
+  for (const k of ["seen"]) out[k] = Object.assign({}, a[k], b[k]);
+  for (const k of ["items", "units"]) {
+    out[k] = {};
+    for (const id of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) {
+      const x = (a[k] || {})[id], y = (b[k] || {})[id];
+      out[k][id] = !x ? y : !y ? x : ((x.at || 0) >= (y.at || 0) ? x : y);
+    }
+  }
+  const newer = (a.at || 0) >= (b.at || 0) ? a : b;
+  out.final = ((a.final || {}).at || 0) >= ((b.final || {}).at || 0) ? a.final : b.final;
+  out.last = newer.last; out.prefs = newer.prefs || out.prefs; out.medals = Math.max(a.medals || 0, b.medals || 0);
+  out.at = Math.max(a.at || 0, b.at || 0);
+  if (newer.reset) { const r = blank(); r.at = newer.at; r.prefs = newer.prefs; return r; }
+  return out;
+}
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = mergeState(blank(), JSON.parse(raw)); } catch (e) { S = blank(); }
+function save() { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const U = Object.fromEntries(C.units.map((u) => [u.id, u]));
+const ALL = C.units.flatMap((u) => u.drills.map((d) => Object.assign({ unit: u.id }, d)));
+const ITEM = Object.fromEntries(ALL.map((d) => [d.id, d]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const app = document.getElementById("app");
+
+// Theme and sound
+function applyTheme() { const t = S.prefs.theme; if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
+let AC = null;
+function tone(kind) {
+  if (!S.prefs.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { tap: [[520, 0.03, 0.04]], right: [[660, 0.06, 0.12], [880, 0.05, 0.18]], wrong: [[240, 0.05, 0.22]] }[kind] || [];
+    let t = AC.currentTime;
+    for (const [f, g, d] of notes) {
+      const o = AC.createOscillator(), v = AC.createGain();
+      o.type = "sine"; o.frequency.value = f; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d); t += d * 0.8;
+    }
+  } catch (e) {}
+}
+
+// Progress
+function pct() {
+  const cards = C.units.reduce((n, u) => n + u.cards.length, 0);
+  const seen = Object.keys(S.seen).filter((k) => S.seen[k]).length;
+  const right = ALL.filter((d) => (S.items[d.id] || {}).right > 0).length;
+  return Math.round(((seen + right) / (cards + ALL.length)) * 100);
+}
+function rank() {
+  const p = pct();
+  if (p >= 100 && S.final.passed) return C.ranks[2];
+  if (p >= 60) return C.ranks[1];
+  if (p >= 20) return C.ranks[0];
+  return "Starting out";
+}
+function due() { const now = Date.now(); return ALL.filter((d) => { const s = S.items[d.id]; return s && s.due <= now && (s.wrong > 0 || s.box < DAYS.length - 1); }); }
+function unitLine(u) {
+  const seen = u.cards.filter((c) => S.seen[c.id]).length, us = S.units[u.id] || {};
+  return us.best != null ? `${seen} of ${u.cards.length} cards, best quiz ${us.best} of ${u.drills.length}` : `${seen} of ${u.cards.length} cards read`;
+}
+
+// Navigation
+let current = "";
+function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+window.addEventListener("hashchange", render);
+function shell(html, animate) {
+  app.innerHTML = html + (C.label ? `<footer><p class="small">${esc(C.label)}</p></footer>` : "");
+  if (animate) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
+  window.scrollTo(0, 0);
+}
+function render() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [screen, arg] = h.split("/");
+  const animate = h !== current;
+  current = h;
+  applyTheme();
+  ({ "": home, units, learn, drill, results, review, final: finalCheck, progress, settings }[screen] || home)(arg, animate);
+}
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  tone("tap");
+  const [act, arg] = b.dataset.act.split(":");
+  ACTS[act] && ACTS[act](arg, b);
+});
+
+function home(_, animate) {
+  const started = Object.keys(S.seen).length > 0;
+  const n = due().length;
+  shell(`<h1>${esc(C.title)}</h1><p class="lead">${esc(rank())}, ${pct()} percent complete</p>
+    <button class="btn" data-act="cont">${started ? "Pick up where you left off" : "Start the first unit"}</button>
+    <button class="btn soft" data-act="nav:units">Units</button>
+    <div class="row2"><button class="btn soft" data-act="nav:review">Review${n ? ` (${n} due)` : ""}</button><button class="btn soft" data-act="nav:progress">Progress</button></div>
+    <button class="btn ghost" data-act="nav:settings">Settings</button>`, animate);
+}
+function units(_, animate) {
+  const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
+  shell(`<h2>Units</h2>` + C.units.map((u, i) => `<button class="rowcard" data-act="learn:${u.id}"><span class="cico">${i + 1}</span><span><span class="t">${esc(u.title)}</span><span class="s">${esc(u.line || "")}</span><span class="s">${unitLine(u)}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`).join("")
+    + `<button class="rowcard" data-act="nav:final" ${allDone ? "" : 'aria-disabled="true"'}><span class="cico">F</span><span><span class="t">Final check</span><span class="s">${allDone ? "Questions from every unit" : "Opens when every unit has a quiz score"}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
+    <button class="btn ghost" data-act="nav:">Home</button>`, animate);
+}
+
+// Learn
+let L = { unit: null, i: 0 };
+function learn(uid, animate) {
+  const u = U[uid]; if (!u) return go("#/units");
+  if (L.unit !== uid) L = { unit: uid, i: 0 };
+  const c = u.cards[L.i];
+  S.seen[c.id] = 1; S.last = { screen: "learn", unit: uid }; save();
+  const last = L.i === u.cards.length - 1;
+  shell(`<div class="meta"><span>${esc(u.title)}</span><span>Card ${L.i + 1} of ${u.cards.length}</span></div>
+    <div class="bars">${u.cards.map((_, k) => `<i class="${k <= L.i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="card" id="swipe"><p class="body">${esc(c.body)}</p>${c.as_of ? `<span class="chip">As of ${esc(c.as_of)}</span>` : ""}<p class="src">${esc(c.where || "")}</p></div>
+    <button class="btn" data-act="${last ? "quiz:" + uid : "next"}">${last ? "Quiz me on this set" : "Next"}</button>
+    <div class="row2"><button class="btn soft" data-act="prev" ${L.i ? "" : "disabled"}>Back</button><button class="btn soft" data-act="nav:units">Units</button></div>`, animate);
+  const el = document.getElementById("swipe"); let x0 = null;
+  el.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+  el.addEventListener("pointerup", (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (dx < -40 && !last) ACTS.next(); else if (dx > 40 && L.i) ACTS.prev(); });
+}
+
+// Drill
+let D = null;
+function startDrill(list, title, kind, uid) {
+  D = { list, title, kind, unit: uid, i: 0, right: 0, run: 0, miss: [], done: false, state: {} };
+  go("#/drill/" + (uid || kind));
+}
+function drill(_, animate) {
+  if (!D) return go("#/units");
+  const d = D.list[D.i];
+  const round = Math.floor(D.i / 5) + 1, rounds = Math.ceil(D.list.length / 5);
+  let body = "";
+  if (d.type === "choice" || d.type === "fill") {
+    const q = d.type === "fill" ? esc(d.text).replace("___", "<b>_____</b>") : esc(d.prompt);
+    body = `<h2>${q}</h2>` + d.options.map((o, k) => {
+      const st = D.state.picked == null ? "" : k === d.answer ? "right" : k === D.state.picked ? "wrong" : "";
+      return `<button class="opt ${st}" data-act="pick:${k}" data-k="${k}">${esc(o)}</button>`;
+    }).join("");
+  } else if (d.type === "match") {
+    const st = D.state;
+    st.order = st.order || shuffle(d.pairs.map((_, k) => k), true);
+    st.done = st.done || [];
+    const L2 = d.pairs.map((p, k) => `<button class="opt ${st.done.includes(k) ? "right" : st.left === k ? "pick" : ""}" data-act="ml:${k}" data-k="${k}" ${st.done.includes(k) ? "disabled" : ""}>${esc(p[0])}</button>`).join("");
+    const R2 = st.order.map((k) => `<button class="opt ${st.done.includes(k) ? "right" : ""}" data-act="mr:${k}" data-k="${k}" ${st.done.includes(k) ? "disabled" : ""}>${esc(d.pairs[k][1])}</button>`).join("");
+    body = `<h2>${esc(d.prompt)}</h2><p class="small">Tap an item on the left, then its match on the right.</p><div class="cols"><div>${L2}</div><div>${R2}</div></div>`;
+  } else if (d.type === "order") {
+    const st = D.state;
+    st.order = st.order || shuffle(d.steps.map((_, k) => k), true);
+    st.next = st.next || 0;
+    body = `<h2>${esc(d.prompt)}</h2><p class="small">Tap the steps in order.</p>` + st.order.map((k) => `<button class="opt ${k < st.next ? "right" : ""}" data-act="ord:${k}" data-k="${k}" ${k < st.next ? "disabled" : ""}>${k < st.next ? k + 1 + ". " : ""}${esc(d.steps[k])}</button>`).join("");
+  }
+  const fb = D.state.result ? `<div class="fb" role="status"><b>${D.state.result === "right" ? "Right." : "Not quite."}</b> ${D.state.result === "right" ? "" : esc(answerText(d))}
+      <blockquote>${esc(d.quotes.map((q) => q.text).join(" "))}</blockquote><p class="src">${esc(d.where || "")}</p></div>
+      <button class="btn" data-act="adv">${D.i === D.list.length - 1 ? "See results" : "Next question"}</button>` : "";
+  shell(`<div class="meta"><span>${esc(D.title)}</span><span>Round ${round} of ${rounds}, question ${(D.i % 5) + 1} of ${Math.min(5, D.list.length - (round - 1) * 5)}</span></div>
+    <div class="bars">${D.list.map((_, k) => `<i class="${k < D.i || (k === D.i && D.state.result) ? "on" : ""}"></i>`).join("")}</div>${body}${fb}`, animate);
+}
+function answerText(d) {
+  if (d.type === "choice" || d.type === "fill") return "The answer is: " + d.options[d.answer] + ".";
+  if (d.type === "order") return "The order is: " + d.steps.join(", then ") + ".";
+  return "The pairs are: " + d.pairs.map((p) => p[0] + " with " + p[1]).join("; ") + ".";
+}
+function shuffle(a, never_sorted) {
+  const r = a.slice(); let seed = (a.length * 7919 + (D ? D.i + 1 : 1) * 104729) % 2147483647;
+  for (let i = r.length - 1; i > 0; i--) { seed = (seed * 48271) % 2147483647; const j = seed % (i + 1); [r[i], r[j]] = [r[j], r[i]]; }
+  if (never_sorted && r.every((v, i) => v === i) && r.length > 1) r.push(r.shift());
+  return r;
+}
+function finish(ok) {
+  const d = D.list[D.i];
+  D.state.result = ok ? "right" : "wrong";
+  const s = S.items[d.id] || { box: 0, right: 0, wrong: 0, due: 0 };
+  if (ok) { s.right++; s.box = Math.min(DAYS.length - 1, s.box + 1); D.right++; D.run++; }
+  else { s.wrong++; s.box = 0; D.miss.push(d.id); D.run = 0; }
+  s.due = Date.now() + DAYS[s.box] * DAY; s.at = Date.now(); S.items[d.id] = s; save();
+  tone(ok ? "right" : "wrong");
+  render();
+  if (ok && D.run > 0 && D.run % 5 === 0) medal();
+}
+function medal() {
+  S.medals = (S.medals || 0) + 1; save();
+  const m = document.createElement("div");
+  m.className = "medal"; m.setAttribute("role", "dialog"); m.dataset.act = "closemedal";
+  m.innerHTML = `<div class="card"><div class="disc">5</div><h2>Five in a row</h2><p class="small">Medals earned: ${S.medals}</p><button class="btn" data-act="closemedal">Keep going</button></div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click", () => m.remove());
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 28; i++) { const b = document.createElement("i"); b.className = "bit"; b.style.left = (i * 37) % 100 + "vw"; b.style.animationDelay = (i % 7) * 0.06 + "s"; document.body.appendChild(b); setTimeout(() => b.remove(), 1800); }
+  }
+}
+function results(_, animate) {
+  if (!D) return go("#/");
+  const n = D.list.length;
+  if (!D.done) {
+    D.done = true;
+    if (D.kind === "unit") { const us = S.units[D.unit] || {}; us.best = Math.max(us.best || 0, D.right); us.at = Date.now(); S.units[D.unit] = us; }
+    if (D.kind === "final") { S.final = { passed: D.right / n >= 0.8 || S.final.passed, at: Date.now() }; }
+    S.last = { screen: "results", unit: D.unit }; save();
+  }
+  const idx = C.units.findIndex((u) => u.id === D.unit);
+  const nxt = D.kind === "unit" && idx >= 0 && idx < C.units.length - 1 ? C.units[idx + 1] : null;
+  const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
+  const main = nxt ? [`learn:${nxt.id}`, `Next: ${nxt.title}`] : allDone && D.kind !== "final" ? ["nav:final", "Final check"] : ["again", "Go again"];
+  shell(`<h2>${esc(D.title)}</h2><p class="big">${D.right} of ${n}</p><p class="lead">${D.kind === "final" ? (S.final.passed ? "Final check passed. " + esc(rank()) + "." : "Pass with 80 percent to reach " + esc(C.ranks[2]) + ".") : "right on the first try"}</p>
+    <button class="btn" data-act="${main[0]}">${esc(main[1])}</button>
+    <div class="row2"><button class="btn soft" data-act="again">Try again</button><button class="btn soft" data-act="misses" ${D.miss.length ? "" : "disabled"}>Practice misses</button></div>
+    ${D.miss.length ? `<h2>Misses</h2><ul class="miss">${D.miss.map((id) => `<li>${esc(ITEM[id].prompt || ITEM[id].text)}<br><span class="small">${esc(answerText(ITEM[id]))}</span></li>`).join("")}</ul>` : ""}
+    <button class="btn ghost" data-act="nav:units">Units</button>`, animate);
+}
+function review(_, animate) {
+  const list = due();
+  if (!list.length) return shell(`<h2>Review</h2><p class="lead">Nothing is due right now. Items come back after 1, 3, 7, 21, and 60 days.</p><button class="btn" data-act="nav:units">Units</button><button class="btn ghost" data-act="nav:">Home</button>`, animate);
+  if (!D || D.kind !== "review") startDrill(list, "Review", "review", null);
+}
+function finalCheck(_, animate) {
+  const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
+  if (!allDone) return shell(`<h2>Final check</h2><p class="lead">It opens when every unit has a quiz score.</p><button class="btn" data-act="nav:units">Units</button>`, animate);
+  if (!D || D.kind !== "final") {
+    const per = (C.final && C.final.per_unit) || 2;
+    startDrill(C.units.flatMap((u) => ALL.filter((d) => d.unit === u.id && (d.type === "choice" || d.type === "fill")).slice(0, per)), "Final check", "final", null);
+  }
+}
+function progress(_, animate) {
+  shell(`<h2>Progress</h2><p class="big">${pct()} percent</p><p class="lead">${esc(rank())}. Medals: ${S.medals || 0}.</p>`
+    + C.units.map((u) => { const k = u.cards.filter((c) => S.seen[c.id]).length + u.drills.filter((d) => (S.items[d.id] || {}).right).length; const t = u.cards.length + u.drills.length;
+      return `<div class="card" style="margin:8px 0"><b>${esc(u.title)}</b><div class="prog"><i style="width:${Math.round(k / t * 100)}%"></i></div><span class="small">${unitLine(u)}</span></div>`; }).join("")
+    + `<p class="small">${esc(C.ranks[0])} at 20 percent, ${esc(C.ranks[1])} at 60 percent, ${esc(C.ranks[2])} at 100 percent with the final check passed.</p><button class="btn" data-act="nav:">Home</button>`, animate);
+}
+let armed = false;
+function settings(_, animate) {
+  const t = S.prefs.theme;
+  shell(`<h2>Settings</h2><p class="small">Look</p><div class="seg">${["system", "light", "dark"].map((k) => `<button class="btn" data-act="theme:${k}" aria-pressed="${t === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>
+    <p class="small">Sound</p><div class="seg" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="sound:1" aria-pressed="${!!S.prefs.sound}">On</button><button class="btn" data-act="sound:0" aria-pressed="${!S.prefs.sound}">Off</button></div>
+    <button class="btn soft" data-act="reset">${armed ? "Tap again to erase all progress" : "Erase my progress"}</button>
+    <h2>Sources</h2>${C.sources.map((s) => `<p class="small"><b>${esc(s.title)}</b>, ${esc(s.date)}. ${esc(s.rights)}.</p>`).join("")}
+    ${C.gaps && C.gaps.length ? `<p class="small">Not covered by the sources: ${esc(C.gaps.join(" "))}</p>` : ""}
+    <button class="btn ghost" data-act="nav:">Home</button>`, animate);
+}
+
+const ACTS = {
+  nav: (to) => { if (to === "final" || to === "review") D = null; go("#/" + (to || "")); },
+  cont: () => {
+    const l = S.last;
+    if (l && l.unit && U[l.unit]) { const u = U[l.unit]; const unread = u.cards.findIndex((c) => !S.seen[c.id]);
+      if (unread >= 0) { L = { unit: u.id, i: unread }; return go("#/learn/" + u.id); }
+      if ((S.units[u.id] || {}).best == null) return ACTS.quiz(u.id); }
+    const u = C.units.find((x) => x.cards.some((c) => !S.seen[c.id]) || (S.units[x.id] || {}).best == null);
+    if (u) { const i = u.cards.findIndex((c) => !S.seen[c.id]); if (i < 0) return ACTS.quiz(u.id); L = { unit: u.id, i }; return go("#/learn/" + u.id); }
+    go("#/units");
+  },
+  learn: (uid) => { L = { unit: uid, i: 0 }; go("#/learn/" + uid); },
+  next: () => { L.i++; current = ""; render(); },
+  prev: () => { L.i = Math.max(0, L.i - 1); current = ""; render(); },
+  quiz: (uid) => startDrill(ALL.filter((d) => d.unit === uid), U[uid].title, "unit", uid),
+  pick: (k) => { if (D.state.picked != null) return ACTS.adv(); D.state.picked = Number(k); finish(Number(k) === D.list[D.i].answer); },
+  ml: (k) => { if (D.state.result) return ACTS.adv(); D.state.left = Number(k); render(); },
+  mr: (k) => {
+    const st = D.state; if (st.result) return ACTS.adv(); if (st.left == null) return;
+    if (Number(k) === st.left) { st.done.push(st.left); tone("right"); } else { st.slip = true; tone("wrong"); }
+    st.left = null;
+    if (st.done.length === D.list[D.i].pairs.length) finish(!st.slip); else render();
+  },
+  ord: (k) => {
+    const st = D.state; if (st.result) return ACTS.adv();
+    if (Number(k) === st.next) { st.next++; } else { st.slip = true; tone("wrong"); }
+    if (st.next === D.list[D.i].steps.length) finish(!st.slip); else render();
+  },
+  adv: () => { if (!D.state.result) return; if (D.i === D.list.length - 1) return go("#/results"); D.i++; D.state = {}; current = ""; render(); },
+  again: () => startDrill(D.list, D.title, D.kind, D.unit),
+  misses: () => startDrill(D.miss.map((id) => ITEM[id]), "Practice misses", "misses", D.unit),
+  closemedal: () => { const m = document.querySelector(".medal"); if (m) m.remove(); },
+  theme: (k) => { S.prefs.theme = k; save(); render(); },
+  sound: (k) => { S.prefs.sound = k === "1"; save(); render(); },
+  reset: () => { if (!armed) { armed = true; return render(); } armed = false; const p = S.prefs; S = blank(); S.prefs = p; S.reset = 1; save(); delete S.reset; go("#/"); },
+};
+window.STUDY = { state: () => JSON.parse(JSON.stringify(S)), mergeState };
+render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

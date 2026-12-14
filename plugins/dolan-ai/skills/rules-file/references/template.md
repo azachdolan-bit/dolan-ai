@@ -64,7 +64,7 @@ Depth: [Light / Standard / Full]   Updated: [DD Mon YY]
 - (or: not recorded)
 
 ## Modules I need (yes list. start and week-ahead read this.)
-- [learn | check | write | run my folder]
+- [learn | check | write | run my folder | build apps]
 
 ## What I handle weekly
 - [item 1]
