@@ -46,6 +46,9 @@ def png(size, hexc):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # Windows consoles default to a code page that cannot print every character
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
     ap.add_argument("--source-dir", required=True)
