@@ -5,7 +5,9 @@ Fails on: a quote not found word for word in its captured source, a quote under 
 break, a card over 330 characters, a key phrase not in its card, a number or claim on a card its quotes do not carry,
 a unit with under 3 cards, under 3 choice or fill items, or nothing hands on, a right answer its quote does not carry
 or the unit's cards do not teach, a right answer that is the longest option, a right answer always in one slot, match
-pairs or order steps not in their quotes, a source with no rights line or date, a shared app built on a source whose
+pairs or order steps not in their quotes or not taught in the unit's cards, a sort drill whose groups have no list card
+or that opens a unit, a list, a why line, or a side by side panel that says more than its quotes, a picture with no
+file, author, open license, or checked line, a card that names a pictured thing and shows no picture, a source with no rights line or date, a shared app built on a source whose
 rights do not allow sharing, a repeated id, and with --prior an id that disappeared or moved (saved keys are permanent).
 
 Usage: python3 digest_check.py <spec.json> --source-dir <topic folder> [--prior <earlier spec.json>] [--shared] [--table]
@@ -49,6 +51,14 @@ def main():
             print(f"  {u.get('id')} {u.get('title')}: {len(u.get('cards', []))} cards, drills {kinds}")
             for c in u.get("cards", []):
                 print(f"     {c.get('id')}: {'; '.join(located.get(c.get('id'), [])) or 'not located'}")
+        bare = [f"{c.get('id')} ({it.get('item')})" for _, k, c in L.items(spec) if k == "card" for it in c.get("list") or [] if not it.get("why")]
+        if bare:
+            print("  list items with no why: " + "; ".join(bare))
+        sp = sum(1 for _, k, d in L.items(spec) if k == "drill" and d.get("speed"))
+        if sp:
+            print(f"  speed items: {sp}")
+        for p in spec.get("pictures") or []:
+            print(f"  picture {p.get('id')} {p.get('name')}: " + (f"{p.get('author')}, {p.get('license')}" if p.get("file") else f"No image available, {p.get('none')}"))
         for s in spec.get("sources", []):
             print(f"  source {s.get('key')}: {s.get('title', s.get('file'))}, {s.get('date', 'no date')}, rights: {s.get('rights', 'none')}")
         if spec.get("gaps"):
