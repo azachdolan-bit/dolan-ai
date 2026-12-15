@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Builds the study app from a content spec that passes digest_check.py: one folder that installs to a phone's Home
 Screen and works offline (index.html with the engine and the content, manifest.webmanifest, sw.js with a cache id
-taken from the content, and two icons). Refuses a spec that fails the gate. Prints the cache id, which live_check.py
+taken from the content, two icons, the pictures, and the typeface when one is given). Refuses a spec that fails the gate. Prints the cache id, which live_check.py
 looks for after a deploy.
 
 Usage: python3 build_app.py <spec.json> --source-dir <topic folder> --out <folder> [--prior <earlier spec>] [--label]
-       [--theme "#2f6f73"] [--shared]
+       [--theme "#2f6f73"] [--shared] [--font <folder>]
+--font names a folder with text.woff2, optional text-bold.woff2 and display.woff2, and the typeface's license file
+(a name starting OFL or LICENSE). All of them ship inside the app, so it looks the same with no signal.
 Exit 0 = built, 1 = refused, 2 = usage.
 """
 import argparse
@@ -45,6 +47,27 @@ def png(size, hexc):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
 
 
+def typeface(folder):
+    """Return ({shipped name: source path}, css, variables) for a typeface folder, or a string saying what is wrong."""
+    have = {f.lower(): os.path.join(folder, f) for f in os.listdir(folder)} if os.path.isdir(folder) else {}
+    if "text.woff2" not in have:
+        return f"{folder} has no text.woff2"
+    lic = next((p for f, p in sorted(have.items()) if f.startswith(("ofl", "license"))), None)
+    if not lic:
+        return f"{folder} has no license file (a name starting OFL or LICENSE)"
+    files, css = {}, ""
+    for f, fam, weight in (("text.woff2", "AppText", "400"), ("text-bold.woff2", "AppText", "600 700"), ("display.woff2", "AppDisplay", "400 700")):
+        if f not in have:
+            continue
+        if open(have[f], "rb").read(4) != b"wOF2":
+            return f"{f} is not a WOFF2 font"
+        files["fonts/" + f] = have[f]
+        css += f'@font-face {{ font-family: "{fam}"; font-weight: {weight}; font-display: swap; src: url("fonts/{f}") format("woff2"); }}\n'
+    files["fonts/LICENSE.txt"] = lic
+    fb = '"AppText", system-ui, sans-serif'
+    return files, css, (fb, f'"AppDisplay", {fb}' if "display.woff2" in have else "var(--fb)")
+
+
 def main():
     for s in (sys.stdout, sys.stderr):  # Windows consoles default to a code page that cannot print every character
         if hasattr(s, "reconfigure"):
@@ -57,10 +80,17 @@ def main():
     ap.add_argument("--label", action="store_true")
     ap.add_argument("--shared", action="store_true")
     ap.add_argument("--theme", default="#2f6f73")
+    ap.add_argument("--font")
     a = ap.parse_args()
     if not os.path.isfile(a.spec) or not os.path.isdir(a.source_dir) or not re.fullmatch(r"#[0-9a-fA-F]{6}", a.theme):
-        print("usage: build_app.py <spec.json> --source-dir <topic folder> --out <folder> [--label] [--theme #rrggbb]")
+        print("usage: build_app.py <spec.json> --source-dir <topic folder> --out <folder> [--label] [--theme #rrggbb] [--font <folder>]")
         return 2
+    face = typeface(a.font) if a.font else ({}, "", None)
+    if isinstance(face, str):
+        print(f"REFUSED: {face}.")
+        return 1
+    ship, font_css, font_vars = face
+    ship = dict(ship)
     spec = L.load(a.spec)
     probs, located = L.check(spec, a.source_dir, L.load(a.prior) if a.prior else None, True if a.shared else None)
     if probs:
@@ -79,32 +109,54 @@ def main():
     for u in spec["units"]:
         cu = {"id": u["id"], "title": u["title"], "line": u.get("line", ""), "cards": [], "drills": []}
         for c in u["cards"]:
-            where = "; ".join(f"{titles[q['source']]}, {loc.split(': ', 1)[1]}" for q, loc in zip(L.quotes_of(c), located.get(c["id"], [])))
-            cu["cards"].append({k: v for k, v in {"id": c["id"], "body": c["body"], "as_of": c.get("as_of"), "where": where}.items() if v})
+            where = "; ".join(dict.fromkeys(f"{titles[q['source']]}, {loc.split(': ', 1)[1]}" for q, loc in zip(L.quotes_of(c), located.get(c["id"], []))))
+            cu["cards"].append({k: v for k, v in {"id": c["id"], "body": c["body"], "key": c["key"], "as_of": c.get("as_of"), "group": c.get("group"),
+                                                      "list": c.get("list"), "compare": c.get("compare"), "picture": c.get("picture"), "where": where}.items() if v})
         for d in u["drills"]:
             qs = L.quotes_of(d)
-            where = "; ".join(f"{titles[q['source']]}, {loc.split(': ', 1)[1]}" for q, loc in zip(qs, located.get(d["id"], [])))
-            x = {k: d[k] for k in ("id", "type", "prompt", "text", "options", "answer", "pairs", "steps") if k in d}
+            where = "; ".join(dict.fromkeys(f"{titles[q['source']]}, {loc.split(': ', 1)[1]}" for q, loc in zip(qs, located.get(d["id"], []))))
+            x = {k: d[k] for k in ("id", "type", "prompt", "text", "options", "answer", "pairs", "steps", "bins", "items", "why", "speed", "picture") if k in d}
             x["quotes"] = [{"text": q["text"]} for q in qs]
             x["where"] = where
             cu["drills"].append(x)
         content["units"].append(cu)
+    content["pictures"] = []
+    for p in spec.get("pictures") or []:
+        e = {"id": p["id"], "name": p["name"]}
+        if p.get("file"):
+            path = os.path.join(a.source_dir, p["file"])
+            e["src"] = f"img/{p['id']}.{L.image_kind(path)}"
+            e["credit"] = f"{p['author']}, {p['license']}"
+            ship[e["src"]] = path
+        content["pictures"].append(e)
+    blobs = {n: open(p, "rb").read() for n, p in ship.items()}
     data = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
-    cache = f"{content['slug']}-{hashlib.sha256((data + a.theme + str(a.label)).encode()).hexdigest()[:10]}"
+    cache = f"{content['slug']}-"
     eng = open(os.path.join(HERE, "engine.html"), encoding="utf-8").read()
+    h = hashlib.sha256((data + a.theme + str(a.label) + eng).encode())
+    for n in sorted(blobs):
+        h.update(n.encode() + blobs[n])
+    cache += h.hexdigest()[:10]
     page = (eng.replace("__CONTENT__", data.replace("</", "<\\/"))
             .replace("__TITLE__", re.sub(r"[<>&]", "", spec["title"]))
+            .replace("/*__FONT_FACE__*/", font_css.strip())
             .replace("__THEME_DARK__", lighter(a.theme)).replace("__THEME__", a.theme)
             .replace("__LABEL_META__", f'<meta name="ai-assistance" content="{LABEL}">' if a.label else ""))
+    if font_vars:
+        page = re.sub(r"--fb: [^;]+;", lambda m: f"--fb: {font_vars[0]};", page, count=1)
+        page = re.sub(r"--fd: [^;]+;", lambda m: f"--fd: {font_vars[1]};", page, count=1)
     out = os.path.join(a.out, content["slug"])
     os.makedirs(out, exist_ok=True)
+    for n, blob in blobs.items():
+        os.makedirs(os.path.dirname(os.path.join(out, n)), exist_ok=True)
+        open(os.path.join(out, n), "wb").write(blob)
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     manifest = {"name": spec["title"], "short_name": spec.get("short_name") or spec["title"][:12], "start_url": "./", "scope": "./",
                 "display": "standalone", "background_color": "#f7f5f1", "theme_color": a.theme,
                 "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
     json.dump(manifest, open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8"), indent=1)
-    files = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+    files = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"] + sorted(blobs)
     sw = (f'const CACHE = "{cache}";\nconst FILES = {json.dumps(files)};\n'
           'self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });\n'
           'self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));\n'

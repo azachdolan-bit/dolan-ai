@@ -10,10 +10,10 @@
 ## From branch to live
 
 1. Work on a new branch. One theme per pull request. Bundle small changes into one pull request so the daily build count lasts.
-2. Before calling it ready: merge main into the branch, keep one file list for the service worker, set a fresh cache id, check syntax, rebuild, run the full test suite when a shared file changed, push.
+2. Before calling it ready: merge main into the branch, keep one file list for the service worker, set a fresh cache id, check syntax, rebuild, run the full test suite when a shared file changed, push. A change in one section has broken another.
 3. Open the pull request with its preview link and the before and after screenshots. Ask.
-4. Merge only at the user's word. "Merge" covers that pull request. "Merge all when done" covers the ones it names.
-5. Check the deployment on main reached Ready. Then run `live_check.py <live address> --expect <the new cache id or commit>`.
+4. Merge only at the user's word. "Merge" covers that pull request. "Merge all when done" covers the ones it names. When the tool you work in blocks a merge the user already asked for, put one choice per pull request in front of the user: merge and ship, or hold for review.
+5. Say when the build started and about how long this app's builds take. Check the deployment on main reached Ready. Then run `live_check.py <live address> --expect <the new cache id or commit>`.
 6. Tell the user in plain words: what changed, that saved data was not touched, and to close and reopen the app once.
 7. Copy changed source, tests, and build notes to the project's shared folder when other work depends on them, and tell that work.
 

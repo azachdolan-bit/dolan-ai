@@ -42,7 +42,8 @@ def files_of(paths):
 
 
 def strip_theme_blocks(css):
-    """Blank out :root, [data-theme], .dark, .light and prefers-color-scheme blocks, keeping line numbers."""
+    """Blank out :root, [data-theme], .dark, .light, prefers-color-scheme, and @font-face blocks, keeping line numbers."""
+    css = re.sub(r"@font-face\s*\{[^}]*\}", lambda m: re.sub(r"[^\n]", " ", m.group(0)), css)
     out = list(css)
     for m in re.finditer(r"(?:@media[^{]*prefers-color-scheme[^{]*\{|(?:^|[},;]\s*)(?::root|html|\[data-theme[^\]]*\]|\.dark|\.light|\.theme-[\w-]+)[^{,]*\{)", css, re.M):
         start, depth, i = m.end(), 1, m.end()

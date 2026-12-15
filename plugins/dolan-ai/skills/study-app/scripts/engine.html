@@ -11,6 +11,7 @@ __LABEL_META__
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+/*__FONT_FACE__*/
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f7f5f1, #161718);
@@ -89,6 +90,22 @@ h2 { font: 700 22px/1.25 var(--fd); margin: 8px 0 12px; }
 .bit { position: fixed; top: -12px; width: 8px; height: 14px; border-radius: 2px; background: var(--theme); animation: fall 1.4s ease-in forwards; z-index: 10; }
 .bit:nth-child(3n) { background: var(--ok); } .bit:nth-child(3n+1) { background: var(--gold); }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+#swipe { touch-action: pan-y; }
+.pic { margin: 0 0 14px; }
+.pic img { display: block; max-width: 100%; max-height: 260px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border-radius: 8px; }
+.pic figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: center; }
+.nopic { display: grid; place-items: center; min-height: 72px; margin: 0 0 14px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 15px; }
+ul.group { margin: 0 0 14px; padding-left: 20px; } ul.group li { margin: 10px 0; }
+ul.group .why { display: block; font-size: 15px; color: var(--muted); }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.vs div { background: var(--soft); border-radius: 8px; padding: 12px; font-size: 15px; } .vs b { display: block; margin-bottom: 4px; }
+.sortitem { font: 600 20px/1.35 var(--fb); text-align: center; padding: 22px 16px; }
+.timer { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 15px; } .timer .prog { flex: 1; margin: 0; }
+.find { width: 100%; min-height: 48px; padding: 10px 14px; margin: 0 0 12px; font: 400 17px/1.3 var(--fb); background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gallery .opt { margin: 0; text-align: center; } .gallery img { display: block; max-width: 100%; height: 96px; width: auto; margin: 0 auto 8px; object-fit: contain; }
+.gallery .nopic { margin: 0 0 8px; min-height: 96px; }
+[hidden] { display: none !important; }
 ul.miss { padding-left: 18px; } ul.miss li { margin: 8px 0; }
 footer { margin-top: 28px; }
 </style>
@@ -102,7 +119,7 @@ const C = JSON.parse(document.getElementById("content").textContent);
 const KEY = C.slug + ".v1";
 const DAYS = [0, 1, 3, 7, 21, 60];
 const DAY = 86400000;
-const blank = () => ({ v: 1, at: 0, seen: {}, items: {}, units: {}, final: { passed: false, at: 0 }, last: null, prefs: { theme: "system", sound: true }, medals: 0 });
+const blank = () => ({ v: 1, at: 0, seen: {}, items: {}, units: {}, speed: {}, final: { passed: false, at: 0 }, last: null, prefs: { theme: "system", sound: true }, medals: 0 });
 function mergeState(a, b) {
   const out = blank();
   for (const k of ["seen"]) out[k] = Object.assign({}, a[k], b[k]);
@@ -113,6 +130,7 @@ function mergeState(a, b) {
       out[k][id] = !x ? y : !y ? x : ((x.at || 0) >= (y.at || 0) ? x : y);
     }
   }
+  for (const k of new Set([...Object.keys(a.speed || {}), ...Object.keys(b.speed || {})])) out.speed[k] = Math.max((a.speed || {})[k] || 0, (b.speed || {})[k] || 0);
   const newer = (a.at || 0) >= (b.at || 0) ? a : b;
   out.final = ((a.final || {}).at || 0) >= ((b.final || {}).at || 0) ? a.final : b.final;
   out.last = newer.last; out.prefs = newer.prefs || out.prefs; out.medals = Math.max(a.medals || 0, b.medals || 0);
@@ -129,6 +147,51 @@ const ALL = C.units.flatMap((u) => u.drills.map((d) => Object.assign({ unit: u.i
 const ITEM = Object.fromEntries(ALL.map((d) => [d.id, d]));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const app = document.getElementById("app");
+const PICS = Object.fromEntries((C.pictures || []).map((p) => [p.id, p]));
+function pic(id, quiz) {
+  const p = PICS[id]; if (!p) return "";
+  if (!p.src) return `<p class="nopic">No image available</p>`;
+  return `<figure class="pic"><img src="${esc(p.src)}" alt="${quiz ? "Picture for this question" : esc(p.name)}"><figcaption>Credit: ${esc(p.credit)}</figcaption></figure>`;
+}
+function cardBody(c) {
+  return pic(c.picture) + `<p class="body">${esc(c.body)}</p>`
+    + (c.list ? `<ul class="group">${c.list.map((i) => `<li><b>${esc(i.item)}</b>${i.why ? `<span class="why">${esc(i.why)}</span>` : ""}</li>`).join("")}</ul>` : "")
+    + (c.compare ? `<div class="vs">${["left", "right"].map((k) => `<div><b>${esc(c.compare[k].name)}</b>${esc(c.compare[k].text)}</div>`).join("")}</div>` : "")
+    + (c.as_of ? `<span class="chip">As of ${esc(c.as_of)}</span>` : "") + `<p class="src">${esc(c.where || "")}</p>`;
+}
+
+// A swipe turns a card. A scroll never does: the direction is settled in the first 12 pixels, and only a clear sideways swipe counts.
+function swipe(el, next, prev) {
+  let s = null;
+  el.addEventListener("pointerdown", (e) => { s = { id: e.pointerId, x: e.clientX, y: e.clientY, dir: "" }; });
+  el.addEventListener("pointermove", (e) => {
+    if (!s || e.pointerId !== s.id || s.dir) return;
+    const dx = Math.abs(e.clientX - s.x), dy = Math.abs(e.clientY - s.y);
+    if (Math.max(dx, dy) >= 12) s.dir = dx > dy ? "x" : "y";
+  });
+  el.addEventListener("pointercancel", () => { s = null; });
+  el.addEventListener("pointerup", (e) => {
+    if (!s || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y, dir = s.dir; s = null;
+    if (dir !== "x" || Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if (dx < 0) next(); else prev();
+  });
+}
+
+// One clock at a time, for a speed drill or a timed final check
+let TICK = null;
+function stopClock() { if (TICK) clearInterval(TICK); TICK = null; }
+function clock(until, total, done) {
+  stopClock();
+  const step = () => {
+    const left = Math.max(0, until - Date.now()), bar = document.getElementById("clockbar"), n = document.getElementById("clock");
+    if (bar) bar.style.width = (left / total) * 100 + "%";
+    if (n) n.textContent = left > 90000 ? Math.ceil(left / 60000) + " minutes left" : Math.ceil(left / 1000) + " seconds left";
+    if (!left) { stopClock(); done(); }
+  };
+  TICK = setInterval(step, 100); step();
+}
+const timer = () => `<div class="timer" aria-live="off"><div class="prog"><i id="clockbar"></i></div><span id="clock"></span></div>`;
 
 // Theme and sound
 function applyTheme() { const t = S.prefs.theme; if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
@@ -164,6 +227,8 @@ function rank() {
 function due() { const now = Date.now(); return ALL.filter((d) => { const s = S.items[d.id]; return s && s.due <= now && (s.wrong > 0 || s.box < DAYS.length - 1); }); }
 function unitLine(u) {
   const seen = u.cards.filter((c) => S.seen[c.id]).length, us = S.units[u.id] || {};
+  const fresh = u.cards.length - seen;
+  if (us.best != null && fresh) return `${fresh} new ${fresh === 1 ? "card" : "cards"} to read, best quiz ${us.best} of ${u.drills.length}`;
   return us.best != null ? `${seen} of ${u.cards.length} cards, best quiz ${us.best} of ${u.drills.length}` : `${seen} of ${u.cards.length} cards read`;
 }
 
@@ -182,7 +247,8 @@ function render() {
   const animate = h !== current;
   current = h;
   applyTheme();
-  ({ "": home, units, learn, drill, results, review, final: finalCheck, progress, settings }[screen] || home)(arg, animate);
+  if (screen !== "run" && screen !== "drill") stopClock();
+  ({ "": home, units, learn, drill, results, review, final: finalCheck, progress, settings, speed, run, ran, browse, look, read }[screen] || home)(arg, animate);
 }
 app.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
@@ -204,33 +270,62 @@ function home(_, animate) {
 function units(_, animate) {
   const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
   shell(`<h2>Units</h2>` + C.units.map((u, i) => `<button class="rowcard" data-act="learn:${u.id}"><span class="cico">${i + 1}</span><span><span class="t">${esc(u.title)}</span><span class="s">${esc(u.line || "")}</span><span class="s">${unitLine(u)}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`).join("")
-    + `<button class="rowcard" data-act="nav:final" ${allDone ? "" : 'aria-disabled="true"'}><span class="cico">F</span><span><span class="t">Final check</span><span class="s">${allDone ? "Questions from every unit" : "Opens when every unit has a quiz score"}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
-    <button class="btn ghost" data-act="nav:">Home</button>`, animate);
+    + `<button class="rowcard" data-act="nav:final" ${allDone ? "" : 'aria-disabled="true"'}><span class="cico">F</span><span><span class="t">Final check</span><span class="s">${allDone ? "Questions from every unit" : "Opens when every unit has a quiz score"}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`
+    + (SPEED.length ? menuRow("speed", "S", "Speed drills", "Sprint and Waves, for facts to know cold") : "")
+    + menuRow("browse", "B", "Browse", "Look anything up, with no questions")
+    + `<button class="btn ghost" data-act="nav:">Home</button>`, animate);
 }
+const menuRow = (to, icon, t, s) => `<button class="rowcard" data-act="nav:${to}"><span class="cico">${icon}</span><span><span class="t">${t}</span><span class="s">${s}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`;
 
 // Learn
 let L = { unit: null, i: 0 };
+// After every fourth card, a quick recap: one of the last four cards with its key phrase taken out.
+function recapFor(u, i) {
+  if ((i + 1) % 4) return null;
+  const low = (s) => s.toLowerCase(), near = u.cards.slice(i - 3, i + 1);
+  for (const c of [near[1], near[2], near[0], near[3]]) {
+    if (c.key.length > c.body.length * 0.6) continue;
+    const others = [...new Set(near.filter((x) => x !== c && !low(c.body).includes(low(x.key)) && !low(x.key).includes(low(c.key))).map((x) => x.key))];
+    if (others.length < 2) continue;
+    const at = low(c.body).indexOf(low(c.key));
+    const opts = mixed([c.key, ...others]);
+    return { gap: c.body.slice(0, at) + "_____" + c.body.slice(at + c.key.length), opts, answer: opts.indexOf(c.key), picked: null };
+  }
+  return null;
+}
+function learnNext(u) { return L.i === u.cards.length - 1 ? ["quiz:" + u.id, "Quiz me on this set"] : ["next", "Next"]; }
 function learn(uid, animate) {
   const u = U[uid]; if (!u) return go("#/units");
   if (L.unit !== uid) L = { unit: uid, i: 0 };
   const c = u.cards[L.i];
   S.seen[c.id] = 1; S.last = { screen: "learn", unit: uid }; save();
-  const last = L.i === u.cards.length - 1;
-  shell(`<div class="meta"><span>${esc(u.title)}</span><span>Card ${L.i + 1} of ${u.cards.length}</span></div>
-    <div class="bars">${u.cards.map((_, k) => `<i class="${k <= L.i ? "on" : ""}"></i>`).join("")}</div>
-    <div class="card" id="swipe"><p class="body">${esc(c.body)}</p>${c.as_of ? `<span class="chip">As of ${esc(c.as_of)}</span>` : ""}<p class="src">${esc(c.where || "")}</p></div>
-    <button class="btn" data-act="${last ? "quiz:" + uid : "next"}">${last ? "Quiz me on this set" : "Next"}</button>
+  let main = learnNext(u);
+  const head = `<div class="meta"><span>${esc(u.title)}</span><span>Card ${L.i + 1} of ${u.cards.length}</span></div>
+    <div class="bars">${u.cards.map((_, k) => `<i class="${k <= L.i ? "on" : ""}"></i>`).join("")}</div>`;
+  if (L.recap) {
+    const r = L.recap;
+    return shell(`${head}<p class="small">Quick recap. Fill the gap.</p><h2 id="gap">${esc(r.gap)}</h2>${r.opts.map((o, k) => `<button class="opt ${r.picked == null ? "" : k === r.answer ? "right" : k === r.picked ? "wrong" : ""}" data-act="rec:${k}">${esc(o)}</button>`).join("")}
+      ${r.picked == null ? "" : `<button class="btn" data-act="${main[0]}">${main[1]}</button>`}<button class="btn ghost" data-act="back">Back to the card</button>`, animate);
+  }
+  if (recapFor(u, L.i)) main = ["recap", "Quick recap"];
+  shell(`${head}
+    <div class="card" id="swipe">${cardBody(c)}</div>
+    <button class="btn" data-act="${main[0]}">${main[1]}</button>
     <div class="row2"><button class="btn soft" data-act="prev" ${L.i ? "" : "disabled"}>Back</button><button class="btn soft" data-act="nav:units">Units</button></div>`, animate);
-  const el = document.getElementById("swipe"); let x0 = null;
-  el.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
-  el.addEventListener("pointerup", (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (dx < -40 && !last) ACTS.next(); else if (dx > 40 && L.i) ACTS.prev(); });
+  swipe(document.getElementById("swipe"), () => { if (main[0] === "next" || main[0] === "recap") ACTS[main[0]](); }, () => { if (L.i) ACTS.prev(); });
 }
 
 // Drill
 let D = null;
 function startDrill(list, title, kind, uid) {
   D = { list, title, kind, unit: uid, i: 0, right: 0, run: 0, miss: [], done: false, state: {} };
+  stopClock();
+  if (kind === "final" && C.final && C.final.minutes) { D.total = C.final.minutes * 60000; D.until = Date.now() + D.total; }
   go("#/drill/" + (uid || kind));
+}
+function timeUp() {
+  for (const d of D.list.slice(D.state.result ? D.i + 1 : D.i)) D.miss.push(d.id);
+  D.late = true; go("#/results");
 }
 function drill(_, animate) {
   if (!D) return go("#/units");
@@ -239,7 +334,7 @@ function drill(_, animate) {
   let body = "";
   if (d.type === "choice" || d.type === "fill") {
     const q = d.type === "fill" ? esc(d.text).replace("___", "<b>_____</b>") : esc(d.prompt);
-    body = `<h2>${q}</h2>` + d.options.map((o, k) => {
+    body = pic(d.picture, true) + `<h2>${q}</h2>` + d.options.map((o, k) => {
       const st = D.state.picked == null ? "" : k === d.answer ? "right" : k === D.state.picked ? "wrong" : "";
       return `<button class="opt ${st}" data-act="pick:${k}" data-k="${k}">${esc(o)}</button>`;
     }).join("");
@@ -250,20 +345,29 @@ function drill(_, animate) {
     const L2 = d.pairs.map((p, k) => `<button class="opt ${st.done.includes(k) ? "right" : st.left === k ? "pick" : ""}" data-act="ml:${k}" data-k="${k}" ${st.done.includes(k) ? "disabled" : ""}>${esc(p[0])}</button>`).join("");
     const R2 = st.order.map((k) => `<button class="opt ${st.done.includes(k) ? "right" : ""}" data-act="mr:${k}" data-k="${k}" ${st.done.includes(k) ? "disabled" : ""}>${esc(d.pairs[k][1])}</button>`).join("");
     body = `<h2>${esc(d.prompt)}</h2><p class="small">Tap an item on the left, then its match on the right.</p><div class="cols"><div>${L2}</div><div>${R2}</div></div>`;
+  } else if (d.type === "sort") {
+    const st = D.state;
+    st.order = st.order || shuffle(d.items.map((_, k) => k), true);
+    st.at = st.at || 0;
+    const note = st.note && !st.result ? `<div class="fb" role="status">${esc(st.note)}</div>` : "";
+    body = `<h2>${esc(d.prompt)}</h2>` + (st.at < d.items.length ? `<p class="small">Item ${st.at + 1} of ${d.items.length}. Tap the group it belongs in.</p><div class="card sortitem">${esc(d.items[st.order[st.at]][0])}</div>`
+      + d.bins.map((b, k) => `<button class="opt" data-act="bin:${k}">${esc(b)}</button>`).join("") : "") + note;
   } else if (d.type === "order") {
     const st = D.state;
     st.order = st.order || shuffle(d.steps.map((_, k) => k), true);
     st.next = st.next || 0;
     body = `<h2>${esc(d.prompt)}</h2><p class="small">Tap the steps in order.</p>` + st.order.map((k) => `<button class="opt ${k < st.next ? "right" : ""}" data-act="ord:${k}" data-k="${k}" ${k < st.next ? "disabled" : ""}>${k < st.next ? k + 1 + ". " : ""}${esc(d.steps[k])}</button>`).join("");
   }
-  const fb = D.state.result ? `<div class="fb" role="status"><b>${D.state.result === "right" ? "Right." : "Not quite."}</b> ${D.state.result === "right" ? "" : esc(answerText(d))}
+  const fb = D.state.result ? `<div class="fb" role="status"><b>${D.state.result === "right" ? "Right." : "Not quite."}</b> ${D.state.result === "right" ? "" : esc(answerText(d))}${d.why ? ` ${esc(d.why)}` : ""}
       <blockquote>${esc(d.quotes.map((q) => q.text).join(" "))}</blockquote><p class="src">${esc(d.where || "")}</p></div>
       <button class="btn" data-act="adv">${D.i === D.list.length - 1 ? "See results" : "Next question"}</button>` : "";
   shell(`<div class="meta"><span>${esc(D.title)}</span><span>Round ${round} of ${rounds}, question ${(D.i % 5) + 1} of ${Math.min(5, D.list.length - (round - 1) * 5)}</span></div>
-    <div class="bars">${D.list.map((_, k) => `<i class="${k < D.i || (k === D.i && D.state.result) ? "on" : ""}"></i>`).join("")}</div>${body}${fb}`, animate);
+    <div class="bars">${D.list.map((_, k) => `<i class="${k < D.i || (k === D.i && D.state.result) ? "on" : ""}"></i>`).join("")}</div>${D.until ? timer() : ""}${body}${fb}`, animate);
+  if (D.until && !D.done) clock(D.until, D.total, timeUp);
 }
 function answerText(d) {
   if (d.type === "choice" || d.type === "fill") return "The answer is: " + d.options[d.answer] + ".";
+  if (d.type === "sort") return d.bins.map((b, k) => `${b}: ${d.items.filter((i) => i[1] === k).map((i) => i[0]).join(", ")}.`).join(" ");
   if (d.type === "order") return "The order is: " + d.steps.join(", then ") + ".";
   return "The pairs are: " + d.pairs.map((p) => p[0] + " with " + p[1]).join("; ") + ".";
 }
@@ -308,7 +412,7 @@ function results(_, animate) {
   const nxt = D.kind === "unit" && idx >= 0 && idx < C.units.length - 1 ? C.units[idx + 1] : null;
   const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
   const main = nxt ? [`learn:${nxt.id}`, `Next: ${nxt.title}`] : allDone && D.kind !== "final" ? ["nav:final", "Final check"] : ["again", "Go again"];
-  shell(`<h2>${esc(D.title)}</h2><p class="big">${D.right} of ${n}</p><p class="lead">${D.kind === "final" ? (S.final.passed ? "Final check passed. " + esc(rank()) + "." : "Pass with 80 percent to reach " + esc(C.ranks[2]) + ".") : "right on the first try"}</p>
+  shell(`<h2>${esc(D.title)}</h2><p class="big">${D.right} of ${n}</p><p class="lead">${D.late ? "Time ran out. " : ""}${D.kind === "final" ? (S.final.passed ? "Final check passed. " + esc(rank()) + "." : "Pass with 80 percent to reach " + esc(C.ranks[2]) + ".") : "right on the first try"}</p>
     <button class="btn" data-act="${main[0]}">${esc(main[1])}</button>
     <div class="row2"><button class="btn soft" data-act="again">Try again</button><button class="btn soft" data-act="misses" ${D.miss.length ? "" : "disabled"}>Practice misses</button></div>
     ${D.miss.length ? `<h2>Misses</h2><ul class="miss">${D.miss.map((id) => `<li>${esc(ITEM[id].prompt || ITEM[id].text)}<br><span class="small">${esc(answerText(ITEM[id]))}</span></li>`).join("")}</ul>` : ""}
@@ -333,6 +437,92 @@ function progress(_, animate) {
       return `<div class="card" style="margin:8px 0"><b>${esc(u.title)}</b><div class="prog"><i style="width:${Math.round(k / t * 100)}%"></i></div><span class="small">${unitLine(u)}</span></div>`; }).join("")
     + `<p class="small">${esc(C.ranks[0])} at 20 percent, ${esc(C.ranks[1])} at 60 percent, ${esc(C.ranks[2])} at 100 percent with the final check passed.</p><button class="btn" data-act="nav:">Home</button>`, animate);
 }
+// Speed drills. A unit's items open once its cards are read, so nothing is drilled before it is taught.
+const SPEED = ALL.filter((d) => d.speed);
+const SPRINT = 90;
+let scope = "all", Q = null;
+const readUnit = (id) => U[id].cards.every((c) => S.seen[c.id]);
+const speedList = () => SPEED.filter((d) => readUnit(d.unit) && (scope === "all" || d.unit === scope));
+const mixed = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const waveSeconds = (w) => Math.max(3, 11 - w);
+function speed(_, animate) {
+  const open = C.units.filter((u) => SPEED.some((d) => d.unit === u.id) && readUnit(u.id));
+  if (!open.length) return shell(`<h2>Speed drills</h2><p class="lead">They open when you have read every card in a unit.</p><button class="btn" data-act="nav:units">Units</button>`, animate);
+  if (scope !== "all" && !open.some((u) => u.id === scope)) scope = "all";
+  const best = (m) => S.speed[m + ":" + scope] ? `Best: ${S.speed[m + ":" + scope]}.` : "No score yet.";
+  shell(`<h2>Speed drills</h2>${[["all", "Everything you have read"], ...open.map((u) => [u.id, u.title])].map(([k, t]) => `<button class="opt ${scope === k ? "pick" : ""}" data-act="scope:${k}" aria-pressed="${scope === k}">${esc(t)}</button>`).join("")}
+    <button class="btn" data-act="race:sprint">Sprint</button><p class="small">As many as you can in ${SPRINT} seconds. ${best("sprint")}</p>
+    <button class="btn soft" data-act="race:waves">Waves</button><p class="small">The clock shortens every five questions, and three misses end it. ${best("waves")}</p>
+    <button class="btn ghost" data-act="nav:units">Units</button>`, animate);
+}
+function deal() {
+  if (!Q.pile.length) { Q.pile = mixed(speedList()); if (Q.pile.length > 1 && Q.d && Q.pile[0].id === Q.d.id) Q.pile.push(Q.pile.shift()); }
+  Q.d = Q.pile.shift(); Q.opts = mixed(Q.d.options.map((_, k) => k)); Q.picked = null; Q.shown = false;
+  Q.wave = Math.floor(Q.asked / 5) + 1;
+  if (Q.mode === "waves") { Q.total = waveSeconds(Q.wave) * 1000; Q.until = Date.now() + Q.total; }
+}
+function run(_, animate) {
+  if (!Q || Q.over) return go("#/speed");
+  const d = Q.d;
+  shell(`<div class="meta"><span>${Q.mode === "sprint" ? "Sprint" : "Wave " + Q.wave}</span><span>${Q.score} right${Q.mode === "waves" ? `, ${Q.miss.length} of 3 misses` : ""}</span></div>${timer()}
+    ${pic(d.picture, true)}<h2>${d.type === "fill" ? esc(d.text).replace("___", "<b>_____</b>") : esc(d.prompt)}</h2>
+    ${Q.opts.map((k) => `<button class="opt ${!Q.shown ? "" : k === d.answer ? "right" : k === Q.picked ? "wrong" : ""}" data-act="hit:${k}">${esc(d.options[k])}</button>`).join("")}
+    <button class="btn ghost" data-act="stop">Stop</button>`, animate);
+  if (Q.mode === "sprint" || !Q.shown) clock(Q.until, Q.total, () => (Q.mode === "sprint" ? endRun() : hit(null))); else stopClock();
+}
+function hit(k) {
+  if (!Q || Q.over) return;
+  if (Q.shown) return nextHit();
+  const right = k === Q.d.answer;
+  Q.picked = k; Q.shown = true; Q.asked++;
+  if (right) Q.score++; else Q.miss.push(Q.d.id);
+  tone(right ? "right" : "wrong");
+  render();
+  const turn = Q.asked, mine = Q;
+  setTimeout(() => { if (Q === mine && !Q.over && Q.shown && Q.asked === turn) nextHit(); }, right ? 350 : 1400);
+}
+function nextHit() { if (Q.mode === "waves" && Q.miss.length >= 3) return endRun(); deal(); render(); }
+function endRun() {
+  if (!Q || Q.over) return;
+  Q.over = true; stopClock();
+  const k = Q.mode + ":" + Q.scope; Q.record = Q.score > (S.speed[k] || 0);
+  S.speed[k] = Math.max(S.speed[k] || 0, Q.score); save();
+  if (location.hash === "#/run") go("#/ran");
+}
+function ran(_, animate) {
+  if (!Q) return go("#/speed");
+  const misses = [...new Set(Q.miss)];
+  shell(`<h2>${Q.mode === "sprint" ? "Sprint" : "Waves"}</h2><p class="big">${Q.score} right</p><p class="lead">${Q.record ? "That is a new best." : `Your best is ${S.speed[Q.mode + ":" + Q.scope] || 0}.`}</p>
+    <button class="btn" data-act="race:${Q.mode}">Go again</button>
+    <div class="row2"><button class="btn soft" data-act="race:${Q.mode === "sprint" ? "waves" : "sprint"}">${Q.mode === "sprint" ? "Try Waves" : "Try Sprint"}</button><button class="btn soft" data-act="slow" ${misses.length ? "" : "disabled"}>Practice misses</button></div>
+    ${misses.length ? `<h2>Misses</h2><ul class="miss">${misses.map((id) => `<li>${esc(ITEM[id].prompt || ITEM[id].text)}<br><span class="small">${esc(answerText(ITEM[id]))}</span></li>`).join("")}</ul>` : ""}
+    <button class="btn ghost" data-act="nav:units">Units</button>`, animate);
+}
+
+// Browse: everything in the app, with names showing and no questions
+const CARD = Object.fromEntries(C.units.flatMap((u) => u.cards.map((c) => [c.id, c])));
+const up = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function browse(_, animate) {
+  const hay = (s) => esc(s.toLowerCase());
+  shell(`<h2>Browse</h2><input class="find" id="find" type="search" placeholder="Search" aria-label="Search everything in the app">
+    <div class="gallery">${(C.pictures || []).map((p) => `<button class="opt" data-act="look:${p.id}" data-hay="${hay(p.name)}">${p.src ? `<img src="${esc(p.src)}" alt="">` : `<span class="nopic">No image available</span>`}${esc(p.name)}</button>`).join("")}</div>
+    ${C.units.map((u) => u.cards.map((c) => `<button class="rowcard" data-act="read:${c.id}" data-hay="${hay(u.title + " " + c.body + " " + (c.list || []).map((i) => i.item).join(" "))}"><span><span class="t">${esc(up(c.key))}</span><span class="s">${esc(u.title)}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`).join("")).join("")}
+    <p class="lead" id="nohit" hidden>Nothing here matches that.</p><button class="btn ghost" data-act="nav:units">Units</button>`, animate);
+  document.getElementById("find").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase(); let n = 0;
+    for (const b of app.querySelectorAll("[data-hay]")) { b.hidden = !b.dataset.hay.includes(q); n += b.hidden ? 0 : 1; }
+    document.getElementById("nohit").hidden = n > 0;
+  });
+}
+function look(id, animate) {
+  const p = PICS[id]; if (!p) return go("#/browse");
+  const cs = Object.values(CARD).filter((c) => c.picture === id);
+  shell(`<h2>${esc(p.name)}</h2>${pic(id)}${cs.map((c) => `<div class="card" style="margin:8px 0">${cardBody(Object.assign({}, c, { picture: null }))}</div>`).join("")}<button class="btn" data-act="nav:browse">Back to Browse</button>`, animate);
+}
+function read(id, animate) {
+  const c = CARD[id]; if (!c) return go("#/browse");
+  shell(`<h2>${esc(up(c.key))}</h2><div class="card">${cardBody(c)}</div><button class="btn" data-act="nav:browse">Back to Browse</button>`, animate);
+}
 let armed = false;
 function settings(_, animate) {
   const t = S.prefs.theme;
@@ -356,8 +546,18 @@ const ACTS = {
     go("#/units");
   },
   learn: (uid) => { L = { unit: uid, i: 0 }; go("#/learn/" + uid); },
-  next: () => { L.i++; current = ""; render(); },
-  prev: () => { L.i = Math.max(0, L.i - 1); current = ""; render(); },
+  recap: () => { L.recap = recapFor(U[L.unit], L.i); current = ""; render(); },
+  rec: (k) => { if (L.recap.picked != null) return ACTS[learnNext(U[L.unit])[0].split(":")[0]](L.unit); L.recap.picked = Number(k); tone(Number(k) === L.recap.answer ? "right" : "wrong"); render(); },
+  back: () => { L.recap = null; current = ""; render(); },
+  scope: (k) => { scope = k; render(); },
+  race: (mode) => { Q = { mode, scope, pile: [], d: null, asked: 0, score: 0, miss: [], over: false }; if (mode === "sprint") { Q.total = SPRINT * 1000; Q.until = Date.now() + Q.total; } deal(); go("#/run"); },
+  hit: (k) => hit(Number(k)),
+  stop: () => endRun(),
+  slow: () => startDrill([...new Set(Q.miss)].map((id) => ITEM[id]), "Practice misses", "misses", null),
+  look: (id) => go("#/look/" + id),
+  read: (id) => go("#/read/" + id),
+  next: () => { L.recap = null; L.i++; current = ""; render(); },
+  prev: () => { L.recap = null; L.i = Math.max(0, L.i - 1); current = ""; render(); },
   quiz: (uid) => startDrill(ALL.filter((d) => d.unit === uid), U[uid].title, "unit", uid),
   pick: (k) => { if (D.state.picked != null) return ACTS.adv(); D.state.picked = Number(k); finish(Number(k) === D.list[D.i].answer); },
   ml: (k) => { if (D.state.result) return ACTS.adv(); D.state.left = Number(k); render(); },
@@ -366,6 +566,16 @@ const ACTS = {
     if (Number(k) === st.left) { st.done.push(st.left); tone("right"); } else { st.slip = true; tone("wrong"); }
     st.left = null;
     if (st.done.length === D.list[D.i].pairs.length) finish(!st.slip); else render();
+  },
+  bin: (k) => {
+    const st = D.state, d = D.list[D.i]; if (st.result) return ACTS.adv();
+    const [item, right] = d.items[st.order[st.at]], ok = Number(k) === right;
+    const home = U[d.unit].cards.find((c) => c.group && c.group.toLowerCase() === d.bins[right].toLowerCase());
+    const line = home && home.list.find((i) => i.item.toLowerCase() === item.toLowerCase());
+    st.note = `${ok ? "Right." : "Not quite."} "${up(item)}" belongs under ${d.bins[right]}.${line && line.why ? " " + line.why : ""}`;
+    if (!ok) st.slip = true;
+    if (++st.at === d.items.length) return finish(!st.slip);
+    tone(ok ? "right" : "wrong"); render();
   },
   ord: (k) => {
     const st = D.state; if (st.result) return ACTS.adv();
