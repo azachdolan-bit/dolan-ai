@@ -1,14 +1,11 @@
 ---
 name: capture-source
 description: >
-  Turns a source into clean, complete text saved on disk before anything is built from it: an
-  online interactive lesson or guide, a handout PDF or Word file, a slide deck, or photos of a card,
-  sheet, or page. Use when the user says "capture this", "pull the text out of", "transcribe
-  this", "save this lesson", "get this handout into the folder", "here are photos of", or
-  attaches source material a study product, letter, or brief will be built from. Every capture
-  is saved in the same session and checked for completeness.
+  Use when the user says "capture this", "pull the text out of", "transcribe this", "save this lesson", "here
+  are photos of", or attaches material a product will be built from. Turns a lesson, file, book, or photos into
+  clean, complete text on disk, with who owns it and what sharing it allows.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Capture source
@@ -24,12 +21,14 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 1. `Overrides/capture-source.md` in the working folder, if it exists: the user's way wins. Say in one line what it changed.
 2. Search `INDEX.md` for an existing capture of this source before writing one (standard 11). Name each one found and its origin and ask which to use.
 3. Read the AI policy line in the rules file (standards 6 and 13). Ask whether the user is permitted to put this school, employer, or publisher material into an AI service. Stop if the rules file or the user says it is not permitted.
-4. Ask which topic folder the capture belongs in. Suggest `03 Study/<topic>/` for coursework only.
+4. Record the rights in the source facts: who owns it, its date or edition, and what sharing it allows (public domain, a government work, an open license, a reprint permission, or private use only). A product someone will share is built only on a source whose rights allow it. Put a source that needs permission on an ask first list for the user.
+5. Ask which topic folder the capture belongs in. Suggest `03 Study/<topic>/` for coursework only.
 
 ## Rules that never bend
 
 - **Save it the same session (standard 1).** Write the capture to `00 Inbox`, then move it with `python _build/save_product.py <file> <topic folder> --move`. Never write straight into a topic folder, or beside an original in Reference or `00 Inbox`. Name the saved path in the reply.
 - **Never gap fill.** If the source is thin, say so and offer to get the real document. Do not pad from general knowledge.
+- **A source that cannot be reached is listed, never remembered.** Give the user one list: each document, why it could not be reached, its link, and the folder to save it in.
 - **Expand everything before you copy.** Open every tab, accordion, click to reveal panel, hotspot, and lazy loaded chapter.
 - **Verbatim over tidy.** Keep the source's numbering, labels, units, and marginalia. Note where the source is wrong. Do not fix it in the capture.
 - **Mark uncertainty.** `[illegible]`, `[cut off]`, `[handwritten: ...]`. Never guess at a number.
@@ -65,8 +64,13 @@ If the user has a browser connector and directs its use, the same steps apply.
 3. Add a `## Chapter N: <title>` or `## Section N: <title>` heading for each of the source's own headings, in order. Add the TEXT ONLY line and a `### Figures` block per chapter.
 4. Tables: transcribe every table in full, in order. Do not summarize a table.
 5. Figures and flow charts: describe the structure in text (boxes and arrows as steps) and note the figure number.
-6. Run the check. A capture with no `## ` headings fails. Pass `--single` only for a one page source.
-7. Save through `save_product.py --move` to the topic folder.
+6. **A book or a scanned file: check its text layer before anything is built on it.** Compare five pages spread through the file against the rendered pages, and record what is found under `Text layer:` in the source facts:
+   - the page rule: how far the printed page number sits from the file's page number, where it changes, roman numbered front matter, and missing blank pages
+   - dropped letter pairs (fi, fl) and scanning misspellings
+   - captions, credit lines, and running headers glued into paragraphs
+   Mark each page in the capture with a line `<!-- page 12 -->`, using the printed number. Leave a misspelling as it is and note it.
+7. Run the check. A capture with no `## ` headings fails. Pass `--single` only for a one page source.
+8. Save through `save_product.py --move` to the topic folder.
 
 ## C. Photos of a card, sheet, or page
 
