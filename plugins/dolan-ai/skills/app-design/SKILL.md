@@ -1,16 +1,11 @@
 ---
 name: app-design
 description: >
-  Applies the app design standard to any phone app screen: one question per screen with the answer first, every
-  action a large filled button, one home for each thing, the same buttons and menus on every screen, the fewest taps
-  to retry or move on, plain full sentences, light and dark from the start, real images in their true proportions.
-  Sets the look by app kind (a calm tool app with no rewards, or a study or game app with rounds, ranks, and
-  celebration), takes colors and type from the user's own overrides, and checks every changed screen by script and in
-  screenshots at two phone sizes before anyone sees it. Use when the user says "design this screen", "clean up the
-  app", "make it look professional", "it's too busy", "it's confusing", "restyle", "make everything uniform", or asks
-  for a review of how an app looks.
+  Use when the user says "design this screen", "clean up the app", "make it look professional", "it's too busy",
+  "it's confusing", "restyle", or "make everything uniform". Applies one design standard to a tool, study, or
+  game app and checks every changed screen by script and in screenshots at two phone sizes.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # App design
@@ -34,6 +29,8 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 |---|---|---|
 | **Tool app** | money, chores, schedules, a shared list, records | Calm. No badges, streaks, challenges, praise cards, or confetti. Status colors only on status |
 | **Study or game app** | learning from a source, practice, a quiz game, a puzzle | Short rounds with checkpoints, a celebration on every five in a row, ranks that show progress, achievements, head to head play with a group code |
+
+Three rules change with the kind, and only these three. In a tool app: no rewards, a display face is welcome for titles and big numbers, and private shared records may need a sign-in. In a study or game app: rewards are part of the design, one licensed sans family carries text, headings, and numbers, and there is no sign-in. The user's override wins on the typeface in both.
 
 Name the kind in the plan. `design_check.py --kind tool` fails a reward in a tool app.
 
@@ -61,21 +58,22 @@ Name the kind in the plan. `design_check.py --kind tool` fails a reward in a too
 - Anything a person can add, they can change and delete from the same row. Delete asks first. A one tap change to shared data asks first.
 - An important choice is never folded away and never gets a silent default. Ask once with the options in view.
 - Every tap registers: a slightly moving tap still counts, and a tap during the pause after an answer moves on.
+- Scrolling never turns a card or a page. Settle a gesture's direction in its first few pixels. Only a clear sideways swipe, or the button, moves on. Set `touch-action: pan-y` on anything swiped sideways, or the phone's browser takes the gesture and the swipe does nothing.
 - Forms open as sheets that close on swipe down and on the back button.
 
 **Look**
 - One button system, one menu row style (icon badge, title, short line, chevron), one chip style, on every screen.
 - Every color and size is a theme variable. Light and dark from the start. Code never names a font or a color outside the theme.
 - Status colors (on track, close, over) mean status only, stay the same in every theme, and never color a button, a link, or a loading bar.
-- A licensed typeface bundled with the app, so it works offline. A display face for titles and big numbers, a plain face for the rest, unless the override says otherwise.
+- A licensed typeface bundled with the app, so it works offline. In a tool app, a display face for titles and big numbers and a plain face for the rest. In a study or game app, one sans family. The override wins.
 - Text at least 13px outside charts. Tap targets at least 44 by 44.
-- Drawn icons, no emoji. Real images from a public domain or licensed source, in their true proportions, never redrawn or stretched.
+- Drawn icons, no emoji. Real images from a public domain or licensed source, in their true proportions, never redrawn or stretched, each with its credit. With no reliable picture, the words "No image available".
 - Gentle sound if any: a quiet tap, a soft chime for right, a soft low tone for wrong. New screens slide in. The same screen redrawing after an answer does not animate. Respect reduced motion.
 
 **Words**
 - Plain, full sentences in the register of the app's subject. No short choppy lines, no exclamation marks, no chirpy lines, nothing that sounds generated.
 - A label means what its number is. Show the total, not only the progress.
-- The user's word for a thing, the same word on every screen.
+- The user's word for a thing, the same word on every screen. The user's section names, word for word. Regrouping sections never changes a saved key.
 - A brand new empty app shows one "Nothing here yet" card with ways to start, not rows of zeros.
 
 `references/standard.md` holds each rule's reason, the study or game rules in full, and the sources.

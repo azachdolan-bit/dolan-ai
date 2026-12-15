@@ -59,6 +59,10 @@ res.append(("code operators are not read as exclamation marks", check(js_ok).ret
 streak = variant("streak", "index.html", "<p class=\"muted\">", "<p class=\"muted\">Your streak: 4 meetings. ")
 res.append(("a streak in a tool app fails", check(streak, "--kind", "tool").returncode == 1))
 res.append(("a streak in a study app passes", check(streak, "--kind", "study").returncode == 0))
+face = variant("face", None, None, None, ("face.css", '@font-face {\n  font-family: "AppText";\n  src: url("fonts/text.woff2") format("woff2");\n}\n'))
+res.append(("a bundled typeface declared in @font-face passes", check(face, "--kind", "study").returncode == 0))
+hard = variant("hardfont", None, None, None, ("face.css", '.x { font-family: "AppText"; }\n'))
+res.append(("a font named outside a variable still fails", check(hard, "--kind", "study").returncode == 1))
 okmark = variant("okmark", "app.css", ".muted { color: var(--muted); font-size: 14px; }", ".axis { font-size: 11px; } /* design-ok: graph axis label */\n.muted { color: var(--muted); font-size: 14px; }")
 r = check(okmark)
 res.append(("a design-ok line is skipped and listed", r.returncode == 0 and "SKIP" in r.stdout and "graph axis label" in r.stdout))
@@ -115,7 +119,9 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/a
                     ("one home", "one home for each thing"), ("large filled button", "actions are filled buttons"), ("never folded", "no folded choice"),
                     ("light and dark", "light and dark"), ("44 by 44", "tap target size"), ("13px", "text size"), ("design_check.py", "runs the static gate"),
                     ("screens.mjs", "runs the screenshots"), ("--before", "compares with before"), ("NOT RUN", "says plainly when screens did not run"),
-                    ("design-ok", "explains the skip marker"), ("Gotchas", "carries gotchas"), ("app-build", "points to the build loop")):
+                    ("design-ok", "explains the skip marker"), ("Gotchas", "carries gotchas"), ("app-build", "points to the build loop"),
+                    ("Scrolling never turns a card", "scroll never turns a card"), ("touch-action: pan-y", "names the touch setting"),
+                    ("only these three", "scopes what changes by app kind"), ("No image available", "says when there is no picture")):
     res.append((label, need in txt))
 res.append(("cites WCAG and Apple", "WCAG" in txt and "Apple" in txt))
 res.append(("standard reference ships", os.path.exists(os.path.join(SK, "references", "standard.md"))))

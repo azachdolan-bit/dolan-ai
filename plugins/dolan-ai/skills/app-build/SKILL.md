@@ -1,15 +1,11 @@
 ---
 name: app-build
 description: >
-  Runs the plan, approve, build, check, and ship loop for a phone app the user builds by describing it: a written
-  plan first, each real choice on a decision with a recommendation, one theme per pull request, a test against the
-  exact case the user reported, a merge only at the user's word, and a check that the live site actually changed.
-  Picks one default setup by need (an installable web app with no sign-in, or accounts and a database only when
-  private data needs them), keeps secrets and live data safe, and writes the app's own rules file and build notes.
-  Use when the user says "build me an app", "start an app", "add a feature", "fix this bug in my app", "change the
-  database", "merge it", "ship it", "is it live", or "why does my app still look the same".
+  Use when the user says "build me an app", "start an app", "add a feature", "fix this bug in my app", "change
+  the database", "merge it", "ship it", "is it live", or "why does my app still look the same". Runs the plan,
+  approve, build, check, and ship loop for a phone app, with merges only at the user's word.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # App build
@@ -48,7 +44,7 @@ App build:
 - [ ] 5. Run it in demo mode. Before and after screenshots at two phone sizes, light and dark (app-design, screens.mjs)
 - [ ] 6. Test the fix against the exact case the user reported, with their numbers and their screen. Add that case to the test data
 - [ ] 7. Database change: test database first, then live, before the merge, each at the user's OK. The column goes live before the code that reads it
-- [ ] 8. python3 <this skill's folder>/scripts/repo_check.py <repo> exits 0. The full test suite passes when the change touches a shared file
+- [ ] 8. python3 <this skill's folder>/scripts/repo_check.py <repo> exits 0. The full test suite passes when the change touches a shared file. A fix in code that several sections share or copy is made in every copy and tested in every section
 - [ ] 9. Open the pull request with its preview link. Merge only at the user's word
 - [ ] 10. python3 <this skill's folder>/scripts/live_check.py <live address> --expect <build marker> says LIVE. Report live only then
 - [ ] 11. Explain in plain words what changed, what the user must do by hand, and that saved data was not touched
@@ -61,10 +57,11 @@ Before the pull request: tests, type check, lint, and build pass, and the change
 
 The user's word is needed, every time, for:
 
-- **A merge.** "Merge" covers that pull request. "Merge all when done" covers the pull requests it names and no others.
+- **A merge.** "Merge" covers that pull request. "Merge all when done", in the user's own words, covers the pull requests it names and no others. When the question goes to the user as a choice to tap, ask once per pull request (merge and ship, or hold for review), never one choice for several.
 - **The live database.** Each change, test database first.
 - **A manual or production deploy**, including redeploying a checked preview when the host's daily limit refused the build.
 - **AI over personal data.** Never by default. An exception is approved by the user, written in the repository's CLAUDE.md with its date and exact limits, and has a test that proves the limit holds.
+- **A personal detail sent to an outside service** (a name, an email, a profile link a site asks a script to give). Offer the least personal option first.
 - **Fixes from a review.** A security review or a walkthrough reports first and changes nothing until the user picks the fixes.
 
 A reversible step (a branch, a draft pull request, a screenshot run, a test run) needs no gate. Do it and say so.
@@ -77,6 +74,8 @@ One default, chosen by need. Do not offer a menu. Details, file layouts, and the
 |---|---|
 | One person's progress, or a small group joined by a code, and no private records | **Installable web app.** Plain files, a manifest, a service worker for offline use, hosted from a GitHub repository that deploys on every merge. A hidden random id per phone and a short PIN to restore. A small serverless function and a free key value store only for shared scores |
 | Private records shared between named people (money, health, schedules) | **Accounts app.** A web framework with server code, a hosted database with row security, sign-in by emailed code, sign-ups closed to all but allowed emails |
+
+A study or game app takes the first setup, with no sign-in. Its learning rules, content checks, and template are in `study-app`. Emailed sign-in belongs to private records shared between named people.
 
 Both setups: phone first, installed from the browser to the Home Screen, no app store and no install files. Demo mode built first, so every screen runs on sample data with no keys. One data interface with a sample version and a real version. Works with no signal. Each feature in its own module behind a thin hook into the shared shell.
 
@@ -97,7 +96,7 @@ Both setups: phone first, installed from the browser to the Home Screen, no app 
 - **A merge is not a deploy.** The host's free plan caps deployments per day. A refused build means the merge never went live. Check the deployment on the main branch after every merge, then run `live_check.py`.
 - **A note is not the database.** Check the live database itself before relying on a change.
 - **Merge main into the branch and rebuild before calling a pull request ready.** Parallel pull requests that each rebuild the app collide on the service worker's cache id. Keep one file list and set a fresh cache id.
-- **Tell the user to close and reopen the app once** after an update, so the phone picks up the new version.
+- **Say when the build started and about how long it takes.** A slow build reads as a failed one. Then tell the user to close and reopen the app once, so the phone picks up the new version.
 
 ## Gotchas
 
@@ -105,7 +104,9 @@ Both setups: phone first, installed from the browser to the Home Screen, no app 
 - A missing column is a server error. The database change goes live before the code that uses it.
 - Never re-link an outside account to fix a login when the service limits links. Use its repair flow.
 - Never regenerate a key that phones are subscribed with (push notification keys). Every phone would subscribe again.
-- Parallel helper runs burn the user's usage window fast. Say the expected cost before a long run and keep helpers few.
+- Parallel helper runs burn the user's usage window fast. Ten at once have used a five hour window in 15 minutes. Say the expected cost first, run helpers in waves of four to six, save each result to disk, and say plainly when work pauses and when it resumes.
+- Code copied between sections carries the same bug. Find every copy, fix them together, and test each section, not only the one reported.
+- A rebuild can drop content with no error. When something has gone missing once, make the build fail if it is missing again.
 - Framework versions move faster than training data. Read the installed version's own docs before using an unfamiliar call.
 - Generated data files are never edited by hand. Change the generator and rerun it.
 
