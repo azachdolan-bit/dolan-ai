@@ -75,7 +75,7 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/a
                     ("Simulated use", "simulated use"), ("Play-through", "play-through"), ("Replay", "replay"), ("seed", "sealed seed"),
                     ("no-app twin", "no-app twin"), ("findings_check.py", "runs the findings gate"), ("--prior", "replay against prior"),
                     ("screens.mjs", "uses the phone shots"), ("usage", "says the usage cost"), ("save_product.py", "save gate"),
-                    ("Never score satisfaction", "no invented ratings"), ("app-build", "fixes go through app-build")):
+                    ("Never score satisfaction", "no invented ratings"), ("real touch scrolls", "tests swipes with real touches"), ("app-build", "fixes go through app-build")):
     res.append((label, need in txt))
 res.append(("simulated use reference ships", os.path.exists(os.path.join(SK, "references", "simulated-use.md"))))
 res.append(("no em or en dashes in SKILL.md", "—" not in txt and "–" not in txt))

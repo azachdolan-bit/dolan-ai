@@ -90,6 +90,73 @@ res.append(("with --prior, an id moved to another unit fails", r.returncode == 1
 res.append(("with --prior, the same spec passes", run(GATE, SPEC, "--source-dir", IN, "--prior", SPEC).returncode == 0))
 res.append(("a missing source folder is a usage error", run(GATE, SPEC, "--source-dir", os.path.join(T, "none")).returncode == 2))
 
+# 1b. Sort drills, list cards, why lines, side by side panels, speed items, and pictures
+BROWNS = [{"source": "guide", "text": "Browns are dry materials such as fallen leaves, straw, and shredded paper."}]
+GREENS = [{"source": "guide", "text": "Greens are moist materials such as fruit scraps, vegetable peels, and fresh grass clippings."}]
+
+
+def fill_out(d):
+    """The golden spec with every optional part in use."""
+    b, k = unit(d, "build"), unit(d, "keep")
+    b["cards"] += [
+        {"id": "build.c6", "key": "dry materials", "group": "Browns", "body": "Browns are dry materials.", "quotes": BROWNS,
+         "list": [{"item": "fallen leaves", "why": "Fallen leaves are dry."}, {"item": "straw", "why": "Straw is dry."}, {"item": "shredded paper"}]},
+        {"id": "build.c7", "key": "moist materials", "group": "Greens", "body": "Greens are moist materials.", "quotes": GREENS,
+         "list": [{"item": "fruit scraps", "why": "Fruit scraps are moist."}, {"item": "vegetable peels"}, {"item": "fresh grass clippings"}]},
+        {"id": "build.c8", "key": "Browns are dry", "body": "Browns are dry and greens are moist.", "quotes": BROWNS + GREENS,
+         "compare": {"left": {"name": "Browns", "text": "Dry materials such as straw."}, "right": {"name": "Greens", "text": "Moist materials such as fruit scraps."}}}]
+    b["drills"].append({"id": "build.s1", "type": "sort", "prompt": "Is each one a brown or a green?", "bins": ["Browns", "Greens"],
+                        "items": [["fallen leaves", 0], ["fruit scraps", 1], ["straw", 0], ["fresh grass clippings", 1], ["shredded paper", 0]], "quotes": BROWNS + GREENS})
+    d["pictures"] = [{"id": "garden-fork", "name": "Garden fork", "file": "garden-fork.png", "author": "Drawn for this test", "license": "The user's own work", "checked": "15 Dec 26, by eye"},
+                     {"id": "sponge", "name": "Wrung out sponge", "none": "no freely licensed photo was found"}]
+    item(d, "keep.c1")["picture"] = "garden-fork"
+    item(d, "build.c5")["picture"] = "sponge"
+    k["drills"].append({"id": "keep.p1", "type": "choice", "picture": "garden-fork", "prompt": "Which tool is this?", "options": ["A leaf rake", "A garden fork", "A flat shovel, for digging"], "answer": 1,
+                        "quote": {"source": "guide", "text": "Turn the pile every two weeks with a garden fork."}})
+    item(d, "keep.q2")["why"] = "Browns go in when the pile smells like ammonia."
+    for x in ("build.q1", "build.q3", "build.f1", "keep.q1", "keep.q2", "keep.q3", "keep.f1"):
+        item(d, x)["speed"] = True
+    d["final"] = {"per_unit": 2, "minutes": 5}
+
+
+FULL = variant("full", fill_out)
+full = json.load(open(FULL, encoding="utf-8"))
+r = run(GATE, FULL, "--source-dir", IN, "--table")
+res.append(("a spec with every optional part passes", r.returncode == 0 and "-> 0 problems" in r.stdout))
+res.append(("--table lists pictures, speed items, and list items with no why", all(w in r.stdout for w in ("speed items: 7", "No image available", "Drawn for this test", "build.c6 (shredded paper)"))))
+pic0 = lambda d: d["pictures"][0]
+bad2 = {
+    "a sort drill with no card for a group": (lambda d: item(d, "build.c7").pop("group"), "no card in this unit lists what belongs in 'Greens'"),
+    "a sort item its card does not list": (lambda d: item(d, "build.c6").update(list=item(d, "build.c6")["list"][:2]), "not on the 'Browns' card's list"),
+    "a sort item not in its quotes": (lambda d: item(d, "build.s1")["items"].append(["coffee filters", 0]), "'coffee filters' not found in its quotes"),
+    "a sort group with nothing in it": (lambda d: item(d, "build.s1")["bins"].append("Neither"), "nothing belongs in 'Neither'"),
+    "a sort drill that opens the unit": (lambda d: unit(d, "build")["drills"].insert(0, unit(d, "build")["drills"].pop()), "cannot open the unit"),
+    "a list item not in its quotes": (lambda d: item(d, "build.c6")["list"].append({"item": "sawdust"}), "list item 'sawdust' not found"),
+    "a why the source does not give": (lambda d: item(d, "build.c6")["list"][0].update(why="Leaves hold carbon that microbes burn for energy."), "says more than its quotes carry"),
+    "a why line on a drill the source does not give": (lambda d: item(d, "keep.q2").update(why="Ammonia means nitrogen is escaping into the air."), "the why line says more"),
+    "a side by side panel the source does not give": (lambda d: item(d, "build.c8")["compare"]["right"].update(text="Nitrogen rich kitchen waste heats quickly."), "the Greens side says more"),
+    "a side by side panel with one side": (lambda d: item(d, "build.c8")["compare"].pop("left"), "a left and a right"),
+    "a match pair no card teaches": (lambda d: (item(d, "keep.m1")["pairs"].append(["in the spring", "garden beds"]), item(d, "keep.m1")["quotes"].append({"source": "guide", "text": "Spread finished compost two inches deep over garden beds in the spring"})), "is not taught in this unit's cards"),
+    "an order step no card teaches": (lambda d: unit(d, "keep")["drills"].append({"id": "keep.o9", "type": "order", "prompt": "Order these.", "steps": ["Spread finished compost", "over garden beds", "mix it into potting soil"], "quote": {"source": "guide", "text": "Spread finished compost two inches deep over garden beds in the spring, or mix it into potting soil at one part compost to three parts soil."}}), "is not taught in this unit's cards"),
+    "five speed items": (lambda d: [item(d, x).pop("speed") for x in ("build.q1", "build.q3")], "at least 6"),
+    "a speed item that is a match": (lambda d: item(d, "keep.m1").update(speed=True), "only a choice or fill"),
+    "a speed item too long to read at speed": (lambda d: item(d, "build.q1").update(prompt="Think about the whole pile, from the ground up, and say about how many parts browns should go with every one part greens?"), "too long for a speed item"),
+    "a picture not on disk": (lambda d: pic0(d).update(file="rake.png"), "rake.png is not in"),
+    "a picture outside the topic folder": (lambda d: pic0(d).update(file="../cases.json"), "is not in"),
+    "a picture that is not a picture": (lambda d: pic0(d).update(file="compost-guide.md"), "not a PNG"),
+    "a picture with no author": (lambda d: pic0(d).pop("author"), "no author"),
+    "a picture with no open license": (lambda d: pic0(d).update(license="All rights reserved"), "license line"),
+    "a picture nobody checked": (lambda d: pic0(d).pop("checked"), "no checked line"),
+    "a missing picture with no reason": (lambda d: d["pictures"][1].pop("none"), "why there is no picture"),
+    "a card that names a pictured thing and shows none": (lambda d: item(d, "keep.c1").pop("picture"), "names Garden fork"),
+    "a picture id that is not listed": (lambda d: item(d, "keep.c2").update(picture="rake"), "not in the pictures list"),
+    "a picture question that names its picture": (lambda d: item(d, "keep.p1").update(prompt="Is this garden fork used to turn the pile?"), "names what is in the picture"),
+    "a final check of zero minutes": (lambda d: d["final"].update(minutes=0), "1 to 60"),
+}
+for i, (label, (fn, word)) in enumerate(bad2.items()):
+    r = run(GATE, variant(f"f{i}", fn, full), "--source-dir", IN)
+    res.append((f"{label} fails and is named", r.returncode == 1 and word in r.stdout))
+
 # 2. The build
 out = os.path.join(T, "built")
 r = run(BUILD, SPEC, "--source-dir", IN, "--out", out, "--label")
@@ -112,6 +179,28 @@ res.append(("the build refuses a spec that fails the gate", r2.returncode == 1 a
 r3 = run(BUILD, variant("b-change", lambda d: item(d, "keep.q1").update(prompt="How often do you turn the pile?")), "--source-dir", IN, "--out", os.path.join(T, "changed"))
 m2 = re.search(r"cache id (\S+)", r3.stdout)
 res.append(("a content change gives a fresh cache id", m and m2 and m2.group(1) != m.group(1)))
+fout = os.path.join(T, "full-built")
+r = run(BUILD, FULL, "--source-dir", IN, "--out", fout)
+fapp = os.path.join(fout, "compost")
+sw = open(os.path.join(fapp, "sw.js"), encoding="utf-8").read() if os.path.exists(os.path.join(fapp, "sw.js")) else ""
+res.append(("pictures ship inside the app and are cached for offline use", os.path.isfile(os.path.join(fapp, "img", "garden-fork.png")) and "img/garden-fork.png" in sw))
+fpg = open(os.path.join(fapp, "index.html"), encoding="utf-8").read() if os.path.exists(os.path.join(fapp, "index.html")) else ""
+wheres = [w.split("; ") for w in re.findall(r'"where": ?"([^"]+)"', fpg)]
+res.append(("no card prints the same page reference twice", len(wheres) > 10 and all(len(w) == len(set(w)) for w in wheres)))
+face = os.path.join(T, "face")
+os.makedirs(face)
+open(os.path.join(face, "text.woff2"), "wb").write(b"wOF2test")
+r = run(BUILD, SPEC, "--source-dir", IN, "--out", os.path.join(T, "noface"), "--font", face)
+res.append(("a typeface with no license file is refused", r.returncode == 1 and "no license file" in r.stdout and not os.path.exists(os.path.join(T, "noface"))))
+open(os.path.join(face, "OFL.txt"), "w").write("SIL Open Font License")
+r = run(BUILD, SPEC, "--source-dir", IN, "--out", os.path.join(T, "face-built"), "--font", face)
+fb = os.path.join(T, "face-built", "compost")
+fpage = open(os.path.join(fb, "index.html"), encoding="utf-8").read() if r.returncode == 0 else ""
+res.append(("a typeface ships inside the app with its license", "@font-face" in fpage and '--fb: "AppText"' in fpage and os.path.isfile(os.path.join(fb, "fonts", "text.woff2")) and os.path.isfile(os.path.join(fb, "fonts", "LICENSE.txt")) and "fonts/text.woff2" in open(os.path.join(fb, "sw.js")).read()))
+m3 = re.search(r"cache id (\S+)", r.stdout)
+res.append(("a new typeface gives a fresh cache id", m and m3 and m3.group(1) != m.group(1)))
+for label, folder in (("with pictures and sorting", fapp), ("with a bundled typeface", fb)):
+    res.append((f"the build {label} passes app-design's static gate", subprocess.run([sys.executable, os.path.join(SK, "..", "app-design", "scripts", "design_check.py"), folder, "--kind", "study"], capture_output=True, text=True).returncode == 0))
 dz = os.path.join(T, "repo-check")
 shutil.copytree(app, dz)
 res.append(("the build passes app-design's static gate as a study app",
@@ -135,6 +224,24 @@ if node and os.path.exists(PLAY) and os.path.isdir(app):
         res.append(("the golden app plays through", r.returncode == 0 and "-> PASS" in r.stdout))
         names = sorted(os.path.basename(p) for p in glob.glob(os.path.join(shots, "*.png")))
         res.append(("shots in light and dark", any("light" in n for n in names) and len([n for n in names if "dark" in n]) >= 5))
+        r = play(fapp, FULL, "--shots", os.path.join(T, "shots-full"))
+        res.append(("the app with sorting, speed drills, pictures, and a timed final plays through", r.returncode == 0 and "-> PASS" in r.stdout))
+        res.append(("recaps are played between cards", re.search(r"[1-9]\d* recaps played", r.stdout) is not None))
+        if r.returncode:
+            print(r.stdout)
+        fh = open(os.path.join(fapp, "index.html"), encoding="utf-8").read()
+
+        def breaks(name, old, new, word):
+            d2 = os.path.join(T, "x-" + name)
+            shutil.copytree(fapp, d2)
+            open(os.path.join(d2, "index.html"), "w", encoding="utf-8").write(fh.replace(old, new))
+            q = play(d2, FULL)
+            return fh.count(old) == 1 and q.returncode == 1 and word in q.stdout
+        res.append(("a page where a scroll turns the card fails", breaks("scroll", 'if (dir !== "x" || Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;', "if (Math.abs(dx) < 40) return;", "a scroll that starts sideways keeps the card")))
+        res.append(("a page where a swipe does nothing fails", breaks("swipe", "if (dx < 0) next(); else prev();", "", "sideways swipe turns the card")))
+        res.append(("a page with a stretched picture fails", breaks("stretch", "width: auto; height: auto; margin: 0 auto;", "width: 100%; height: 260px; object-position: 0 0; margin: 0 auto;", "proportions")))
+        res.append(("a page where Waves never ends fails", breaks("waves", "Q.miss.length >= 3", "Q.miss.length >= 99", "three misses end Waves")))
+        res.append(("a page that loses the best speed score fails", breaks("speed", "S.speed[k] = Math.max(S.speed[k] || 0, Q.score); save();", "", "best Waves score")))
         stale = os.path.join(T, "stale")
         shutil.copytree(app, stale)
         res.append(("a page built from a different spec fails", play(stale, variant("p-diff", lambda d: item(d, "keep.q1").update(answer=2, options=["Every day", "Once a season, in the spring", "Every two weeks"]))).returncode == 1))
@@ -167,9 +274,15 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/s
                     ("build_app.py", "builds"), ("playtest.mjs", "plays it through"), ("NOT RUN", "says plainly when not played"),
                     ("design_check.py", "runs the design gate"), ("visual-reviewer", "runs the visual reviewer"),
                     ("source-fidelity-reviewer", "runs the fidelity reviewer"), ("save_product.py", "save gate"), ("app-build", "ships through app-build"),
-                    ("Label assisted work", "labeling rule"), ("gaps", "lists gaps")):
+                    ("Label assisted work", "labeling rule"), ("gaps", "lists gaps"),
+                    ("learning-design.md", "points to the learning design"), ("No image available", "says when there is no picture"),
+                    ("cannot be reached is never replaced from memory", "never fills an unreachable source from memory"),
+                    ("sourced, dated, and owned", "figures carry an owner and a date"), ("real touch scrolls", "plays real touch scrolls"),
+                    ("section names word for word", "keeps the user's section names"), ("waves of four to six", "paces helpers"),
+                    ("one right answer", "reviewer checks each question is fair")):
     res.append((label, need in txt))
 res.append(("cites the research", all(n in txt for n in ("Roediger", "Cepeda", "Haladyna"))))
+res.append(("learning design reference ships", os.path.exists(os.path.join(SK, "references", "learning-design.md"))))
 res.append(("content reference ships", os.path.exists(os.path.join(SK, "references", "content.md"))))
 eng = open(os.path.join(SC, "engine.html"), encoding="utf-8").read() if os.path.exists(os.path.join(SC, "engine.html")) else ""
 res.append(("the engine carries no content", "__CONTENT__" in eng and '"units":[' not in eng))

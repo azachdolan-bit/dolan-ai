@@ -4,9 +4,9 @@ Skills, blind reviewers, and a lessons loop for students and working professiona
 
 > **Disclaimer.** A personal project. Not a product of Anthropic or of any employer, school, or other organization, and not endorsed by any of them. Provided as is under the Apache License 2.0, without warranty and without liability. Everything it produces is a draft that you verify and are accountable for. No legal, medical, financial, or tax advice. Follow your school's and your employer's policy on AI tools. Read the full [DISCLAIMER](plugins/dolan-ai/DISCLAIMER.md) before you install.
 
-## Status
+## Tools
 
-Under construction. Nothing here is released. The first block holds the foundation:
+Start with the foundation:
 
 | Tool | What it does |
 |---|---|
@@ -28,7 +28,7 @@ For people who build phone apps by describing them to Claude:
 | `app-build` | The plan, approve, build, check, and ship loop: one default setup by need, a merge only at your word, and a check that the live site actually changed |
 | `app-design` | One question per screen, large filled buttons, one home for each thing, light and dark, checked by script and in phone screenshots |
 | `app-walkthrough-test` | Page pass, persona walkthrough, simulated use, play-through, and replay, review only, with a findings file a script checks |
-| `study-app` | An installable offline study game from a captured source, every card and answer quoted word for word and verified before the build |
+| `study-app` | An installable offline study game from a captured source: learn cards, hands on and speed drills, credited photos, and review, with every card and answer quoted word for word and verified before the build |
 
 `screens.mjs` and `playtest.mjs` need Node, the `playwright-core` package, and a Chrome or Edge browser.
 

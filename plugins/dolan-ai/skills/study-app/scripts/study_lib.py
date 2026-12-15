@@ -6,7 +6,13 @@ import re
 
 CARD_MAX = 330
 QUOTE_MIN = 12
-DRILL_TYPES = {"choice", "fill", "match", "order"}
+LIST_ITEM_MAX = 90
+LIST_WHY_MAX = 160
+SPEED_ANSWER_MAX = 40
+SPEED_PROMPT_MAX = 110
+SPEED_MIN = 6
+PICTURE_MAX = 500_000
+DRILL_TYPES = {"choice", "fill", "match", "order", "sort"}
 OPEN_RIGHTS = ("public domain", "u.s. government work", "united states government work", "creative commons", "cc by",
                "cc0", "reprint permitted", "permission granted", "the user's own")
 PAGE_MARK = re.compile(r"^\s*(?:<!--\s*page\s+([\w.-]+)\s*-->|\[page\s+([\w.-]+)\]|\f)\s*$", re.I | re.M)
@@ -116,6 +122,62 @@ def covered(needles, haystack_words):
     return [w for w in needles if stem(w) not in hs]
 
 
+def card_text(c):
+    """Everything a card teaches: its body, its nested list, and its side by side panel."""
+    out = [c.get("body", "")]
+    for it in c.get("list") or []:
+        out += [it.get("item", ""), it.get("why", "")]
+    for side in (c.get("compare") or {}).values():
+        out += [side.get("name", ""), side.get("text", "")]
+    return " ".join(out)
+
+
+def image_kind(path):
+    """The picture's real type from its first bytes, or None."""
+    head = open(path, "rb").read(512)
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "webp"
+    if b"<svg" in head:
+        return "svg"
+    return None
+
+
+def check_pictures(spec, source_dir):
+    """Every thing studied has a checked photo with its credit, or says why there is none."""
+    probs, pics = [], {}
+    for p in spec.get("pictures") or []:
+        pid = p.get("id")
+        if not pid or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(pid)) or not str(p.get("name", "")).strip():
+            probs.append(f"picture {pid or '?'}: needs a name and an id of lower case letters, digits, and hyphens")
+            continue
+        if pid in pics:
+            probs.append(f"picture {pid}: id used twice")
+        pics[pid] = p
+        if not p.get("file"):
+            if not str(p.get("none", "")).strip():
+                probs.append(f"picture {pid}: no file, and no line under none saying why there is no picture")
+            continue
+        path = os.path.realpath(os.path.join(source_dir, p["file"]))
+        if not path.startswith(os.path.realpath(source_dir) + os.sep) or not os.path.isfile(path):
+            probs.append(f"picture {pid}: {p['file']} is not in {source_dir}")
+            continue
+        if not image_kind(path):
+            probs.append(f"picture {pid}: {p['file']} is not a PNG, JPEG, WebP, or SVG picture")
+        if os.path.getsize(path) > PICTURE_MAX:
+            probs.append(f"picture {pid}: {os.path.getsize(path) // 1000} KB, limit {PICTURE_MAX // 1000} KB (compress it, keep its proportions)")
+        if not str(p.get("author", "")).strip():
+            probs.append(f"picture {pid}: no author")
+        if not any(r in str(p.get("license", "")).lower() for r in OPEN_RIGHTS):
+            probs.append(f"picture {pid}: the license line does not show the picture may be used")
+        if not str(p.get("checked", "")).strip():
+            probs.append(f"picture {pid}: no checked line (who looked at it, and when, to confirm it is the right type)")
+    return probs, pics
+
+
 def check(spec, source_dir, prior=None, shared=None):
     """Return (problems, located) where located maps an item id to its quote locators."""
     probs, located, ids = [], {}, {}
@@ -136,6 +198,14 @@ def check(spec, source_dir, prior=None, shared=None):
             probs.append(f"source {key}: no date (the edition or the date it was read)")
         if (shared if shared is not None else spec.get("shared")) and not any(r in str(s.get("rights", "")).lower() for r in OPEN_RIGHTS):
             probs.append(f"source {key}: the app is marked shared and the rights line does not show the source may be shared")
+    pic_probs, pics = check_pictures(spec, source_dir)
+    probs += pic_probs
+    minutes = (spec.get("final") or {}).get("minutes")
+    if minutes is not None and (isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or not 1 <= minutes <= 60):
+        probs.append("final: minutes is a number from 1 to 60")
+    speed = [d for u in spec.get("units") or [] for d in u.get("drills") or [] if d.get("speed")]
+    if speed and len(speed) < SPEED_MIN:
+        probs.append(f"{len(speed)} speed items, at least {SPEED_MIN} (a speed drill that repeats at once is not recall)")
     if not spec.get("title"):
         probs.append("no title")
     units = spec.get("units") or []
@@ -151,10 +221,11 @@ def check(spec, source_dir, prior=None, shared=None):
             probs.append(f"unit {uid}: {len(cards)} learn cards, at least 3 (learn first)")
         if sum(1 for d in drills if d.get("type") in ("choice", "fill")) < 3:
             probs.append(f"unit {uid}: fewer than 3 choice or fill items")
-        if not any(d.get("type") in ("match", "order", "fill") for d in drills):
-            probs.append(f"unit {uid}: nothing hands on (add a match, order, or fill drill)")
-        body_words = [w for c in cards for w in words(c.get("body", ""))]
-        body_nums = {n for c in cards for n in numbers(c.get("body", ""))}
+        if not any(d.get("type") in ("match", "order", "fill", "sort") for d in drills):
+            probs.append(f"unit {uid}: nothing hands on (add a match, order, fill, or sort drill)")
+        body_words = [w for c in cards for w in words(card_text(c))]
+        body_nums = {n for c in cards for n in numbers(card_text(c))}
+        groups = {norm(c["group"]): {norm(i.get("item", "")) for i in c.get("list") or []} for c in cards if c.get("group")}
         slots = []
         for kind, x in [("card", c) for c in cards] + [("drill", d) for d in drills]:
             xid = x.get("id")
@@ -186,6 +257,20 @@ def check(spec, source_dir, prior=None, shared=None):
                 qtext += " " + t
             located[xid] = locs
             qwords, qnums = words(qtext), set(numbers(qtext))
+
+            def carried(label, text):
+                for n in numbers(text):
+                    if n not in qnums:
+                        probs.append(f"{xid}: number {n} in {label} is not in its quotes")
+                miss = covered(content(text), qwords)
+                if qs and len(miss) > max(1, len(content(text)) // 4):
+                    probs.append(f"{xid}: {label} says more than its quotes carry ({', '.join(miss[:6])})")
+
+            pic = x.get("picture")
+            if pic and pic not in pics:
+                probs.append(f"{xid}: picture '{pic}' is not in the pictures list")
+            if x.get("why"):
+                carried("the why line", x["why"])
             if kind == "card":
                 body = x.get("body", "")
                 if len(body) > CARD_MAX:
@@ -201,11 +286,47 @@ def check(spec, source_dir, prior=None, shared=None):
                 miss = covered(content(body), qwords)
                 if qs and len(miss) > max(2, len(content(body)) // 4):
                     probs.append(f"{xid}: card says more than its quotes carry ({', '.join(miss[:6])})")
+                if not pic:
+                    for pid, p in pics.items():
+                        if re.search(rf"(?<!\w){re.escape(norm(p['name']))}(?!\w)", norm(card_text(x))):
+                            probs.append(f"{xid}: names {p['name']} and has no picture line (add \"picture\": \"{pid}\")")
+                lst = x.get("list")
+                if x.get("group") and not lst:
+                    probs.append(f"{xid}: group '{x['group']}' with no list of what belongs in it")
+                if lst is not None:
+                    if not 2 <= len(lst) <= 8:
+                        probs.append(f"{xid}: {len(lst)} list items, use 2 to 8")
+                    for it in lst:
+                        name, why = it.get("item", ""), it.get("why", "")
+                        if not name or norm(name) not in norm(qtext):
+                            probs.append(f"{xid}: list item '{name[:40]}' not found in its quotes")
+                        if len(name) > LIST_ITEM_MAX or len(why) > LIST_WHY_MAX:
+                            probs.append(f"{xid}: list item '{name[:40]}' is too long (item {LIST_ITEM_MAX}, why {LIST_WHY_MAX} characters)")
+                        if why:
+                            carried(f"the why under '{name[:40]}'", why)
+                cmp_ = x.get("compare")
+                if cmp_ is not None:
+                    if set(cmp_) != {"left", "right"} or any(not s.get("name") or not s.get("text") for s in cmp_.values()):
+                        probs.append(f"{xid}: compare needs a left and a right, each with a name and a text")
+                    else:
+                        for s in cmp_.values():
+                            carried(f"the {s['name']} side", s["text"])
                 continue
             t = x.get("type")
             if t not in DRILL_TYPES:
                 probs.append(f"{xid}: type '{t}', one of {sorted(DRILL_TYPES)}")
                 continue
+            if pic and pic in pics:
+                if not pics[pic].get("file"):
+                    probs.append(f"{xid}: a picture question on '{pic}', which has no picture")
+                if norm(pics[pic]["name"]) in norm(x.get("prompt", "")):
+                    probs.append(f"{xid}: the prompt names what is in the picture")
+            if x.get("speed"):
+                if t not in ("choice", "fill"):
+                    probs.append(f"{xid}: only a choice or fill item can be a speed item")
+                elif x.get("options") and isinstance(x.get("answer"), int) and 0 <= x["answer"] < len(x["options"]):
+                    if len(x["options"][x["answer"]]) > SPEED_ANSWER_MAX or len(x.get("prompt") or x.get("text") or "") > SPEED_PROMPT_MAX:
+                        probs.append(f"{xid}: too long for a speed item (question {SPEED_PROMPT_MAX}, answer {SPEED_ANSWER_MAX} characters)")
             if t in ("choice", "fill"):
                 opts, a = x.get("options") or [], x.get("answer")
                 if not 3 <= len(opts) <= 4:
@@ -243,6 +364,33 @@ def check(spec, source_dir, prior=None, shared=None):
                 for p in pairs:
                     if len(p) != 2 or any(norm(s) not in norm(qtext) for s in p):
                         probs.append(f"{xid}: pair {p} not found in its quotes")
+                    elif len(covered(content(" ".join(p)), body_words)) > len(content(" ".join(p))) // 2:
+                        probs.append(f"{xid}: pair {p} is not taught in this unit's cards (learn first)")
+            elif t == "sort":
+                bins, its = x.get("bins") or [], x.get("items") or []
+                if not 2 <= len(bins) <= 4 or len({norm(b) for b in bins}) < len(bins):
+                    probs.append(f"{xid}: {len(bins)} groups, use 2 to 4 different ones")
+                if not 4 <= len(its) <= 12:
+                    probs.append(f"{xid}: {len(its)} items to sort, use 4 to 12")
+                if drills and drills[0] is x:
+                    probs.append(f"{xid}: a sort drill cannot open the unit's drills (put an easier drill first)")
+                if any(len(i) != 2 or not isinstance(i[1], int) or not 0 <= i[1] < len(bins) for i in its):
+                    probs.append(f"{xid}: each item is its text and the number of its group, counted from 0")
+                    continue
+                if len({norm(i[0]) for i in its}) < len(its):
+                    probs.append(f"{xid}: an item appears twice")
+                for k, b in enumerate(bins):
+                    if not any(i[1] == k for i in its):
+                        probs.append(f"{xid}: nothing belongs in '{b}'")
+                    if norm(b) not in groups:
+                        probs.append(f"{xid}: no card in this unit lists what belongs in '{b}' (add a card with that group and a list)")
+                        continue
+                    for i in its:
+                        if i[1] == k and norm(i[0]) not in groups[norm(b)]:
+                            probs.append(f"{xid}: '{i[0]}' is not on the '{b}' card's list (learn first)")
+                for i in its:
+                    if norm(i[0]) not in norm(qtext):
+                        probs.append(f"{xid}: item '{i[0]}' not found in its quotes")
             elif t == "order":
                 steps = x.get("steps") or []
                 if len(steps) < 3:
@@ -254,6 +402,8 @@ def check(spec, source_dir, prior=None, shared=None):
                         probs.append(f"{xid}: step '{s[:40]}' not found after the step before it in its quotes")
                         break
                     at = j
+                    if len(covered(content(s), body_words)) > len(content(s)) // 2:
+                        probs.append(f"{xid}: step '{s[:40]}' is not taught in this unit's cards (learn first)")
         if len(slots) >= 3 and len(set(slots)) == 1:
             probs.append(f"unit {uid}: the right answer is always in slot {slots[0] + 1}")
     if len(choice_slots) >= 6:

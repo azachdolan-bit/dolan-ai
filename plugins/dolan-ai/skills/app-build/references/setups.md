@@ -10,7 +10,7 @@
 
 ## Which setup
 
-Pick by need, once, in the plan. Do not offer a menu. Move to the accounts app only when the app holds private records shared between named people. A score, a streak of study progress, or a group leaderboard is not a private record.
+Pick by need, once, in the plan. Do not offer a menu. Move to the accounts app only when the app holds private records shared between named people. A score, a streak of study progress, or a group leaderboard is not a private record, so a study or game app has no sign-in. `study-app` builds one from a source in this layout.
 
 ## Installable web app
 
