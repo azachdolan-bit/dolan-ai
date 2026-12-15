@@ -9,6 +9,7 @@ with the user's words and stays short. Fails when:
 - two skills claim the same phrase, or one skill's phrase sits whole inside another skill's phrase
 - a request in trigger/owners.json is not claimed by its owner, or is claimed by another skill
 - a description or owners.json names a skill this plugin does not carry
+- a skill has no row in README.md or no place in the table start shows
 Usage: python3 evals/trigger_check.py      Exit 0 = all pass."""
 import glob
 import json
@@ -48,10 +49,16 @@ for s, d in D.items():
     ok(len(d) <= EACH, f"{s}: description is {len(d)} characters, limit {EACH}")
     ok(0 <= d.find('"') <= FIRST, f"{s}: the user's words start at character {d.find(chr(34))}, limit {FIRST}")
     ok(len(P[s]) >= 3, f"{s}: {len(P[s])} quoted phrases, at least 3")
-    for other in re.findall(r"\buse ([a-z]+(?:-[a-z]+)*)\b", re.sub(r'"[^"]*"', "", d)):
+    for other in re.findall(r", use ([a-z]+(?:-[a-z]+)*)[.,]", re.sub(r'"[^"]*"', "", d)):
         ok(other in D, f"{s}: sends the user to {other}, which this plugin does not carry")
 total = sum(map(len, D.values()))
 ok(total <= TOTAL, f"all descriptions: {total} characters, limit {TOTAL}")
+readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+table = open(os.path.join(ROOT, "plugins", "dolan-ai", "skills", "start", "SKILL.md"), encoding="utf-8").read()
+table = " ".join(ln for ln in table.splitlines() if ln.startswith("| "))
+for s in D:
+    ok(f"| `{s}` |" in readme, f"{s}: no row in README.md")
+    ok(s == "start" or re.search(r"(?<![a-z-])" + s + r"(?![a-z-])", table), f"{s}: not in start's table of tools")
 names = sorted(D)
 for i, a in enumerate(names):
     for b in names[i + 1:]:

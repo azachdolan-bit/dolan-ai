@@ -6,20 +6,72 @@ Skills, blind reviewers, and a lessons loop for students and working professiona
 
 ## Tools
 
-Start with the foundation:
+Ask for what you need in your own words and Claude picks the tool. Start with `start`.
+
+### Set up and run your folder
 
 | Tool | What it does |
 |---|---|
 | `start` | First run: the disclaimer, a working folder, the rules file, one real task |
 | `rules-file` | Writes the rules file Claude reads at the start of every session in your folder |
-| `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder |
 | `folder-triage` | Sorts a messy folder and installs the folder check, catalog, save command, and path audit |
-| `think` | Four tested rules for anything someone signs or submits |
-| `qc-gates` | Runs the blind reviewers before a product leaves your hands |
+| `library` | Keeps your standards, policies, and guides, and answers from the latest edition with the page |
+| `week-ahead` | A one screen brief of the coming week from your calendar and folder |
+| `inbox-triage` | Sorts a connected mailbox and drafts replies. It never sends or deletes |
+| `debrief` | One word at the end of a project: suggests changes to your rules, memory, and own skills |
+| `capture-lesson` | Saves one lesson about a tool to your queue, with the evidence. Named `aar` before 0.7.1 |
+| `inspect` | Goes through the saved lessons and applies the ones you approve |
+| `add-exemplar` | Turns a product your reader approved into a pattern the tools follow |
+| `build-a-skill` | Turns a task you repeat into a skill of your own |
+
+### Learn from a source
+
+| Tool | What it does |
+|---|---|
+| `capture-source` | Turns a lesson, PDF, deck, or photos into complete text on disk |
+| `study-guide` | A study guide, walkthrough, condensed handout, or a chat exam that quizzes you |
+| `quiz-builder` | Kahoot decks and multiple choice quizzes for a group, with a host key |
+| `memorize` | Drills you on what a source expects word for word |
+| `drill-builder` | Turns a fresh chat into a role player and coach for something you say out loud |
+| `print-card` | Flash cards, cue cards, and reference cards, ready to print |
+| `share-method` | Lets a friend build the same study product from their own material, with none of yours in it |
+
+### Check before it leaves your hands
+
+| Tool | What it does |
+|---|---|
+| `think` | Tests a plan or decision before it is drafted |
+| `qc-gates` | Runs the blind reviewers on a finished draft |
+| `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder |
 
 Six reviewer agents ship with it: red team, significance, evidence, source fidelity, visual, and researcher.
 
-### App tools (0.5.0)
+### Write
+
+| Tool | What it does |
+|---|---|
+| `letter` | Business and formal personal letters in block format |
+| `memo` | Internal work memos: tell or ask, get a decision, inform, or record for the file |
+| `recommendation-letter` | A letter for someone you have observed, every number traced to your notes |
+| `thank-you-letter` | Plain, warm thanks for what a person did |
+| `feedback-record` | A manager's record of one feedback conversation |
+| `procedure` | A procedure a new person can follow alone |
+| `risk-assessment` | Hazards, controls, and owners for an event |
+| `after-action` | A report on an event or project: planned, happened, worked, fix |
+| `topic-brief` | Researches a topic and writes the brief and a timed script |
+| `slide-deck` | Slides to show behind a speaker, built from the script |
+
+### Build trainers and models
+
+| Tool | What it does |
+|---|---|
+| `simulator` | A practice copy of a device with a screen and keypad |
+| `object-trainer` | A 3D trainer that names the parts of one object |
+| `trainer-game` | A coached, then timed, game for a procedure |
+| `paper-model` | A foldable paper model of a simple building |
+| `planning-map` | An offline map of a small public place with routes and terrain |
+
+### Build phone apps
 
 For people who build phone apps by describing them to Claude:
 
@@ -32,7 +84,7 @@ For people who build phone apps by describing them to Claude:
 
 `screens.mjs` and `playtest.mjs` need Node, the `playwright-core` package, and a Chrome or Edge browser.
 
-### One word at the end of a project (0.6.0)
+### One word at the end of a project
 
 Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversation and suggests what to carry forward, with the exact wording of each change:
 
