@@ -3,7 +3,7 @@
 warns on a topic for a fix and an incomplete row. An approved exemplar's own headings map with --sections, an
 unmapped run fails, and a mapped heading that is absent fails. A fix with no matching observation warns. A name
 from --names fails. --label fails a report without the assisted work line. Output carries no semicolon. The
-SKILL.md carries the house steps and feeds aar when the report is about a Dolan AI product.
+SKILL.md carries the house steps and feeds capture-lesson when the report is about a Dolan AI product.
 Usage: python3 evals/after_action_check.py      Exit 0 = all pass."""
 import glob, os, re, subprocess, sys, tempfile
 
@@ -128,12 +128,12 @@ ok("Label assisted work" in t and "--label" in t and "ask once" in t, "labeling:
 ok(not re.search(r"python3? scripts/", t) and "<this skill's folder>/scripts/" in t, "script calls are written as a path from the skill's folder")
 ok(not re.search(r"\bpython (?!3)", t), "every script call uses python3")
 ok("Assume it already failed" in t and "## Before you draft" in t, "runs the four rules before drafting")
-ok("`aar`" in t and "LEARNINGS.md" in t and "Dolan AI product" in t, "a report about a Dolan AI product feeds LEARNINGS.md through aar")
+ok("`capture-lesson`" in t and "LEARNINGS.md" in t and "Dolan AI product" in t, "a report about a Dolan AI product feeds LEARNINGS.md through capture-lesson")
 ok("--names" in t and "role" in t and "writes the names file" in t, "names stay out: roles only, a names file the user writes")
 ok("red-team" in t, "a report that goes to a board or manager goes to the red-team agent")
 ok("--allow" in t, "names the --allow route for an event about a blocked kind")
 ok("recurring" in t and "last report" in t, "a recurring event checks the last report's Improve rows")
-ok(os.path.isdir(os.path.join(ROOT, "plugins", "dolan-ai", "skills", "aar")), "the aar skill it hands lessons to is in this plugin")
+ok(os.path.isdir(os.path.join(ROOT, "plugins", "dolan-ai", "skills", "capture-lesson")), "the capture-lesson skill it hands lessons to is in this plugin")
 for nm in ("standard.md", "intake.md", "exemplar.md", "voice.md"):
     ok(os.path.exists(os.path.join(SK, "references", nm)), "references/%s exists" % nm)
 

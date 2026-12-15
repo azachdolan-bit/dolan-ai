@@ -1,10 +1,9 @@
 ---
 name: inbox-triage
 description: >
-  Finds what matters in a connected mailbox, sorts it into four buckets, drafts the replies, and
-  never sends or deletes anything. Use when the user says "triage my inbox", "what needs a reply",
-  "clean up my email", "what did I miss", "draft replies", "go through my email", or wants a pass
-  over Gmail, Outlook, or another connected mailbox.
+  Use when the user says "triage my inbox", "what needs a reply", "clean up my email", "what did I miss",
+  or "draft replies". Sorts a connected mailbox into four buckets and drafts the replies. Never sends or
+  deletes anything.
 metadata:
   version: "0.2.0"
 ---

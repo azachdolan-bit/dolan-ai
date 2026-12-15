@@ -231,7 +231,7 @@ res.append(("four rules: assume it already failed, red team", "Assume it already
 res.append(("the employee is a label, never a name", "<PERSON>" in sk and "substitute.py" in sk))
 res.append(("refuses discipline and points to HR", re.search(r"performance improvement plan", sk, re.I) is not None and "HR" in sk))
 res.append(("cites SBI by name as the Center for Creative Leadership's", "Situation, Behavior, Impact" in sk and "Center for Creative Leadership" in sk))
-res.append(("aar is named for what comes back", "`aar`" in sk))
+res.append(("capture-lesson is named for what comes back", "`capture-lesson`" in sk))
 
 std = read(os.path.join(SK, "references", "standard.md"))
 res.append(("standard has the finding table", "| Finding | Source | What the tool does |" in std))

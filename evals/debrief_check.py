@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""debrief harness: the queue a debrief writes passes the aar lesson checker, the scripts the skill calls by
+"""debrief harness: the queue a debrief writes passes the capture-lesson checker, the scripts the skill calls by
 path exist where it says, and the skill text carries the sweep, the signals, the bins, the repeat rule, the
 approval before any write, the rules, memory, and skill
 suggestions, the files list, and the house steps. Fixtures are fictional, on a neighborhood bike
@@ -57,11 +57,11 @@ for c in calls:
     else:
         ok(c.startswith("_build/"), "%s is not a path from the skill's folder or the working folder's _build" % c)
 ok(not re.search(r"(?<![\w-])python (?=\S)", sk), "every script call uses python3")
-ok("../aar/scripts/lesson_check.py" in sk and "../aar/scripts/archive_queue.py" in sk, "uses the aar checker and the queue archive")
+ok("../capture-lesson/scripts/lesson_check.py" in sk and "../capture-lesson/scripts/archive_queue.py" in sk, "uses the capture-lesson checker and the queue archive")
 ok("../rules-file/scripts/archive_rules.py" in sk, "archives the rules file through rules-file before a rules file change")
 
 # 2. the queue a debrief writes passes the lesson checker
-LC = os.path.join(SKS, "aar", "scripts", "lesson_check.py")
+LC = os.path.join(SKS, "capture-lesson", "scripts", "lesson_check.py")
 if os.path.isfile(LC):
     r = subprocess.run([sys.executable, LC, os.path.join(IN, "queue-after.md")], capture_output=True, text=True)
     ok(r.returncode == 0 and "3 entries" in r.stdout, "the fixture queue a debrief writes passes lesson_check:\n" + r.stdout)
@@ -73,7 +73,7 @@ if os.path.isfile(LC):
     os.remove(tmp)
     ok(r.returncode == 0, "a lesson for every tool, filed under the tool name standards, passes:\n" + r.stdout)
 else:
-    ok(False, "aar's lesson_check.py is missing, debrief depends on it")
+    ok(False, "capture-lesson's lesson_check.py is missing, debrief depends on it")
 
 chat = open(os.path.join(IN, "chat.md"), encoding="utf-8").read()
 qa = open(os.path.join(IN, "queue-after.md"), encoding="utf-8").read()
@@ -113,12 +113,12 @@ ok(not re.search(r"issues page|maintainer|repository|release drill|pull request"
 ok("run inspect" in sk, "queue status ends with run inspect when five or more are pending or the oldest is over seven days")
 ok(re.search(r"working label|by role", sk), "people are named by role or the working label, never by name")
 ok("`standards`" in sk and "kit-standards" not in sk, "a rule for every tool is filed under the tool name standards")
-for tok in sorted(set(re.findall(r"`([a-z]+(?:-[a-z]+)+|aar|inspect|library)`", sk))):
+for tok in sorted(set(re.findall(r"`([a-z]+(?:-[a-z]+)+|inspect|library)`", sk))):
     ok(os.path.isfile(os.path.join(SKS, tok, "SKILL.md")), "names a tool this install does not carry: " + tok)
 # 3b. one word starts it, and it suggests rules, memory, and skills (0.6.0)
 desc = " ".join(str(fm.get("description", "")).split())
 ok('whole message is "debrief"' in desc, "the description says the single word debrief starts it")
-ok(desc.index('"debrief"') < 750, "the trigger word sits early in the description")
+ok(desc.index('"debrief"') < 45, "the trigger word sits early in the description")
 for w in ("rules file", "memory", "skill", "wrap up this project", "what did we learn"):
     ok(w in desc, "the description carries: " + w)
 ok("Start the sweep at once" in sk, "the one word starts the sweep with no question first")

@@ -1,6 +1,6 @@
 # Learnings queue
 
-Lessons captured by aar and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
+Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
 
 ## 2026-11-20  study-guide  high  -> overrides
 Evidence: the user said "the weather club wants the readings in a table, not prose" and rebuilt the section

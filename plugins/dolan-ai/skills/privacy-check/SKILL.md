@@ -1,13 +1,9 @@
 ---
 name: privacy-check
 description: >
-  Sorts material into Green, Yellow, and Red before it goes into a chat or a connected folder:
-  what is fine, what needs names and linked details stripped first, and what stays out. Scans a
-  folder by file name before it is connected, puts another person's name back into a finished
-  product on the user's own computer, and reads the user's school or employer AI policy from the
-  rules file. Use when the user asks "is this safe to share", "can I put this in Claude", "privacy
-  check", "check this folder", "what can I give Claude", is about to connect a folder, or mentions
-  personal data, confidential material, an NDA, or a policy on AI tools.
+  Use when the user says "check this folder", "can I put this in Claude", "safe to share with Claude",
+  "privacy check", or mentions personal data, an NDA, or an AI policy. Sorts material into what is fine,
+  what needs names removed, and what stays out. For giving a product to a friend, use share-method.
 metadata:
   version: "0.1.0"
 ---

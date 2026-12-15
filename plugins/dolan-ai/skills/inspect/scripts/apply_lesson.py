@@ -4,7 +4,9 @@
 Usage: python3 apply_lesson.py <queue> <YYYY-MM-DD> <tool> --overrides <Overrides folder> --out <file> [--match <words>]
 
 Finds the one pending entry in the queue with that date, that tool, and destination overrides (--match
-narrows by words in its Lesson line). The tool must be a skill folder of this plugin. Reads
+narrows by words in its Lesson line). The tool must be a skill folder of this plugin. capture-lesson was
+named aar before 0.7.1, so aar is read as capture-lesson, and Overrides/aar.md is the starting point when
+there is no Overrides/capture-lesson.md. Reads
 <Overrides folder>/<tool>.md, or starts from an empty file when there is none. Adds "- <date>: <Lesson>"
 as the last line under "## Lessons", creating the heading at the end of the file when it is absent. Nothing
 already in the file is changed. Writes the result to --out, never to the Overrides file itself. The caller
@@ -17,6 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 TOOLS = {d for d in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))}
+OLD = {"aar": "capture-lesson"}
 HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s+([a-z0-9-]+)\s+(high|medium|low)\s+->\s+(overrides|exemplar|plugin)\s*$", re.M)
 
 
@@ -47,6 +50,7 @@ def main():
     if len(args) != 3 or not odir or not out:
         sys.exit(__doc__)
     queue, date, tool = args
+    tool = OLD.get(tool, tool)
     if tool not in TOOLS:
         stop(f"no skill folder named {tool} in this plugin. Ask the user which tool the lesson is for.")
     parts = HEAD.split(open(queue, encoding="utf-8").read())
@@ -54,7 +58,7 @@ def main():
     for i in range(1, len(parts), 5):
         d, t, _, dest, body = parts[i:i + 5]
         body = re.split(r"^## ", body, flags=re.M)[0]
-        if d == date and t == tool and dest == "overrides" and field(body, "Status") == "pending":
+        if d == date and OLD.get(t, t) == tool and dest == "overrides" and field(body, "Status") == "pending":
             lesson = field(body, "Lesson")
             if not match or match.lower() in lesson.lower():
                 hits.append((lesson, field(body, "Evidence")))
@@ -65,7 +69,10 @@ def main():
     lesson, evidence = hits[0]
     if not evidence or not lesson:
         stop("the entry has no evidence or no lesson. Reject it with the reason.")
-    src = os.path.join(odir, tool + ".md")
+    src = home = os.path.join(odir, tool + ".md")
+    for old, new in OLD.items():
+        if new == tool and not os.path.isfile(src) and os.path.isfile(os.path.join(odir, old + ".md")):
+            src = os.path.join(odir, old + ".md")
     text = open(src, encoding="utf-8").read() if os.path.isfile(src) else ""
     line = f"- {date}: {lesson}"
     if line in text.splitlines():
@@ -89,6 +96,8 @@ def main():
     print(f"WROTE  {out}")
     print(f"  from {src}" + ("" if os.path.isfile(src) else " (new file)"))
     print(f"  added under ## Lessons: {line}")
+    if src != home:
+        print(f"  save it as {home.replace(os.sep, '/')}, the tool's new name, then move {os.path.basename(src)} to _archive")
     return 0
 
 

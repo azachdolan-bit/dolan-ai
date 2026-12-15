@@ -1,13 +1,9 @@
 ---
 name: build-a-skill
 description: >
-  Turns one task the user repeats into a personal skill they can install: a five question interview,
-  three eval cases from the last three times the task was done, a run with no skill to find what
-  Claude misses on its own, then the least instruction that fixes those misses, checked against the
-  skill authoring best practices and shipped only when it beats the run without it. Use when the user
-  says "build a skill", "make me a skill", "I do this every week", "turn this into a skill",
-  "automate this prompt", "create a custom skill", or describes a repeat task they want done the
-  same way every time. Also builds the skill a debrief suggested.
+  Use when the user says "build a skill", "make it a skill", "turn this into a skill", "I do this every
+  week", or "automate this prompt". Turns one repeated task into a personal skill the user can install,
+  shipped only when it beats Claude without it. Also builds a skill that debrief suggested.
 metadata:
   version: "0.3.0"
 ---

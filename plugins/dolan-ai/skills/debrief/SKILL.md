@@ -1,22 +1,17 @@
 ---
 name: debrief
 description: >
-  Runs the end of chat or end of project debrief from one word. Sweeps the whole conversation for
-  corrections, redone products, repeated instructions, lasting facts, and tasks that repeat, then
-  suggests the changes that carry them forward: a line in the user's rules file, a memory to add or
-  fix, a new or improved skill in the user's own skill library, or a lesson for a Dolan AI tool.
-  Shows the exact wording, writes only what the user approves, and lists every file the chat
-  produced. Use when the user's whole message is "debrief", or the user says "debrief this", "wrap
-  up this chat", "wrap up this project", "that's a wrap", "what did we learn", "lessons from this
-  chat", or is closing a chat in which they corrected Claude. Not for ending a practice drill or
-  writing up an event.
+  Use when the user's whole message is "debrief", or the user says "wrap up this chat", "wrap up this
+  project", "that's a wrap", or "what did we learn". Sweeps the chat for corrections and repeated work,
+  then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
+  user approves.
 metadata:
   version: "0.3.0"
 ---
 
 # Debrief (end of chat or project)
 
-A correction made in a chat dies in that chat unless it is written where the next session reads it. `aar` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
+A correction made in a chat dies in that chat unless it is written where the next session reads it. `capture-lesson` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
 
 The user says one word. Start the sweep at once. Ask nothing before the suggestions are on the screen. The suggestions are not a product. Where the rules file has no current disclaimer acknowledgment, show the disclaimer after the user approves rows and before anything is written.
 
@@ -32,6 +27,8 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 4. The rules file's AI policy line, before any school or employer material from the chat goes into the queue, a memory, or a skill (standard 13). Evidence quotes the user's words. Where the policy forbids putting that material into an AI service, describe the correction in general terms and quote none of the material.
 5. The memory this session can read, and the user's own skills: the skills this session lists and the `02 Projects/My skills` folder.
 
+A practice chat run from a `drill-builder` file ends with that drill's own scoring, not this tool. A write up of an event goes to `after-action`.
+
 With no working folder connected, run the sweep anyway and show the suggestions. The rules file, queue, and skill rows then carry "NOT SAVED to your computer" with the text to keep (standard 1).
 
 ## Workflow
@@ -43,10 +40,10 @@ Debrief:
 - [ ] 3. Check whether it is already recorded: the rules file, memory, the queue, Overrides/<tool>.md, the tool's own SKILL.md, and the user's own skills. Recorded and broken again is a Repeat (see Repeats).
 - [ ] 4. Sort each one to a bin and a destination (table below).
 - [ ] 5. Show the suggestions: the table, then the exact wording of every change, in one reply. The user approves by number, edits, or strikes each row. Nothing is written before that reply.
-- [ ] 6. Queue rows: python3 <this skill's folder>/../aar/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
+- [ ] 6. Queue rows: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
 - [ ] 7. Rules file rows: python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>, then write exactly the approved diff, and bump the Updated and Canary lines.
 - [ ] 8. Memory rows, then skill rows, as their sections below say.
-- [ ] 9. python3 <this skill's folder>/../aar/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
+- [ ] 9. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
 - [ ] 10. Report: one line per approved row with where it was saved, then the files and the queue status below.
 ```
 
@@ -155,7 +152,7 @@ Header for a new queue file:
 ```
 # Learnings queue
 
-Lessons captured by aar and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
+Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
 ```
 
 ## Rules

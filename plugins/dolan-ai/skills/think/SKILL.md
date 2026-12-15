@@ -1,12 +1,9 @@
 ---
 name: think
 description: >
-  Applies four rules that survived a blind test: assume the product already failed and write the
-  reasons before drafting, ask only the questions whose answers change the product, never claim to
-  have covered what was not checked, and hand anything that gets signed or submitted to a blind
-  reviewer. Use when the user says "think this through", "what am I missing", "red team this",
-  "check my thinking", or before any product that can hurt someone, enter a permanent record, or
-  decide something that cannot be undone.
+  Use when the user says "what could go wrong with", "think this through", "what am I missing", or "check
+  my thinking", or before anything that could hurt someone or cannot be undone. Tests a plan or decision
+  before it is drafted. For a finished draft, use qc-gates. For an event, use risk-assessment.
 metadata:
   version: "0.1.0"
 ---
@@ -81,7 +78,7 @@ that cannot be undone.
 
 ## The script
 
-Run `scripts/precision_check.py <draft> [--directive]`.
+Run `python3 <this skill's folder>/scripts/precision_check.py <draft> [--directive]`.
 
 - It fails a coverage claim in any product.
 - It warns on center embedding, sentences past the plain language target (average 15 to 20 words,

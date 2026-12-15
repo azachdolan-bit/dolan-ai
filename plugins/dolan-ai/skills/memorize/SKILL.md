@@ -1,12 +1,9 @@
 ---
 name: memorize
 description: >
-  Builds a memorization inventory from a captured source (every item the source expects you to know by heart,
-  sorted into six kinds: acronym, list, sequence, distinction, numbers, statement), splits every list into one item per
-  position, gates every item against its source line, and drills it in chat one cue at a time with typed recall,
-  a tracker spaced from the test date, and a weak item report. Use when the user says "help me memorize",
-  "memorize this", "I need to know this cold", "drill me on the lists", "flashcards for", "know this by heart",
-  or "my test is on" with a source to learn word for word.
+  Use when the user says "drill me", "help me memorize", "memorize this", "know this by heart", or "I need
+  to know this cold". Lists every item a source expects word for word and drills it in chat, spaced to the
+  test date. For printed cards, use print-card. For understanding a lesson, use study-guide.
 metadata:
   version: "0.2.0"
 ---

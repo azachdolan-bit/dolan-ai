@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""inspect harness: the queue before and after an inspect both pass the aar lesson checker, a status that is
+"""inspect harness: the queue before and after an inspect both pass the capture-lesson checker, a status that is
 not pending, approved, or rejected fails, the scripts the skill calls by path exist, and the skill text carries
 one decision per lesson, the reject on sight rule, overrides saved through the save gate, a plugin lesson
 turned into a Proposals file and nothing more, and the house steps. Fixtures are fictional, on a weather club,
@@ -14,7 +14,7 @@ SKS = os.path.join(ROOT, "plugins", "dolan-ai", "skills")
 SK = os.path.join(SKS, "inspect")
 EV = os.path.join(ROOT, "evals", "inspect")
 IN = os.path.join(EV, "inputs")
-LC = os.path.join(SKS, "aar", "scripts", "lesson_check.py")
+LC = os.path.join(SKS, "capture-lesson", "scripts", "lesson_check.py")
 fails, n = [], 0
 
 
@@ -44,7 +44,7 @@ def done():
 
 
 ok(os.path.isfile(os.path.join(SK, "SKILL.md")), "plugins/dolan-ai/skills/inspect/SKILL.md is missing")
-ok(os.path.isfile(LC), "aar's lesson_check.py is missing, inspect depends on it")
+ok(os.path.isfile(LC), "capture-lesson's lesson_check.py is missing, inspect depends on it")
 if fails:
     done()
 sk = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
@@ -128,6 +128,18 @@ if os.path.isfile(AP):
     ok(code == 0, "one pending overrides lesson on a date applies")
     code, out = ap(q2, "2026-11-21", "study-guide", "--overrides", od, "--out", os.path.join(w, "z.md"))
     ok(code == 1 and "no pending overrides lesson" in out, "no matching entry stops and asks")
+    # the rename from aar (0.7.1)
+    on = os.path.join(ROOT, "evals", "capture-lesson", "inputs", "old-name.md")
+    oo = os.path.join(w, "oldname")
+    os.makedirs(oo)
+    open(os.path.join(oo, "aar.md"), "w", encoding="utf-8").write("## Lessons\n- 2026-10-02: Keep the evidence to one line.\n")
+    new2 = "- 2026-11-18: Start each evidence line with the product's date."
+    for k, tool in enumerate(("aar", "capture-lesson")):
+        dz = os.path.join(w, "old%d.md" % k)
+        code, out = ap(on, "2026-11-18", tool, "--overrides", oo, "--out", dz)
+        L4 = open(dz, encoding="utf-8").read().splitlines() if os.path.isfile(dz) else []
+        ok(code == 0 and L4 == ["## Lessons", "- 2026-10-02: Keep the evidence to one line.", new2] and "/capture-lesson.md, the tool's new name" in out,
+           "a lesson filed under aar applies as %s, keeps the lines of Overrides/aar.md, and names the new file:\n%s" % (tool, out))
     ok(not any(";" in o for o in outs), "apply_lesson output carries no semicolon")
     shutil.rmtree(w, ignore_errors=True)
 
@@ -140,7 +152,7 @@ for c in calls:
     else:
         ok(c.startswith("_build/") or c.startswith("<that tool's"), "%s is not a path from a skill's folder or _build" % c)
 ok(not re.search(r"(?<![\w-])python (?=\S)", sk), "every script call uses python3")
-ok("../aar/scripts/lesson_check.py" in sk and "../aar/scripts/archive_queue.py" in sk, "runs the aar checker first and archives the queue before a status changes")
+ok("../capture-lesson/scripts/lesson_check.py" in sk and "../capture-lesson/scripts/archive_queue.py" in sk, "runs the capture-lesson checker first and archives the queue before a status changes")
 
 # 3. the skill's own text
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}

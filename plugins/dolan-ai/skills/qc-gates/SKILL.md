@@ -1,12 +1,9 @@
 ---
 name: qc-gates
 description: >
-  Runs the verification gates on a product before it is signed, submitted, or delivered:
-  significance and evidence review for findings, the product's own mechanical check, visual review
-  for anything rendered, and source fidelity review for teaching products. Picks the gates by
-  product type and runs the blind reviewer agents until each returns clean. Use when the user says
-  "QC this", "run the gates", "check this before I send it", "red team this", "is this ready",
-  "verify this against the sources", or hands over a finished draft and asks whether it holds up.
+  Use when the user says "red team this", "QC this", "is this ready", "check this before I send it", or
+  "run the gates". Runs the checks and blind reviewers that fit a finished draft until each comes back
+  clean. For a plan not yet drafted, use think.
 metadata:
   version: "0.1.0"
 ---
@@ -27,6 +24,9 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 | Letter, memo, or application that makes claims against sources | 1 Evidence, then 2 Mechanical |
 | Talk, brief, or cue card | 1 Evidence for the numbers, then 3 Visual for the card |
 | Study guide, walkthrough, quiz, drill, condensed handout | Source fidelity mode 1, then 3 Visual if printed |
+| Phone app or study app | 2 Mechanical (the app tool's own checks and play-through), then `app-walkthrough-test`. Add source fidelity mode 1 for a study app |
+| Trainer, simulator, or game built from a source | Source fidelity mode 1, then 2 Mechanical (the tool's own browser check), then 3 Visual |
+| Paper model or map | 2 Mechanical, then 3 Visual |
 | Shareable builder or method file | Source fidelity mode 2, zero content |
 | Plan, procedure, budget, or anything someone signs | Red team, then 2 Mechanical |
 | Deck, flyer, card, anything rendered | 3 Visual, repeated until SHIP |
