@@ -1,15 +1,11 @@
 ---
 name: app-walkthrough-test
 description: >
-  Tests a phone app the way real people would use it, review only: a page pass that asks what each part is buying,
-  persona walkthroughs by about ten kinds of user, a simulated period of daily use on a throwaway copy, a browser
-  play-through of every screen at phone size in light and dark, and a replay after fixes that marks each finding
-  closed, still open, or new. Every finding names its screen, carries a picture, and is graded seen, missing, or
-  reasoned, in one findings file a script checks; nothing in the app changes until the user picks the fixes. Use when
-  the user says "test my app", "walk through it as a user", "is it ready for other people", "where will people get
-  stuck", "simulate a year of use", "did the fixes work", or "review this app".
+  Use when the user says "test my app", "walk through it as a user", "is it ready for other people", "where will
+  people get stuck", "simulate a year of use", "did the fixes work", or "review this app". Tests a phone app the
+  way real people would use it, with a picture for every finding. Changes nothing.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # App walkthrough test
@@ -66,7 +62,7 @@ For what breaks over months, not minutes. Full method in `references/simulated-u
 
 ## Play-through
 
-One browser test per section of the app, kept in the app's repository: read every learn set or page, use every control, make one deliberate mistake, then check saving, reload, restore, and any final step, at phone size in light and dark. Run the whole suite before any merge that touches a shared file. A long suite runs detached in parallel slices (one per section) and is waited on through its log file.
+One browser test per section of the app, kept in the app's repository: read every learn set or page, use every control, make one deliberate mistake, then check saving, reload, restore, and any final step, at phone size in light and dark. On anything swiped, send real touch scrolls on a long card, with sideways drift, and confirm the card stays, then a clear sideways swipe, and confirm it turns. A mouse drag does not prove either one. Test every section that shares the swipe code. Run the whole suite before any merge that touches a shared file. A long suite runs detached in parallel slices (one per section) and is waited on through its log file.
 
 ## Replay
 

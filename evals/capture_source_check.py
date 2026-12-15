@@ -85,9 +85,9 @@ res.append(("sample carries a figure inventory", "### Figures" in s))
 p = os.path.join(SK, "SKILL.md")
 t = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 fm = yaml.safe_load(t.split("---")[1]) if t.startswith("---") else {}
-res.append(("frontmatter well formed, version 0.2.0", fm.get("name") == "capture-source"
+res.append(("frontmatter well formed, version 0.3.0", fm.get("name") == "capture-source"
             and 0 < len(str(fm.get("description", ""))) < 1024
-            and str((fm.get("metadata") or {}).get("version")) == "0.2.0"))
+            and str((fm.get("metadata") or {}).get("version")) == "0.3.0"))
 res.append(("skill carries the TEXT ONLY line verbatim", TEXT_ONLY in t))
 res.append(("skill carries the figure inventory", "**Figure inventory.**" in t and "### Figures" in t))
 res.append(("skill carries the read back gate", "**Read back gate.**" in t and "confirm before anything is built" in t))
@@ -105,6 +105,9 @@ res.append(("save gate: inbox then save_product.py --move (standard 1)",
 res.append(("script named from the skill's folder", "<this skill's folder>/scripts/capture_check.py" in t
             and not re.search(r"`python3? scripts/", t)))
 res.append(("Section B adds headings before the check", "--single" in t and "source's own headings" in t))
+res.append(("records the rights before a build", "Record the rights" in t and "ask first list" in t))
+res.append(("checks a book's text layer", "text layer" in t and "page rule" in t and "glued into paragraphs" in t and "<!-- page 12 -->" in t))
+res.append(("lists a source that cannot be reached", "cannot be reached is listed, never remembered" in t))
 res.append(("no explanation clauses (standard 10)", "This is the only record" not in t
             and "They show what" not in t and "so they carry" not in t))
 res.append(("fixture and skill agree on the check heading", "### Knowledge check" in t and "### Knowledge check" in s))

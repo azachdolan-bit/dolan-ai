@@ -2,7 +2,10 @@
 // Plays a built study app the way a learner would, in a real browser at phone size, and judges what it did against
 // the content spec. It reads every learn card, plays every drill with one deliberate miss, checks the score, the next
 // step under the score, the medal on five in a row, practice misses, saving across a reload, the merge of two saved
-// copies, the final check and the top rank, and the app opening with no network. Then it saves shots in light and dark.
+// copies, the final check and the top rank, and the app opening with no network. It sends real touch scrolls that drift
+// sideways and proves the card stays put, then proves a clear sideways swipe turns it. Where the spec has them, it
+// plays the recaps, the sort drills, the speed drills (to three misses, and to the end of the clock), the timed final,
+// and the pictures, including with no network. Then it saves shots in light and dark.
 //
 // Usage: node playtest.mjs <built app folder> --spec <spec.json> [--shots <folder>] [--size 393x852]
 // Needs the playwright or playwright-core package (resolved from the current folder, then APP_PLAYWRIGHT_DIR) and a
@@ -32,7 +35,7 @@ let emb = null;
 try { emb = JSON.parse(m[1].replace(/<\\\//g, "</")); } catch { /* reported below */ }
 ok(emb, "the page embeds its content", "no readable content block; rebuild with build_app.py");
 if (emb) {
-  const ids = (s) => s.units.flatMap((u) => [...u.cards.map((c) => c.id + "|" + c.body), ...u.drills.map((d) => d.id + "|" + JSON.stringify([d.options, d.answer, d.pairs, d.steps]))]);
+  const ids = (s) => s.units.flatMap((u) => [...u.cards.map((c) => c.id + "|" + JSON.stringify([c.body, c.list, c.compare, c.picture])), ...u.drills.map((d) => d.id + "|" + JSON.stringify([d.options, d.answer, d.pairs, d.steps, d.bins, d.items, d.why, d.speed, d.picture]))]);
   const a = ids(emb).join("\n"), b = ids(spec).join("\n");
   ok(a === b, "the page matches the spec card for card and drill for drill", "the page differs from the spec; rebuild it, never edit it by hand");
 }
@@ -60,7 +63,7 @@ if (!browser) {
 }
 
 // 2. Serve the folder so the service worker registers, as it will on the host
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
 const server = http.createServer((req, res) => {
   const p = path.join(dir, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html"));
   if (!p.startsWith(dir) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -77,6 +80,65 @@ const act = async (a) => { const b = page.locator(`[data-act="${a}"]`).first(); 
 const text = async (sel) => (await page.locator(sel).first().textContent({ timeout: 5000 })) || "";
 const snap = async (name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.waitForTimeout(2000); await page.screenshot({ path: path.join(shots, `${name}.png`) }); } };
 
+const pics = Object.fromEntries((spec.pictures || []).map((p) => [p.id, p]));
+const loaded = () => page.evaluate(async () => { const im = document.querySelector("#app .pic img"); if (!im) return null; try { await im.decode(); } catch { return { w: 0 }; } const r = im.getBoundingClientRect(); return { w: im.naturalWidth, skew: Math.abs(r.width / r.height - im.naturalWidth / im.naturalHeight) }; });
+async function picture(id, label) {
+  if (!pics[id].file) return ok((await text("#app .nopic")).trim() === "No image available", `${label} says there is no picture`, "the words 'No image available' are missing");
+  const im = await loaded();
+  ok(im && im.w > 0, `${label} shows its picture`, "the picture did not load");
+  ok(im && im.skew < 0.03, `${label} keeps the picture's proportions`, "the picture is stretched");
+  ok((await text("#app .pic figcaption")).includes(pics[id].author), `${label} credits its picture`, "no author under the picture");
+}
+async function play(d, miss) {
+  if (d.type === "choice" || d.type === "fill") await act(`pick:${miss ? (d.answer + 1) % d.options.length : d.answer}`);
+  else if (d.type === "match") { if (miss) { await act("ml:0"); await act("mr:1"); } for (let k = 0; k < d.pairs.length; k++) { await act(`ml:${k}`); await act(`mr:${k}`); } }
+  else if (d.type === "sort") for (let k = 0; k < d.items.length; k++) {
+    const t = (await text(".sortitem")).trim(), right = d.items.find((i) => i[0] === t)[1];
+    await act(`bin:${miss && k === 0 ? (right + 1) % d.bins.length : right}`);
+  } else { if (miss) await act("ord:1"); for (let k = 0; k < d.steps.length; k++) await act(`ord:${k}`); }
+}
+const cards = spec.units.flatMap((u) => u.cards);
+let recaps = 0;
+async function recap() {
+  if (!(await page.locator('[data-act="recap"]').count())) return;
+  await act("recap");
+  const gap = (await text("#gap")).trim().toLowerCase(), opts = await page.locator('[data-act^="rec:"]').allTextContents();
+  const k = opts.findIndex((o) => cards.some((c) => c.body.toLowerCase() === gap.replace("_____", o.trim().toLowerCase())));
+  ok(k >= 0, "a recap is one of the unit's own cards with its key phrase taken out", `no option fills '${gap.slice(0, 50)}'`);
+  await act(`rec:${Math.max(0, k)}`);
+  ok(await page.locator(".opt.right").count() === 1 && !(await page.locator(".opt.wrong").count()), "a recap marks the right phrase", "the right phrase was not marked right");
+  if (!recaps) await snap("recap - light");
+  recaps++;
+}
+// Real touches, sent through the browser so it scrolls as a phone does
+async function touches(points) {
+  const cdp = await ctx.newCDPSession(page);
+  const at = (p) => [{ x: Math.round(p[0]), y: Math.round(p[1]) }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(points[0]) });
+  for (const p of points.slice(1)) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(p) }); await page.waitForTimeout(16); }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach(); await page.waitForTimeout(120);
+}
+const path_ = (x, y, dx, dy, n = 12) => Array.from({ length: n + 1 }, (_, i) => [x + (dx * i) / n, y + (dy * i) / n]);
+async function gestures(u) {
+  const where = async () => (await text(".meta span:last-child")).trim();
+  for (const [h, kind] of [[360, "a page that scrolls"], [H, "a page that fits"]]) {
+    await page.setViewportSize({ width: W, height: h });
+    await page.goto(base + "#/units"); await act(`learn:${u.id}`); await act("next");
+    const second = await where();
+    const drift = async (dx, dy) => { await page.evaluate(() => window.scrollTo(0, 0)); const b = await page.locator("#swipe").boundingBox(); const y = Math.min(h - 40, b.y + b.height - 20);
+      await touches(path_(W / 2, dy < 0 ? y : b.y + 20, dx, dy)); };
+    await drift(-70, -110); ok((await where()) === second, `on ${kind}, scrolling down with sideways drift keeps the card`, `moved from '${second}' to '${await where()}'`);
+    await drift(70, 110); ok((await where()) === second, `on ${kind}, scrolling up with sideways drift keeps the card`, `moved from '${second}' to '${await where()}'`);
+    const bx = await page.locator("#swipe").boundingBox(), y0 = Math.min(h - 40, bx.y + bx.height - 20);
+    await touches([[W / 2, y0], ...path_(W / 2 - 20, y0 - 3, -55, -110)]);
+    ok((await where()) === second, `on ${kind}, a scroll that starts sideways keeps the card`, `moved from '${second}' to '${await where()}'`);
+    await drift(-35, -4); ok((await where()) === second, `on ${kind}, a wobbly tap keeps the card`, `moved to '${await where()}'`);
+    await drift(130, -8); ok((await where()) !== second, `on ${kind}, a clear sideways swipe turns the card`, "the card did not turn");
+  }
+  await page.setViewportSize({ width: W, height: H });
+}
+
 try {
   await page.goto(base, { waitUntil: "load" });
   ok((await text("h1")).trim() === spec.title, "home shows the title", `h1 is '${await text("h1")}'`);
@@ -91,24 +153,23 @@ try {
     for (let i = 0; i < u.cards.length; i++) {
       const body = (await text(".card p.body")).trim();
       ok(body === u.cards[i].body, `${u.cards[i].id} shows its card`, `shows '${body.slice(0, 40)}'`);
+      const c = u.cards[i];
+      if (c.picture) { await picture(c.picture, c.id); await snap(`card ${c.id} - light`); }
+      if (c.list) ok(JSON.stringify((await page.locator("ul.group b").allTextContents())) === JSON.stringify(c.list.map((x) => x.item)), `${c.id} lists what belongs in its group`, "the list on the card differs from the spec");
+      if (c.compare) ok(await page.locator(".vs div").count() === 2, `${c.id} shows its two sides`, "no side by side panel");
+      if ((c.list || c.compare) && ui === 0) await snap(`card ${c.id} - light`);
       ok((await text(".card .src")).trim().length > 0, `${u.cards[i].id} names its source and place`, "no source line");
       if (ui === 0 && i === 0) await snap("learn - light");
+      await recap();
       await act(i === u.cards.length - 1 ? `quiz:${u.id}` : "next");
     }
     let right = 0, run = 0, expectMedal = 0;
     for (let j = 0; j < u.drills.length; j++) {
       const d = u.drills[j];
       const miss = ui === 0 && j === 0;
-      if (d.type === "choice" || d.type === "fill") {
-        const k = miss ? (d.answer + 1) % d.options.length : d.answer;
-        await act(`pick:${k}`);
-      } else if (d.type === "match") {
-        if (miss) { await act("ml:0"); await act("mr:1"); }
-        for (let k = 0; k < d.pairs.length; k++) { await act(`ml:${k}`); await act(`mr:${k}`); }
-      } else if (d.type === "order") {
-        if (miss) await act("ord:1");
-        for (let k = 0; k < d.steps.length; k++) await act(`ord:${k}`);
-      }
+      if (d.picture) { await picture(d.picture, d.id); ok((await page.locator("#app .pic img").getAttribute("alt")) === "Picture for this question", `${d.id} does not name its picture`, "the picture's description gives the answer away"); }
+      if (d.type === "sort") await snap(`sort ${d.id} - light`);
+      await play(d, miss);
       const fb = (await text(".fb")).trim();
       ok(fb.startsWith(miss ? "Not quite." : "Right."), `${d.id} marks the answer ${miss ? "wrong" : "right"}`, `feedback reads '${fb.slice(0, 30)}'`);
       const q = (d.quotes || [d.quote]).map((x) => x.text)[0];
@@ -129,9 +190,7 @@ try {
       await snap("results - light");
       await act("misses");
       const d = u.drills[0];
-      if (d.type === "choice" || d.type === "fill") await act(`pick:${d.answer}`);
-      else if (d.type === "match") for (let k = 0; k < d.pairs.length; k++) { await act(`ml:${k}`); await act(`mr:${k}`); }
-      else for (let k = 0; k < d.steps.length; k++) await act(`ord:${k}`);
+      await play(d, false);
       await act("adv");
       ok((await text(".big")).trim() === "1 of 1", "practice misses replays the missed item", `shows '${await text(".big")}'`);
     }
@@ -139,18 +198,53 @@ try {
   // Saving
   await page.reload({ waitUntil: "load" });
   const st = await page.evaluate(() => window.STUDY.state());
-  const cards = spec.units.reduce((n, u) => n + u.cards.length, 0);
-  ok(Object.keys(st.seen).length === cards, "every card read is saved across a reload", `${Object.keys(st.seen).length} of ${cards}`);
+  ok(Object.keys(st.seen).length === cards.length, "every card read is saved across a reload", `${Object.keys(st.seen).length} of ${cards.length}`);
   ok(spec.units.every((u) => st.units[u.id] && st.units[u.id].best != null), "every unit's best score is saved across a reload", "a unit lost its score");
   const merged = await page.evaluate(() => {
     const a = window.STUDY.state(); const b = JSON.parse(JSON.stringify(a));
-    const ids = Object.keys(a.items); a.items[ids[0]].right += 5; a.items[ids[0]].at += 10000; b.seen["extra.card"] = 1; b.at = a.at + 5;
-    const m = window.STUDY.mergeState(a, b); return m.items[ids[0]].right === a.items[ids[0]].right && m.seen["extra.card"] === 1;
+    const ids = Object.keys(a.items); a.items[ids[0]].right += 5; a.items[ids[0]].at += 10000; b.seen["extra.card"] = 1; b.at = a.at + 5; a.speed["sprint:x"] = 9; b.speed["sprint:x"] = 4;
+    const m = window.STUDY.mergeState(a, b); return m.items[ids[0]].right === a.items[ids[0]].right && m.seen["extra.card"] === 1 && m.speed["sprint:x"] === 9;
   });
   ok(merged, "two saved copies merge without losing either side", "the merge dropped an item or a card");
+  await gestures(spec.units[0]);
+  // Speed drills
+  const speed = spec.units.flatMap((u) => u.drills).filter((d) => d.speed);
+  await page.goto(base + "#/units");
+  ok((await page.locator(`[data-act="nav:speed"]`).count() > 0) === (speed.length > 0), "speed drills show only when the spec has them", "the Speed drills row does not match the spec");
+  if (speed.length) {
+    const now = async () => { const q = (await text("#app h2")).trim(); return speed.find((d) => (d.prompt || d.text.replace("___", "_____")) === q); };
+    await act("nav:speed"); await snap("speed drills - light"); await act("race:waves"); await page.locator("#clock").waitFor({ timeout: 5000 });
+    for (let k = 0; k < 6; k++) { const d = await now(); await act(`hit:${d.answer}`); await page.waitForTimeout(450); }
+    ok((await text(".meta span")).trim() === "Wave 2", "the second wave starts after five questions", `shows '${await text(".meta span")}'`);
+    await snap("waves - light");
+    for (let k = 0; k < 3; k++) { const d = await now(), bad = (d.answer + 1) % d.options.length; await act(`hit:${bad}`); await act(`hit:${bad}`); }
+    const end = (await text(".big").catch(() => "no score screen")).trim();
+    ok(end === "6 right", "three misses end Waves with the score", `shows '${end}'`);
+    await page.reload({ waitUntil: "load" });
+    ok((await page.evaluate(() => window.STUDY.state().speed["waves:all"])) === 6, "the best Waves score is saved", "no best score after a reload");
+    const p2 = await ctx.newPage();
+    await p2.clock.install();
+    await p2.goto(base + "#/speed", { waitUntil: "load" });
+    await p2.locator('[data-act="race:sprint"]').click(); await p2.clock.runFor(60000);
+    ok(await p2.locator('[data-act="stop"]').count() === 1, "Sprint is still running after 60 seconds", "it ended early");
+    await p2.clock.runFor(31000);
+    ok(/right/.test((await p2.locator(".big").textContent({ timeout: 5000 }).catch(() => "")) || ""), "Sprint ends at 90 seconds", "it did not end");
+    await p2.close();
+  }
+  // Browse
+  await page.goto(base + "#/browse");
+  const all = cards.length + (spec.pictures || []).length;
+  ok(await page.locator("[data-hay]:visible").count() === all, "Browse lists every card and picture", `${await page.locator("[data-hay]:visible").count()} of ${all}`);
+  await snap("browse - light");
+  await page.locator("#find").fill(cards[0].key);
+  const hits = await page.locator("[data-hay]:visible").count();
+  ok(hits > 0 && hits < all, "Browse finds a card by its words", `${hits} of ${all} left after a search`);
+  for (const p of spec.pictures || []) { await page.goto(base + "#/look/" + p.id); await picture(p.id, `Browse, ${p.name},`); }
   // Final check and the top rank
   await page.goto(base + "#/units");
   await act("nav:final");
+  if (spec.final && spec.final.minutes) ok(/left/.test(await text("#clock")), "the final check shows its clock", "no clock on the final check");
+  await snap("final check - light");
   const per = (spec.final && spec.final.per_unit) || 2;
   const fin = spec.units.flatMap((u) => u.drills.filter((d) => d.type === "choice" || d.type === "fill").slice(0, per));
   for (const d of fin) { await act(`pick:${d.answer}`); if (await page.locator(".medal").count()) await page.locator(".medal [data-act=closemedal]").click(); await act("adv"); }
@@ -161,13 +255,14 @@ try {
   await ctx.setOffline(true);
   await page.goto(base, { waitUntil: "load" }).catch(() => {});
   ok(((await page.locator("h1").first().textContent({ timeout: 5000 }).catch(() => "")) || "").trim() === spec.title, "the app opens with no network", "home did not load offline");
+  for (const p of (spec.pictures || []).filter((x) => x.file)) { await page.goto(base + "#/look/" + p.id); const im = await loaded(); ok(im && im.w > 0, `${p.name} shows with no network`, "the picture did not load offline"); }
   await ctx.setOffline(false);
   ok(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   // Dark shots
   if (shots) {
     const dctx = await browser.newContext({ viewport: { width: W, height: H }, colorScheme: "dark", hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const dp = await dctx.newPage();
-    for (const [name, h] of [["home", ""], ["units", "#/units"], ["learn", `#/learn/${spec.units[0].id}`], ["progress", "#/progress"], ["settings", "#/settings"]]) {
+    for (const [name, h] of [["home", ""], ["units", "#/units"], ["learn", `#/learn/${spec.units[0].id}`], ["progress", "#/progress"], ["browse", "#/browse"], ["settings", "#/settings"]]) {
       await dp.goto(base + h, { waitUntil: "load" }); await dp.waitForTimeout(150); await dp.screenshot({ path: path.join(shots, `${name} - dark.png`) });
     }
     await dctx.close();
@@ -177,7 +272,7 @@ try {
 }
 await browser.close();
 server.close();
-console.log(`PLAYTEST: ${passes.length + fails.length} checks${shots ? ", shots in " + shots : ""}`);
+console.log(`PLAYTEST: ${passes.length + fails.length} checks, ${recaps} recaps played${shots ? ", shots in " + shots : ""}`);
 for (const f of fails) console.log("  FAIL  " + f);
 console.log(`-> ${fails.length ? fails.length + " fail" : "PASS"}`);
 process.exit(fails.length ? 1 : 0);
