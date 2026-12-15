@@ -32,6 +32,19 @@ For people who build phone apps by describing them to Claude:
 
 `screens.mjs` and `playtest.mjs` need Node, the `playwright-core` package, and a Chrome or Edge browser.
 
+### One word at the end of a project (0.6.0)
+
+Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversation and suggests what to carry forward, with the exact wording of each change:
+
+| Suggestion | Where it goes |
+|---|---|
+| How you want Claude to work | Your rules file |
+| A fact that stays true, or one that is out of date | Memory |
+| A task you repeat | A skill of your own, built and tested with `build-a-skill`, kept beside the plugin |
+| A lesson about a Dolan AI tool | Your lessons queue, applied by `inspect` |
+
+Reply with the numbers you want. Nothing is written until you approve it.
+
 ## Build and test
 
 `evals/run_all.sh` runs every harness. `scripts/package.sh` builds `dist/dolan-ai.plugin` and refuses when the install check fails.

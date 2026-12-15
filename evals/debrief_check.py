@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """debrief harness: the queue a debrief writes passes the aar lesson checker, the scripts the skill calls by
 path exist where it says, and the skill text carries the sweep, the signals, the bins, the repeat rule, the
-approval before any write, the files list, and the house steps. Fixtures are fictional, on a neighborhood bike
+approval before any write, the rules, memory, and skill
+suggestions, the files list, and the house steps. Fixtures are fictional, on a neighborhood bike
 repair clinic.
 Usage: python evals/debrief_check.py      Exit 0 = all pass."""
 import glob, json, os, re, subprocess, sys
@@ -84,7 +85,7 @@ for x in quotes:
 # 3. the skill's own text
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "debrief", "SKILL.md name is debrief")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.2.0", "SKILL.md metadata.version is 0.2.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
 ok("## Standards" in sk and "../../STANDARDS.md" in sk and "thirteen standards" in sk, "reads STANDARDS.md as the house Standards paragraph")
 ok("Overrides/debrief.md" in sk and "one line" in sk, "reads Overrides/debrief.md first and says in one line what it changed")
 ok("Reference/Exemplars/debrief/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/debrief/") < sk.index("## Example"),
@@ -102,8 +103,8 @@ ok("## Repeats" in sk and re.search(r"already in Overrides/<tool>\.md[^\n]*is a 
    "a lesson already in an Overrides file that fired again is a Repeat, with its bin rule stated")
 ex = sk.split("## Example", 1)[-1].split("##", 1)[0]
 ok("`-> plugin`" in ex and "a Repeat" in ex and "Overrides/print-card.md" in ex and "| high |" in ex, "the example row follows the Repeat bin rule")
-ok(re.search(r"stop\. Write nothing until the user says yes to that diff", sk), "stops for the user's yes on the exact diff before the rules file is written")
-ok(sk.index("archive_rules.py") > sk.index("says yes to that diff"), "the rules file is archived and written only after the yes")
+ok(re.search(r"exact diff", sk) and re.search(r"One yes covers the row exactly as shown", sk), "the exact rules file diff is in the reply the user approves, and one yes covers it as shown")
+ok(sk.index("archive_rules.py") > sk.index("Nothing is written before"), "the rules file is archived and written only after the approval")
 ok(not re.search(r"sustain", sk, re.I) and re.search(r"A keep goes in the Pattern bin, `-> exemplar`", sk), "keeps, not sustains, and a keep has a destination")
 ok(re.search(r"Search INDEX\.md first[^\n]*standard 11[^\n]*folder only on no hit", sk), "the files list searches INDEX.md first, the folder only on no hit")
 ok(re.search(r"Nothing is written before", sk), "nothing is written before the user approves the table")
@@ -112,7 +113,30 @@ ok(not re.search(r"issues page|maintainer|repository|release drill|pull request"
 ok("run inspect" in sk, "queue status ends with run inspect when five or more are pending or the oldest is over seven days")
 ok(re.search(r"working label|by role", sk), "people are named by role or the working label, never by name")
 ok("`standards`" in sk and "kit-standards" not in sk, "a rule for every tool is filed under the tool name standards")
-ok(not re.search(r"build-a-skill", sk), "names no tool this install does not carry")
+for tok in sorted(set(re.findall(r"`([a-z]+(?:-[a-z]+)+|aar|inspect|library)`", sk))):
+    ok(os.path.isfile(os.path.join(SKS, tok, "SKILL.md")), "names a tool this install does not carry: " + tok)
+# 3b. one word starts it, and it suggests rules, memory, and skills (0.6.0)
+desc = " ".join(str(fm.get("description", "")).split())
+ok('whole message is "debrief"' in desc, "the description says the single word debrief starts it")
+ok(desc.index('"debrief"') < 750, "the trigger word sits early in the description")
+for w in ("rules file", "memory", "skill", "wrap up this project", "what did we learn"):
+    ok(w in desc, "the description carries: " + w)
+ok("Start the sweep at once" in sk, "the one word starts the sweep with no question first")
+for h in ("## Rules file rows", "## Memory rows", "## Skill rows", "## The suggestions"):
+    ok(h in sk, "SKILL.md carries the section " + h)
+for b in ("| Memory |", "| Skill |"):
+    ok(b in sk, "the bins table carries " + b.strip("| "))
+mem = sk.split("## Memory rows", 1)[-1].split("\n## ", 1)[0]
+ok("NOT SAVED to memory" in mem and "Remember that" in mem, "with no memory to write to, says so and gives the line to paste")
+ok("old line and the new line" in mem, "a memory the chat proved wrong is corrected, old and new shown")
+ok("inferred" in mem and "other person" in mem and "AI policy" in mem, "memory carries no guess, no other person's details, and nothing the AI policy forbids")
+skl = sk.split("## Skill rows", 1)[-1].split("\n## ", 1)[0]
+ok("build-a-skill" in skl and "One time through" in skl, "a skill row needs proof of repeat and is built by build-a-skill")
+ok("My skills" in skl and "plugin update never touches" in skl, "personal skills live in the user's own folder, outside the plugin")
+ok("new_skill.py evals" in skl, "a skill approved for later is scaffolded so the next chat can pick it up")
+ok("automatic memory is not a destination" not in sk, "the old line that ruled memory out is gone")
+bsk = open(os.path.join(SKS, "build-a-skill", "SKILL.md"), encoding="utf-8").read()
+ok("## When debrief hands you a task" in bsk, "build-a-skill takes the hand over from debrief")
 for f in [os.path.join(SK, "SKILL.md")] + glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     t = open(f, encoding="utf-8").read()
     ok(not re.search("[–—]", t), os.path.relpath(f, ROOT) + " carries an em or en dash")

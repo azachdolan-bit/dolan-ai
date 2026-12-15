@@ -199,7 +199,7 @@ variant("no evals", lambda d: shutil.rmtree(os.path.join(d, "evals")), r"evals")
 sk = rd(os.path.join(SK, "SKILL.md"))
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "build-a-skill", "SKILL.md name is build-a-skill")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.2.0", "SKILL.md metadata.version is 0.2.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
 ok("../../STANDARDS.md" in sk and "thirteen standards" in sk, "SKILL.md reads STANDARDS.md and its thirteen standards")
 ok("Overrides/build-a-skill.md" in sk and "what it changed" in sk, "reads Overrides/build-a-skill.md first and says what it changed")
 ok("Reference/Exemplars/build-a-skill/" in sk and "references/example.md" in sk, "reads the user's exemplars before the plugin's example")
