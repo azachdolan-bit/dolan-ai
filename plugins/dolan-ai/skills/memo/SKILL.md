@@ -1,15 +1,9 @@
 ---
 name: memo
 description: >
-  Writes the internal memo a government employee sends to a team or a supervisor, answer first, in one of
-  four kinds the federal correspondence handbooks print: a memo that tells or asks, an action memo that gets a
-  decision (issue, facts, recommendation, pros, cons, contact, and an approve or disapprove line), an
-  information memo that prepares the reader, and a memo to file. Stands on the Federal Plain Language
-  Guidelines and HUD Handbook 2221.1. The bottom line is in the first two sentences, every fact comes from the
-  user's notes, other people are roles or labels, and a checker fails background first, missing parts, and
-  vague subjects. Use when the user says "write a memo", "memo to my supervisor", "memo to the team", "action
-  memo", "decision memo", "information memo", "memo to file", "put it in writing for my boss", or "ask for
-  approval in writing".
+  Use when the user says "write a memo", "memo to", "decision memo", "action memo", or "ask for approval
+  in writing". Writes an internal work memo, answer first: to tell or ask, to get a decision, to inform,
+  or for the file. For a feedback conversation, use feedback-record.
 metadata:
   version: "0.2.0"
   tier: "signed"

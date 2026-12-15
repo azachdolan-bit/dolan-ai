@@ -1,15 +1,9 @@
 ---
 name: procedure
 description: >
-  Writes a standard operating procedure a new person can follow alone: opening or closing a shop, checking
-  out equipment, running a recurring task at work or in a club. Stands on EPA's Guidance for Preparing
-  Standard Operating Procedures (QA/G-6), the federal procedure writing guidance, and the Federal Plain
-  Language Guidelines. Picks standing or temporary from whether the work recurs, writes the parts in a fixed
-  order, writes each step as one imperative action with its condition first (IF ... THEN), gives every check
-  a path for when it fails, reads every step for its most inconvenient compliant meaning, and marks every gap
-  in the notes for the user to close. Use when the user says "write an SOP", "standard operating procedure",
-  "procedure for", "step by step instructions for staff", "opening checklist", "closing procedure", "turn my
-  notes into a procedure", or "how-to for the new hire".
+  Use when the user says "write an SOP", "standard operating procedure", "step by step instructions",
+  "opening checklist", or "how-to for the new hire". Writes a procedure a new person can follow alone, one
+  action per step, with a path for each check that fails.
 metadata:
   version: "0.2.0"
   tier: "signed"

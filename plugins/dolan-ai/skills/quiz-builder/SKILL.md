@@ -1,12 +1,9 @@
 ---
 name: quiz-builder
 description: >
-  Builds Kahoot decks and other multiple choice quizzes from a captured source by filling the user's
-  copy of Kahoot's official import template: sourced questions with close distractors, a balanced
-  and unpatterned answer order, every file read back to prove the marked slot holds the right answer,
-  and a host answer and page key for group sessions. Use when the user says "make a Kahoot",
-  "Kahoot for", "quiz deck", "build a quiz from", "question bank", "host key", or wants multiple
-  choice practice for a group.
+  Use when the user says "make a Kahoot", "Kahoot for", "make a quiz", "quiz deck", "question bank", or
+  "host key". Builds multiple choice quizzes for a group from a captured source, with a host answer key.
+  For testing the user alone in chat, use study-guide.
 metadata:
   version: "0.2.0"
 ---

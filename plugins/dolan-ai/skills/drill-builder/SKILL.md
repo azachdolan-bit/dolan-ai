@@ -1,13 +1,9 @@
 ---
 name: drill-builder
 description: >
-  Builds a drill file that turns a fresh chat, typed or voice, into a role player and coach for one skill the
-  user must perform out loud: a hard conversation, a customer call, a procedure spoken step by step. The
-  checklist is quoted from the user's own policy, script, or rubric, the role player stays in character in
-  short turns, every run ends in a debrief scored against that checklist with the learner's own words quoted,
-  and a run log in the file sets the next level. Use when the user says "build me a drill", "role play this
-  with me", "practice this conversation", "coach me on", "I freeze when", "voice drill", or "practice the
-  call".
+  Use when the user says "role play this", "practice this conversation", "build me a drill", "coach me
+  on", or "I freeze when". Builds a file that turns a fresh chat, typed or voice, into a role player and
+  coach for something said out loud. For facts to know by heart, use memorize.
 metadata:
   version: "0.2.0"
 ---

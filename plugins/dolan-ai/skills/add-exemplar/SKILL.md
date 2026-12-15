@@ -1,13 +1,9 @@
 ---
 name: add-exemplar
 description: >
-  Turns a real product the user's own reader approved (a letter, an application, a proposal, a
-  report, a study product, a plan) into a pattern file in the user's Reference/Exemplars folder:
-  names replaced by the working label, identifiers and blocked details stripped, shape and numbers kept, and
-  an annotation of what made it work, so every tool reads the user's own approved way before the
-  plugin's fictional examples. Use when the user says "add this as an exemplar", "this one got
-  approved", "use this as the model", "learn from this one", "file this so you do it this way next
-  time", or drops an approved or returned product into the folder.
+  Use when the user says "this one got approved", "add this as an exemplar", "use this as the model", or
+  "learn from this one". Turns a real approved product into a pattern file with names and private details
+  removed, so later drafts follow the user's own approved way.
 metadata:
   version: "0.2.0"
 ---

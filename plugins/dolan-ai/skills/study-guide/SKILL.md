@@ -1,14 +1,9 @@
 ---
 name: study-guide
 description: >
-  Builds study products from a captured lesson, handout, or publication: a study guide (skeleton,
-  complete knowledge sections, practice scenarios and a quiz with answer keys on their own pages),
-  an interactive walkthrough that replaces reading the lesson, a condensed handout, a whiteboard
-  session plan, or a chat exam that asks one multiple choice question at a time, never shows the
-  answer before it is locked, never repeats a question, and reports weak areas. Gates prove the
-  product carries the whole source and that every quiz answer is in the body. Use when the user says
-  "make a study guide", "study guide for", "walkthrough", "quiz me", "exam me", "test me in chat",
-  "flashcards", "condense this handout", "whiteboard session", or attaches lesson material to study.
+  Use when the user says "quiz me", "study guide", "help me study", "test me in chat", "walkthrough of",
+  or "condense this handout". Builds a study guide, walkthrough, condensed handout, or one question at a
+  time chat exam from a lesson. For flashcards, use print-card. For a group quiz, use quiz-builder.
 metadata:
   version: "0.2.0"
 ---

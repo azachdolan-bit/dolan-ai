@@ -1,6 +1,6 @@
 # Learnings queue
 
-Lessons captured by aar and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
+Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
 
 ## 2026-11-29  print-card  high  -> plugin
 Evidence: the user said "My notes never mention gloves." and later "And again, nothing that is not in my notes." about a pump pressure line

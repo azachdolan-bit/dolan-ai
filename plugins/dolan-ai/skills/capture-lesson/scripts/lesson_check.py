@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check a lessons queue (LEARNINGS.md) for well formed entries (Dolan AI, aar).
+"""Check a lessons queue (LEARNINGS.md) for well formed entries (Dolan AI, capture-lesson).
 
 Usage:  python3 lesson_check.py LEARNINGS.md [--names <file>]
 
 Every entry has the heading '## YYYY-MM-DD  <tool>  <high|medium|low>  -> <overrides|exemplar|plugin>', then
-Evidence, Lesson, and Status in that order, each once. The tool is a skill folder of this plugin or
-`standards`. Evidence is at least 15 characters on its own line and carries no blocked content. Status is
+Evidence, Lesson, and Status in that order, each once. The tool is a skill folder of this plugin,
+`standards`, or `aar`, the name of capture-lesson before 0.7.1. Evidence is at least 15 characters on its own line and carries no blocked content. Status is
 pending, approved YYYY-MM-DD, or rejected YYYY-MM-DD <reason>. A lesson that softens, skips, or removes a
 check, a gate, or a reviewer is at confidence low. Any other '## ' heading fails as malformed. A queue with
 only its header passes with 0 entries. --names <file> blocks every name in the file, one per line.
@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 from common_checks import blocked_hits, name_hits  # noqa: E402
 
 SKILLS = os.path.dirname(os.path.dirname(HERE))
-TOOLS = {d for d in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))} | {"standards"}
+TOOLS = {d for d in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))} | {"standards", "aar"}
 HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s+([a-z0-9-]+)\s+(high|medium|low)\s+->\s+(overrides|exemplar|plugin)\s*$", re.M)
 ANY_HEAD = re.compile(r"^## .*$", re.M)
 CHECK = r"(?:check|checks|checker|checking|gate|gates|review|reviews|reviewer|reviewers|red team|evidence pass)"

@@ -1,14 +1,9 @@
 ---
 name: share-method
 description: >
-  Turns a study product the user built from material a school, employer, or publisher issued (a
-  study guide, a practice file, a quiz, a simulator, a walkthrough) into a builder a peer can run on
-  their own material: a method file with zero content, the user's own sharing policy quoted from disk
-  with its arbiter named, emphasis converted into exhaustive extraction, the safeguards checked by
-  section, a leak scan against every source with each hit shown in context, and a blind run of the
-  builder before it goes out. Use when the user says "make this shareable", "share the method", "can
-  I share this", "a friend wants my study guide", "turn this into a builder", or "is this builder
-  clean to send".
+  Use when the user says "can I share this", "make this shareable", "share the method", or "a friend wants
+  a copy". Turns a study product built from issued material into a builder with none of that content,
+  scanned for leaks. For what may go into a chat, use privacy-check.
 metadata:
   version: "0.2.0"
 ---

@@ -1,15 +1,11 @@
 ---
 name: rules-file
 description: >
-  Interviews the user and writes a personal rules file (CLAUDE.md) kept at the top of their
-  working folder: how they want drafts written, what Claude must never do, their school or
-  employer AI policy and labeling choice, the standards and folder rules, and an optional identity
-  block for documents they sign. Every question is optional, and the user decides how much of
-  themselves to record. Use when the user says "build my rules file", "write my CLAUDE.md", "set up
-  my rules", "rules file", "tell you about me", "personalize Claude", "update my rules", or wants
-  Claude to remember how they work.
+  Use when the user says "remember how I", "build my rules file", "set up my rules", "update my rules", or
+  "personalize Claude". Interviews the user and writes CLAUDE.md at the top of the working folder: how
+  they want drafts, what Claude must never do, and their AI policy.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Rules file builder
@@ -45,7 +41,7 @@ Light asks 4, 5, 6, and 8. Standard and Full ask 1 to 8. Full adds 9. Any depth 
 1. **Who are you?** Role (student, job title, or both), field or subject, and organization or school. Any part may be left out.
 2. **Your work, in your words.** Two lines: what you are responsible for, and what a normal week looks like. Written by the user, never guessed from a title.
 3. **What do you handle every week?** Three to six items, verbs first: "study for two lab quizzes, draft the shelving rota."
-4. **Which of these do you need?** Read the list and take every yes: learn (study guides, quizzes, captures), check (reviews before you send), write (letters, memos, procedures, talks), run my folder (save, find, lessons), build apps (phone apps and study apps). Record the yes list as the Modules line. `start` and `week-ahead` read it.
+4. **Which of these do you need?** Read the list and take every yes: learn (study guides, quizzes, captures), check (reviews before you send), write (letters, memos, procedures, talks), run my folder (save, find, lessons), build (trainers, simulators, paper models, maps, and training games), build apps (phone apps and study apps). Record the yes list as the Modules line. `start` and `week-ahead` read it.
 5. **How do you want drafts written?** Offer: direct and brief, formal, conversational. Ask about length and words to avoid.
 6. **What should Claude never do?** Seed with: never send anything without showing the draft. Never invent a source or a number. Never put other people's names or personal details in anything that leaves the folder. Never write a graded assignment for me.
 7. **Who reads your work and how do they like it?** A manager, teacher, or client. A name is optional. The format is what matters: answer first, bullets, one page.
@@ -65,11 +61,11 @@ Fill the template with their answers. Rules for the output:
 - Every line is a fact or an instruction, not a paragraph.
 - The Security block is mandatory and comes first. Never remove or soften it. It protects other people's data and confidential material. It does not forbid the user's own name on their own documents.
 - The Dolan AI standards block comes second, copied from the template with its `Dolan AI standards:` version line, which must match `STANDARDS.md`. The user may strike any numbered line. Write a struck line as `- struck: <number>` so a later update never adds it back.
-- The Folder discipline block comes third, copied from the template at every depth, Light included. The user may strike any line. If `_build/folder_check.py` is not in the folder, copy it, `make_index.py`, `path_audit.py`, and `save_product.py` from `skills/folder-triage/scripts/`.
+- The Folder discipline block comes third, copied from the template at every depth, Light included. The user may strike any line. If `_build/folder_check.py` is not in the folder, copy it, `make_index.py`, `path_audit.py`, and `save_product.py` from `<this skill's folder>/../folder-triage/scripts/`.
 - Skipped fields are written as `not recorded (ask me at draft time)` so a later session asks instead of guessing.
-- End with the Canary section, filled with today's date, the plugin version from `STANDARDS.md`, and the file's path. Every edit to the file, by this skill or any other tool, bumps the Updated line and the Canary line.
+- End with the Canary section, filled with today's date, the plugin version from `.claude-plugin/plugin.json` at the root of this plugin, and the file's path. Every edit to the file, by this skill or any other tool, bumps the Updated line and the Canary line.
 - Save as `CLAUDE.md` in the root of the connected folder. With no folder connected, deliver the file and say where to put it: the top of the folder they will work from.
-- If the folder already has a CLAUDE.md, update only the sections the interview touched and leave the rest as it was. Show the diff. Before any edit to the rules file, run `python3 scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
+- If the folder already has a CLAUDE.md, update only the sections the interview touched and leave the rest as it was. Show the diff. Before any edit to the rules file, run `python3 <this skill's folder>/scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
 
 ## After writing
 

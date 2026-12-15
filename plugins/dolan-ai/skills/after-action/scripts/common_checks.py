@@ -1,4 +1,4 @@
-"""Shared checks for after-action (Dolan AI). Copied from aar so each skill stays self contained. Standard 13: no
+"""Shared checks for after-action (Dolan AI). Copied from capture-lesson so each skill stays self contained. Standard 13: no
 other person's personal data, no account or ID numbers, no health, legal, family, or money details about anyone."""
 import re
 

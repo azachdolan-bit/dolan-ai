@@ -402,7 +402,7 @@ res.append(("premortem before the hazard list, and the red team before anyone si
 res.append(("never invents a likelihood number", re.search(r"never (?:invent|state) a (?:likelihood|probability)", sk, re.I) is not None))
 res.append(("not professional or legal safety advice, and a qualified person decides where one is required", "not professional or legal safety advice" in sk and "qualified person" in sk))
 res.append(("another person is a role or the working label", "<PERSON>" in sk and "substitute.py" in sk))
-res.append(("after the event, aar records what the sheet did not carry", re.search(r"`aar`", sk) is not None))
+res.append(("after the event, capture-lesson records what the sheet did not carry", re.search(r"`capture-lesson`", sk) is not None))
 
 std = read(os.path.join(SK, "references", "standard.md"))
 res.append(("standard has the finding table", "| Finding | Source | What the tool does |" in std))

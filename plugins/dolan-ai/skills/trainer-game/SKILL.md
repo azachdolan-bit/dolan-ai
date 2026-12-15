@@ -1,13 +1,9 @@
 ---
 name: trainer-game
 description: >
-  Builds an offline training game for an everyday procedure (sorting recycling by a city's rules, a lending
-  desk's checkout steps, handling food safely at home) as a single HTML page: a coached mode first that works
-  the early decisions, hints the middle ones, and leaves the last ones to the learner, then a timed mode with
-  points, a time bonus, levels, and a clock the learner can extend or turn off. Every rule and correct answer
-  traces to a verbatim line in a captured source, and a headless browser plays every coached step and checks
-  the page's scoring against its own arithmetic. Use when the user says "training game", "trainer game",
-  "coached then timed", "game with scoring", "practice game for a procedure", or "drill me on the steps".
+  Use when the user says "training game", "trainer game", "coached then timed", or "game with scoring".
+  Builds an offline game that teaches a procedure, such as sorting recycling, coached first and then
+  timed. For a study game from a book or lesson, use study-app.
 metadata:
   version: "0.2.0"
 ---
