@@ -7,9 +7,9 @@ description: >
   skill authoring best practices and shipped only when it beats the run without it. Use when the user
   says "build a skill", "make me a skill", "I do this every week", "turn this into a skill",
   "automate this prompt", "create a custom skill", or describes a repeat task they want done the
-  same way every time.
+  same way every time. Also builds the skill a debrief suggested.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Build a skill
@@ -61,6 +61,14 @@ Build a skill:
 **Saving without the save script.** `new_skill.py save` makes the folders and moves each file itself where the working folder has no `_build/save_product.py`, and an older file of the same name goes to `_archive` in its folder with "(previous, DD Mon YY)" appended.
 
 **Labeling.** The skill file is instructions, not a document, and carries no label. The template puts the rule in the skill's Output section: when the rules file says `Label assisted work: yes`, every product the skill renders carries the label line.
+
+## When debrief hands you a task
+
+`debrief` suggests a skill when a chat shows a task repeats, and runs this tool on the user's yes.
+
+- **A new skill.** The row already answers some of the five questions. Show those answers filled in, ask only for the rest, and ask for the other two times the task was done. This chat is the first case, and what the user had to correct in it is that case's baseline line.
+- **A folder already in `00 Inbox`.** An earlier debrief scaffolded it. Read its `evals/cases.json`, keep the case that is there, and go on from step 2 without running the evals stage again.
+- **A change to a skill the user already built.** Copy its folder from `02 Projects/My skills` to `00 Inbox`, leaving out `_archive`. Make the approved change. Add this chat as a new case, with what went wrong as its baseline line. Run steps 5 to 8, then install it again over the older one.
 
 ## The baseline run, and what it can prove
 

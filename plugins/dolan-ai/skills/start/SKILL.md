@@ -104,6 +104,7 @@ Present only when asked or at the end of the first session. Keep it to the list.
 - Day 2: your Reference folder holds the standards your work follows.
 - Day 3: run `privacy-check` on the folder you use most.
 - Day 4: run `qc-gates` on something you are about to send.
+- When a project ends: say "debrief" in its chat. One word. It suggests changes to your rules file, your memory, and your own skills, and makes only the ones you approve.
 - Later: an update reaches a new chat or thread, never one opened before it.
 
 ## Tone

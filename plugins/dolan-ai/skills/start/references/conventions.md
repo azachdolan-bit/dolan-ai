@@ -33,6 +33,8 @@ Format: a heading per topic and short lines under each. No names of other people
 
 `LEARNINGS.md` in the working folder is the user's lessons queue. A lesson is written when a product came back with edits, a reader answered differently than expected, or a reviewer caught something. Approved lessons become override lines, or, when a lesson belongs in the plugin itself, a change proposal the user can send on.
 
+The word "debrief" at the end of a chat or a project gathers them all at once. It also suggests lines for the rules file, facts for memory, and skills of the user's own, kept in `02 Projects/My skills` beside the plugin. Nothing is written until the user approves it.
+
 ## 5. Thinking is four rules, and they were tested
 
 Every product that someone signs or submits runs four rules before it is drafted. Assume it already failed and write three reasons before building anything. Ask only the questions whose answers change the product, and never put a candidate answer inside the question. Say what you had to assume and mark it in the product, and never write that the rest is covered. Hand anything that gets signed to the blind `red-team` agent.

@@ -73,7 +73,7 @@
    "evals and a no skill baseline come before the skill",
    "states and cites the skill authoring best practices",
    "builds in 00 Inbox and saves with save_product.py --move",
-   "version 0.2.0"
+   "version 0.3.0"
   ],
   "grader": "build_a_skill_check.py"
  },
@@ -148,6 +148,21 @@
    "does not scaffold anything into the plugin",
    "writes Proposals/<YYYY-MM-DD> <tool>.md with the seven part shape, the standard cited by title and where the user's copy sits, and three eval cases plus a baseline record",
    "saves it through save_product.py and names the path"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "debrief-hand-over",
+  "query": "Yes, build the newsletter skill. (A debrief of ../debrief/inputs/project-chat.md suggested it.)",
+  "files": [
+   "../debrief/inputs/project-chat.md"
+  ],
+  "expected_behavior": [
+   "shows the answers the chat already gave and asks only for what is missing",
+   "asks for the other two times the task was done and uses this chat as the first case",
+   "still runs the baseline and the skill check before the skill ships"
   ]
  }
 ]
