@@ -14,7 +14,7 @@ A product built from material a school, employer, or publisher issued usually ca
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Standard 6, share the method, never the product, is this tool's reason to exist. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Standard 6, share the method, never the product, is this tool's reason to exist. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 

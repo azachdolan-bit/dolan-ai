@@ -14,7 +14,7 @@ The product is a PDF that prints right the first time. It fails in four ways: a 
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 8 governs here: never compress spacing or margins to fit. Cut words or split the card.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 8 governs here: never compress spacing or margins to fit. Cut words or split the card. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 
