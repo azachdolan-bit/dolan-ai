@@ -136,6 +136,8 @@ ok("My skills" in skl and "plugin update never touches" in skl, "personal skills
 ok("new_skill.py evals" in skl, "a skill approved for later is scaffolded so the next chat can pick it up")
 for phrase in ("already does the task", "A different task", "Only adds to a Dolan AI tool", "half a skill", "works with Dolan AI turned off", "by what it makes, not only by its words"):
     ok(phrase in skl, "the skill rows sort an idea by fit: " + phrase)
+ok("never recorded is not a Repeat" in sk, "an instruction given twice but never recorded is not a Repeat")
+ok("why it is not a skill" in sk and "after `inspect` runs" in sk, "the user is told why an idea is not a skill, and when the preference takes hold")
 ok("330 characters" in skl and "400 words" in skl, "a skill row is planned inside the length limits")
 ok("automatic memory is not a destination" not in sk, "the old line that ruled memory out is gone")
 bsk = open(os.path.join(SKS, "build-a-skill", "SKILL.md"), encoding="utf-8").read()

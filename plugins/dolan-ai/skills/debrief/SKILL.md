@@ -68,7 +68,7 @@ Count as a signal:
 
 Not a signal: a requirement that belongs to this task only, or the user choosing between options they were offered.
 
-Keeps: at most three things the user said worked, one row each. A keep goes in the Pattern bin, `-> exemplar`, naming the product that worked. It is written only when the user approves the row.
+Keeps: at most three things the user said worked, one row each. A keep goes in the Pattern bin, `-> exemplar`, naming the product that worked. A bare "good" or "great" that closes a correction is not a keep. It is written only when the user approves the row.
 
 ## Bins and destinations
 
@@ -119,6 +119,8 @@ The tool name in a queue heading is the skill folder name of the Dolan AI tool t
 
 A lesson already in Overrides/<tool>.md, the rules file, or the queue that the chat broke again is a Repeat, not a new lesson. A Repeat goes in the Plugin bin, `-> plugin`, at confidence high. Its Lesson line names the mechanism that would make it fire (a checker line, a gate, a reviewer question, or a line in the tool's Before you draft block). The table's Already recorded column names where it was recorded.
 
+An instruction the user gave twice that was never recorded is not a Repeat. It goes to its own bin at confidence high, and the column says it was never saved.
+
 ## The suggestions
 
 | # | Your words | Suggested change | Bin and destination | Already recorded? | Confidence |
@@ -126,11 +128,11 @@ A lesson already in Overrides/<tool>.md, the rules file, or the queue that the c
 
 Order the rows: rules file, memory, skills, then queue rows. Number them once, across the whole table.
 
-Confidence: high for a direct correction and for every Repeat, medium for a pattern that worked or a skill to build, low for an observation to watch.
+Confidence: high for a direct correction and for every Repeat, medium for a pattern that worked, a skill to build, or a step the user asked to make permanent, low for an observation to watch.
 
 Under the table, in this order:
 
-1. **Exact wording**, by row number: the rules file diff, the memory as it will read, the skill as described above, the queue entry.
+1. **Exact wording**, by row number: the rules file diff, the memory as it will read, the skill as described above, the queue entry. For a skill idea that became a preference, add one line on why it is not a skill, and one saying the tool starts doing it after `inspect` runs.
 2. **This task only**, one line naming what was left out. Leave out any mention of a private matter or another person, and any guess of Claude's own.
 3. **Files**, with paths.
 4. The ask, last: "Which of these would you like me to make? Reply with the numbers, 'all', or the change you want to a row."

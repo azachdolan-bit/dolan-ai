@@ -59,7 +59,7 @@ Then ask for the last three times they did the task: what they started from and 
 Build a skill:
 - [ ] 0. Fit beside Dolan AI: a different task, or stop and offer the preference
 - [ ] 1. Interview, five questions, then the last three real instances
-- [ ] 2. Evals first: python3 <this skill's folder>/scripts/new_skill.py evals <skill-name> "<what it produces>" --out "00 Inbox". Write the three instances into evals/cases.json, the user's words as the query
+- [ ] 2. Evals first: python3 <this skill's folder>/scripts/new_skill.py evals <skill-name> "<what it produces>" --out "00 Inbox". Write the three instances into evals/cases.json, the user's words as the query, and save each input file a case names in evals/inputs
 - [ ] 3. Baseline, no skill (below). Record what it missed in evals/baseline.md, and how it was run. Those misses are what the skill is for
 - [ ] 4. python3 <this skill's folder>/scripts/new_skill.py skill <skill-name> --out "00 Inbox" (it refuses until steps 2 and 3 are on disk). Write the least instruction that fixes each miss
 - [ ] 5. Skill run: a fresh agent or a new chat gets the SKILL.md and the same cases. A third fresh agent or chat sees both outputs as A and B in random order, with each case's expected behavior, and gives a verdict per case: skill, baseline, or tie. Record each under Verdicts, and on the Dolan AI line whether it was off for the skill run
@@ -77,7 +77,8 @@ Build a skill:
 
 `debrief` suggests a skill when a chat shows a task repeats, and runs this tool on the user's yes.
 
-- **A new skill.** The row already answers some of the five questions. Show those answers filled in, ask only for the rest, and ask for the other two times the task was done. This chat is the first case, and what the user had to correct in it is that case's baseline line.
+- **A new skill.** The row already answers some of the five questions. Show those answers filled in, ask only for the rest, and ask for the other two times the task was done. This chat is the first case. What the user corrected goes in its expected behavior, and the case still needs its own run with no skill. Write every other person as `<PERSON>` in the case, with no health or private details, because the evals folder goes into the zip.
+- **What stays out of it.** A request for "this one time" is not a rule. A rule for everything the user writes belongs in the rules file, and the skill repeats it only when its output needs it to come out right. A fact that can change, such as a meeting place, goes under Input as a default the user's notes can override.
 - **A folder already in `00 Inbox`.** An earlier debrief scaffolded it. Read its `evals/cases.json`, keep the case that is there, and go on from step 2 without running the evals stage again.
 - **A change to a skill the user already built.** Copy its folder from `02 Projects/My skills` to `00 Inbox`, leaving out `_archive`. Make the approved change. Add this chat as a new case, with what went wrong as its baseline line. Run steps 5 to 8, then install it again over the older one.
 

@@ -171,6 +171,9 @@ variant("a description that opens with something else", sub("SKILL.md", "Use whe
 variant("a body over 400 words", sub("SKILL.md", "## Never", "- Keep the chart tidy and easy to read.\n" * 40 + "\n## Never"), r"limit 400")
 variant("no word on whether Dolan AI was off", sub("evals/baseline.md", "Dolan AI: off\n", ""), r"Dolan AI was off or on")
 
+variant("a skill run that never happened", sub("evals/baseline.md", "Run: 22 Nov 26, a fresh chat given the skill and the same cases", "Run: not run, simulated"), r"did not happen")
+variant("no judge", sub("evals/baseline.md", "Judge: a fresh chat", "Reader: a fresh chat"), r"Judge line")
+
 
 def mine(label, name, phrase, expect):
     """A second personal skill in 02 Projects/My skills, checked from the working folder."""
@@ -265,6 +268,9 @@ for phrase in ("already does", "works on its own", "half a skill", "Overrides/<t
 ok("330 characters" in sk and "400 words" in sk, "SKILL.md states both length limits")
 ok("with the plugin turned off" in sk and "tell the user the skill has not been tested without Dolan AI" in sk, "the skill run is made with Dolan AI off, or the user is told it was not")
 ok(not re.search(r"thank you notes|week ahead", sk.split("## Common first skills", 1)[-1] + sk.split("## Interview", 1)[-1].split("## Workflow", 1)[0]), "no suggested first skill is one Dolan AI already does")
+hand = sk.split("## When debrief hands you a task", 1)[-1].split("\n## ", 1)[0]
+ok("<PERSON>" in hand and "this one time" in hand and "rules file" in hand, "a debrief case strips names, and a one time request or a rule for all writing stays out of the skill")
+ok("still needs its own run with no skill" in hand, "a debrief case still gets a no skill run")
 tpl = rd(os.path.join(SK, "references", "skill-template.md"))
 ok("## Security" in tpl and "<PERSON>" in tpl and "Draft only" in tpl, "the template carries the security block with the working label")
 ok("Label assisted work" in tpl and "Drafted with AI assistance. The author owns the words." in tpl, "the template carries the labeling rule")
