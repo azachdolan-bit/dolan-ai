@@ -8,11 +8,12 @@ Usage:
   python3 new_skill.py zip   <skill-name> [--from "02 Projects/My skills"] [--out "00 Inbox"]
 
 evals  writes <out>/<skill-name>/evals/cases.json (three cases with TODO markers) and evals/baseline.md, the
-       record of the run with no skill, the skill run, and one verdict per case. It writes no SKILL.md.
+       record of the run with no skill, the skill run, and one verdict per case. It writes no SKILL.md. It
+       refuses a name a Dolan AI skill or a skill in 02 Projects/My skills already has.
 skill  refuses until cases.json holds three or more cases with no TODO and baseline.md records the no skill
        run for every case. Then it writes <out>/<skill-name>/SKILL.md from references/skill-template.md. It never
        overwrites a SKILL.md.
-save   makes <to>/<skill-name>/ and each subfolder first, then moves every file there through
+save   refuses a skill that skill_check.py fails. Then it makes <to>/<skill-name>/ and each subfolder first, then moves every file there through
        _build/save_product.py --move. Without the save script it moves each file itself, and an older file of the
        same name goes to _archive in its folder with "(previous, DD Mon YY)" appended.
 zip    writes <out>/<skill-name>.zip with the skill's folder at the root of the zip, leaving out _archive.
@@ -29,6 +30,10 @@ import time
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True     # leave no cache folder inside the plugin
+import skill_check  # noqa: E402
+
 TEMPLATE = os.path.join(HERE, "..", "references", "skill-template.md")
 
 BASELINE = """# Baseline: {name}
@@ -39,6 +44,7 @@ Run: TODO (the date, and how: a new chat with no rules file and the plugin off, 
 {lines}
 ## Skill run
 Run: TODO (the date, a fresh chat or agent given the SKILL.md and the same cases)
+Dolan AI: TODO (off, or on and why it could not be turned off)
 {lines}Judge: TODO (a fresh chat or agent shown both outputs as A and B in random order, with each case's expected behavior)
 
 ## Verdicts
@@ -69,6 +75,10 @@ def stage_evals(name, what, out):
     ev = os.path.join(d, "evals")
     if os.path.exists(os.path.join(ev, "cases.json")):
         refuse(f"{ev} already has cases.json")
+    if name in skill_check.skills_in(skill_check.PLUGIN_SKILLS):
+        refuse(f"Dolan AI already has a skill named {name}. When the task is the same, save a preference for it instead. When it is not, pick another name")
+    if name in skill_check.skills_in(skill_check.MINE):
+        refuse(f"{skill_check.MINE} already has a skill named {name}. Change that one, or pick another name")
     os.makedirs(ev, exist_ok=True)
     cases = [{"id": f"case-{k}", "query": "TODO: what the user said that time, in their words",
               "files": ["TODO: the input file, labeled"], "expected_behavior": ["TODO: what a good output did"]}
@@ -135,6 +145,11 @@ def stage_save(name, src_root, dst_root):
     src = os.path.join(src_root, name)
     if not os.path.isdir(src):
         refuse(f"{src} does not exist")
+    fails, _ = skill_check.check(src)
+    if fails:
+        for f in fails:
+            print(f"  FAIL  {f}")
+        refuse("the skill check fails, so nothing was saved. Fix each line above")
     saver = os.path.join("_build", "save_product.py")
     use_saver = os.path.isfile(saver)
     code = 0
@@ -202,9 +217,9 @@ def main():
     if stage == "evals":
         if len(args) < 3:
             sys.exit(__doc__)
-        stage_evals(name, args[2], out or ".")
+        stage_evals(name, args[2], out or "00 Inbox")
     elif stage == "skill":
-        stage_skill(name, out or ".")
+        stage_skill(name, out or "00 Inbox")
     elif stage == "save":
         stage_save(name, src_root or "00 Inbox", dst_root)
     else:

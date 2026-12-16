@@ -11,10 +11,16 @@ cases or no baseline run without the skill.
 House rules: a name that differs from its folder, a description that quotes fewer than two trigger phrases or
 never says when to use it, a reference SKILL.md names that is missing, an em or en dash, a TODO left in, a case
 with no verdict, a case lost to the baseline, and a skill that won no case.
+Length: the description opens with the user's words and stays at 330 characters, the body at 400 words. Claude
+drops descriptions when the whole list runs long, and reads the body every time the skill runs.
+Fit beside Dolan AI: a name or trigger phrase that a Dolan AI skill or another skill in 02 Projects/My skills
+already has (run from the working folder), a line that runs a Dolan AI skill or reads one of its files, a path
+out of the skill's own folder, and no line in evals/baseline.md saying whether Dolan AI was off. The overlap
+test matches words. It cannot see two skills that do one task under different words, so compare the tasks too.
 Third person: the description fails when its first word outside the quoted phrases is I, you, your, we, our, my,
 or let's, or when I, you, or we appears anywhere outside them. "Builds your chore chart" passes. "You get a
 chore chart" and "I build" fail.
-Warns on a body over 400 words, a reference that links another reference, and no Security section.
+Warns on a reference that links another reference, no Security section, and a skill run with Dolan AI on.
 Exit 0 = passes (warnings allowed), 1 = a failure.
 """
 import glob
@@ -26,6 +32,12 @@ import sys
 FIRST_WORD = {"i", "i'm", "i'll", "i've", "you", "you'll", "you're", "your", "we", "we'll", "we're", "our", "my", "let's"}
 ANYWHERE = {"i", "i'm", "i'll", "i've", "you", "you'll", "you're", "we", "we'll", "we're"}
 XML = re.compile(r"</?[A-Za-z][A-Za-z0-9_-]*(?:\s[^>]*)?>")
+DESC_MAX, FIRST_PHRASE, BODY_MAX = 330, 45, 400
+HERE = os.path.dirname(os.path.abspath(__file__))
+PLUGIN_SKILLS = os.path.dirname(os.path.dirname(HERE))
+MINE = os.path.join("02 Projects", "My skills")
+LABEL = "Drafted with AI assistance (Dolan AI)"     # the label line skills built before 0.7.2 carry
+DOLAN_FILES = ("STANDARDS.md", "Overrides/", "LEARNINGS.md", "Proposals/", "_build/", "Reference/Exemplars/")
 BACKSLASH = re.compile(r"\b[\w.-]+\\[\w.\\-]+")
 
 
@@ -59,6 +71,49 @@ def section(text, head):
     return m.group(1) if m else ""
 
 
+def phrases(desc):
+    return [p for p in (re.sub(r"[^a-z0-9' -]", "", x.lower()).strip() for x in re.findall(r'"([^"]+)"', desc)) if p]
+
+
+def inside(a, b):
+    return re.search(r"(?<![a-z0-9'-])" + re.escape(a) + r"(?![a-z0-9'-])", b) is not None
+
+
+def skills_in(folder):
+    """{name: its trigger phrases} for every skill folder in folder."""
+    got = {}
+    for f in glob.glob(os.path.join(glob.escape(folder), "*", "SKILL.md")):
+        fm, _ = frontmatter(open(f, encoding="utf-8").read())
+        got[os.path.basename(os.path.dirname(f))] = phrases(" ".join(str((fm or {}).get("description", "")).split()))
+    return got
+
+
+def fit(name, desc, texts):
+    """What would make this skill compete with Dolan AI or another personal skill, or stop working without Dolan AI."""
+    fails = []
+    dolan = skills_in(PLUGIN_SKILLS)
+    mine = {k: v for k, v in skills_in(MINE).items() if k != name}
+    if name in dolan:
+        fails.append(f"a Dolan AI skill has the name '{name}'. Pick another")
+    for whose, group in (("Dolan AI's", dolan), ("your own skill", mine)):
+        for other, theirs in sorted(group.items()):
+            for p in phrases(desc):
+                hit = next((t for t in theirs if inside(t, p) or inside(p, t)), None)
+                if hit:
+                    fails.append(f'{whose} {other} already answers to "{hit}", and this skill claims "{p}". Change the phrase, or drop the skill when the task is the same')
+    for where, text in texts.items():
+        t = text.replace(LABEL, "")
+        needs = [f for f in DOLAN_FILES if f in t]
+        needs += [s for s in sorted(dolan) if re.search(r"`(?:dolan-ai:)?" + re.escape(s) + r"`|(?<![\w-])" + re.escape(s) + r" (?:skill|tool)\b", t)]
+        if re.search(r"dolan[ -]ai", t, re.I):
+            needs.append("the name Dolan AI")
+        if needs:
+            fails.append(f"{where} needs Dolan AI ({', '.join(needs)}). Write the steps into this skill, so it works when Dolan AI is turned off")
+        if re.search(r"(?<![\w.])\.\./", t):
+            fails.append(f"{where} points outside its own folder (../). Copy what it needs into references/")
+    return fails
+
+
 def check(d):
     fails, warns = [], []
     d = os.path.abspath(d)
@@ -81,8 +136,10 @@ def check(d):
     desc = " ".join(str(fm.get("description", "")).split())
     if not desc:
         fails.append("no description")
-    if len(desc) > 1024:
-        fails.append(f"description is {len(desc)} characters, limit 1024")
+    if len(desc) > DESC_MAX:
+        fails.append(f"description is {len(desc)} characters, limit {DESC_MAX}")
+    if '"' in desc and desc.index('"') > FIRST_PHRASE:
+        fails.append("the description opens with something else. A good one opens with the user's words: Use when the user says ...")
     if XML.search(desc):
         fails.append("description carries XML tags")
     unquoted = re.sub(r'"[^"]*"', "", desc)
@@ -98,8 +155,8 @@ def check(d):
     if lines >= 500:
         fails.append(f"SKILL.md body is {lines} lines, keep it under 500 lines")
     nwords = len(re.findall(r"\S+", body))
-    if nwords > 400:
-        warns.append(f"SKILL.md body is {nwords} words. A personal skill reads best under 400")
+    if nwords > BODY_MAX:
+        fails.append(f"SKILL.md body is {nwords} words, limit {BODY_MAX}. Cut what no case needs, and move long detail to a file in references/")
     if "## Security" not in body:
         warns.append("no Security section. Keep it out only when the task is purely personal and the user said so")
 
@@ -127,6 +184,7 @@ def check(d):
 
     alltext = {"SKILL.md": text}
     alltext.update({"references/" + k: v for k, v in reftexts.items()})
+    fails += fit(name, desc, alltext)
     for k, t in alltext.items():
         m = BACKSLASH.search(t)
         if m:
@@ -165,6 +223,17 @@ def check(d):
                     fails.append(f"the no skill baseline has no line for case {cid}")
                 if not re.search(r"^- " + re.escape(cid) + r":", run, re.M):
                     fails.append(f"the skill run has no line for case {cid}")
+            dolan = re.search(r"^Dolan AI:\s*(off|on)\b", run, re.M | re.I)
+            if not dolan:
+                fails.append("evals/baseline.md does not say whether Dolan AI was off or on for the skill run")
+            elif dolan.group(1).lower() == "on":
+                warns.append("the skill run had Dolan AI on, so nothing shows the skill works without it. Tell the user")
+            for part, text, word in (("no skill baseline", nos, "Run"), ("skill run", run, "Run"), ("skill run", run, "Judge")):
+                m = re.search(r"^" + word + r":[ \t]*(\S.*)$", text, re.M)
+                if not m:
+                    fails.append(f"the {part} has no {word} line saying when and how it was done")
+                elif re.search(r"\b(?:simulated|placeholder|not (?:yet )?(?:run|made|done|judged)|no (?:baseline|skill run|judge|run)\b)", m.group(1), re.I):
+                    fails.append(f"the {part}'s {word} line says it did not happen. Do it before the skill ships")
             vs = section(bl, "Verdicts")
             got = {}
             for c in cases:

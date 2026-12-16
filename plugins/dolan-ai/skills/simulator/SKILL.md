@@ -1,13 +1,9 @@
 ---
 name: simulator
 description: >
-  Builds a single offline HTML practice simulator of an everyday device with a screen and keypad (a
-  thermostat, a microwave, a kiosk, a copier) from a screen map the user supplies or confirms: screens,
-  keys, and transitions from their own photos or the device manual. Guided mode walks each documented task
-  in the source's words with the next key highlighted. Free mode lets the user explore. A headless autopilot
-  drives every path and every key on every screen and fails on a dead end, an unreachable screen, or a
-  screen not in the map. Never invents a screen or menu. Use when the user says "simulator", "practice
-  programming my", "make a pretend version of the screen", "walk me through the menus", or "screen map".
+  Use when the user says "simulator", "practice programming my", "pretend version of the screen", "walk me
+  through the menus", or "screen map". Builds an offline practice copy of a device with a screen and
+  keypad, such as a thermostat, from the user's photos or manual.
 metadata:
   version: "0.2.0"
 ---

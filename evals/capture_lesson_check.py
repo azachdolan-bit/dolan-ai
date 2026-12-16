@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""aar harness: lesson_check.py passes a well formed queue and an empty one, fails a malformed heading, a
+"""capture-lesson harness (named aar before 0.7.1): lesson_check.py passes a well formed queue and an empty one, fails a malformed heading, a
 missing field, thin evidence, blocked content, a softening lesson above confidence low, and a status that is
 not pending, approved, or rejected. archive_queue.py copies the queue to _archive before an edit and never
 writes the same copy twice. The skill text carries the house steps. Fixtures are fictional, on bread baking,
 bicycle repair, gardening, and a bake sale.
-Usage: python evals/aar_check.py      Exit 0 = all pass."""
+Usage: python evals/capture_lesson_check.py      Exit 0 = all pass."""
 import glob, json, os, re, shutil, subprocess, sys, tempfile
 
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SK = os.path.join(ROOT, "plugins", "dolan-ai", "skills", "aar")
+SK = os.path.join(ROOT, "plugins", "dolan-ai", "skills", "capture-lesson")
 SC = os.path.join(SK, "scripts")
-EV = os.path.join(ROOT, "evals", "aar")
+EV = os.path.join(ROOT, "evals", "capture-lesson")
 IN = os.path.join(EV, "inputs")
 LC = os.path.join(SC, "lesson_check.py")
 AQ = os.path.join(SC, "archive_queue.py")
@@ -38,7 +38,7 @@ def ok(c, m):
 
 
 def done():
-    print("AAR CHECK: %d items" % n)
+    print("CAPTURE LESSON CHECK: %d items" % n)
     for f in fails:
         print("  FAIL ", f)
     print("-> %d of %d pass" % (n - len(fails), n))
@@ -138,11 +138,11 @@ ok(not any(";" in o for o in outputs), "no script output carries a semicolon")
 # 3. the skill's own text
 sk = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
-ok(fm.get("name") == "aar", "SKILL.md name is aar")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.2.0", "SKILL.md metadata.version is 0.2.0")
+ok(fm.get("name") == "capture-lesson", "SKILL.md name is capture-lesson")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
 ok("## Standards" in sk and "../../STANDARDS.md" in sk and "thirteen standards" in sk, "reads STANDARDS.md as the house Standards paragraph")
-ok("Overrides/aar.md" in sk and "one line" in sk, "reads Overrides/aar.md first and says in one line what it changed")
-ok("Reference/Exemplars/aar/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/aar/") < sk.index("## Example"),
+ok("Overrides/capture-lesson.md" in sk and "one line" in sk, "reads Overrides/capture-lesson.md first and says in one line what it changed")
+ok("Reference/Exemplars/capture-lesson/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/capture-lesson/") < sk.index("## Example"),
    "reads the user's exemplars before the plugin's example")
 ok("INDEX.md" in sk and "standard 11" in sk, "searches INDEX.md and the queue for an existing version first (standard 11)")
 ok("AI policy" in sk and "standard 13" in sk, "checks the AI policy line before school or employer material goes in (standard 13)")
@@ -168,9 +168,17 @@ prose = "\n".join(l for l in sk.splitlines() if not l.lstrip().startswith(("|", 
 prose = re.sub(r"`[^`]*`", "", prose)
 ok(";" not in prose, "SKILL.md carries a semicolon in prose")
 
+# 3b. the rename from aar (0.7.1): old files and old queue entries still work, and nothing else says aar
+ok("`Overrides/aar.md`" in sk and "`Reference/Exemplars/aar/`" in sk and "before 0.7.1" in sk, "reads the files saved under the old name aar when there are none under the new one")
+code, out = run(LC, q("old-name.md"))
+ok(code == 0 and "1 entries" in out, "a queue entry filed under the old name aar still passes:\n" + out)
+for f in glob.glob(os.path.join(ROOT, "plugins", "dolan-ai", "**", "*.md"), recursive=True):
+    if os.path.dirname(f) != SK:
+        ok(not re.search(r"(?<![\w-])aar(?![\w.-])", open(f, encoding="utf-8").read()), os.path.relpath(f, ROOT) + " still points at the old name aar")
+
 # 4. cases
 cs = json.load(open(os.path.join(EV, "cases.json"), encoding="utf-8"))
-ok(all(c.get("skills") == ["dolan-ai:aar"] for c in cs), "every case names dolan-ai:aar")
+ok(all(c.get("skills") == ["dolan-ai:capture-lesson"] for c in cs), "every case names dolan-ai:capture-lesson")
 ok(all(all(k in c for k in ("id", "query", "files", "expected_behavior")) for c in cs), "every case carries id, query, files, expected_behavior")
 ok(sum(1 for c in cs if "grader" not in c) >= 3, "at least three judgment cases")
 ok(all(os.path.isfile(os.path.join(EV, f)) for c in cs for f in c["files"]), "every file a case names exists")

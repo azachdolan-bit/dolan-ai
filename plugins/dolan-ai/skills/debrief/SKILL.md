@@ -1,22 +1,17 @@
 ---
 name: debrief
 description: >
-  Runs the end of chat or end of project debrief from one word. Sweeps the whole conversation for
-  corrections, redone products, repeated instructions, lasting facts, and tasks that repeat, then
-  suggests the changes that carry them forward: a line in the user's rules file, a memory to add or
-  fix, a new or improved skill in the user's own skill library, or a lesson for a Dolan AI tool.
-  Shows the exact wording, writes only what the user approves, and lists every file the chat
-  produced. Use when the user's whole message is "debrief", or the user says "debrief this", "wrap
-  up this chat", "wrap up this project", "that's a wrap", "what did we learn", "lessons from this
-  chat", or is closing a chat in which they corrected Claude. Not for ending a practice drill or
-  writing up an event.
+  Use when the user's whole message is "debrief", or the user says "wrap up this chat", "wrap up this
+  project", "that's a wrap", or "what did we learn". Sweeps the chat for corrections and repeated work,
+  then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
+  user approves.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Debrief (end of chat or project)
 
-A correction made in a chat dies in that chat unless it is written where the next session reads it. `aar` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
+A correction made in a chat dies in that chat unless it is written where the next session reads it. `capture-lesson` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
 
 The user says one word. Start the sweep at once. Ask nothing before the suggestions are on the screen. The suggestions are not a product. Where the rules file has no current disclaimer acknowledgment, show the disclaimer after the user approves rows and before anything is written.
 
@@ -32,6 +27,8 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 4. The rules file's AI policy line, before any school or employer material from the chat goes into the queue, a memory, or a skill (standard 13). Evidence quotes the user's words. Where the policy forbids putting that material into an AI service, describe the correction in general terms and quote none of the material.
 5. The memory this session can read, and the user's own skills: the skills this session lists and the `02 Projects/My skills` folder.
 
+A practice chat run from a `drill-builder` file ends with that drill's own scoring, not this tool. A write up of an event goes to `after-action`.
+
 With no working folder connected, run the sweep anyway and show the suggestions. The rules file, queue, and skill rows then carry "NOT SAVED to your computer" with the text to keep (standard 1).
 
 ## Workflow
@@ -43,10 +40,10 @@ Debrief:
 - [ ] 3. Check whether it is already recorded: the rules file, memory, the queue, Overrides/<tool>.md, the tool's own SKILL.md, and the user's own skills. Recorded and broken again is a Repeat (see Repeats).
 - [ ] 4. Sort each one to a bin and a destination (table below).
 - [ ] 5. Show the suggestions: the table, then the exact wording of every change, in one reply. The user approves by number, edits, or strikes each row. Nothing is written before that reply.
-- [ ] 6. Queue rows: python3 <this skill's folder>/../aar/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
+- [ ] 6. Queue rows: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
 - [ ] 7. Rules file rows: python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>, then write exactly the approved diff, and bump the Updated and Canary lines.
 - [ ] 8. Memory rows, then skill rows, as their sections below say.
-- [ ] 9. python3 <this skill's folder>/../aar/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
+- [ ] 9. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
 - [ ] 10. Report: one line per approved row with where it was saved, then the files and the queue status below.
 ```
 
@@ -71,7 +68,7 @@ Count as a signal:
 
 Not a signal: a requirement that belongs to this task only, or the user choosing between options they were offered.
 
-Keeps: at most three things the user said worked, one row each. A keep goes in the Pattern bin, `-> exemplar`, naming the product that worked. It is written only when the user approves the row.
+Keeps: at most three things the user said worked, one row each. A keep goes in the Pattern bin, `-> exemplar`, naming the product that worked. A bare "good" or "great" that closes a correction is not a keep. It is written only when the user approves the row.
 
 ## Bins and destinations
 
@@ -107,8 +104,13 @@ The tool name in a queue heading is the skill folder name of the Dolan AI tool t
 ## Skill rows
 
 - At most two. The chat has to show the task repeats: the user said so, the chat did it twice, INDEX.md lists earlier ones, or the user pasted standing instructions for it. One time through is not a skill, however many steps it took.
-- Check what exists first. A Dolan AI tool that does the task gets an `-> overrides` row. A skill the user already built gets a change to that skill, with the old line and the new line of its SKILL.md. Only then suggest a new one.
-- A new skill's row says: its name, what it makes, the words that start it (the user's own phrases from the chat), the steps the user gave with their limits and numbers, and the evidence that it repeats.
+- Check what exists first. Compare the task with each Dolan AI tool and each of the user's own skills by what it makes, not only by its words. Then sort it, and say which it is in the row:
+  - **Dolan AI already does the task.** No skill. Two skills for one task make Claude guess. The user's way becomes an `-> overrides` row for that tool.
+  - **A skill the user already built does it.** A change to that skill, with the old line and the new line of its SKILL.md.
+  - **Only adds to a Dolan AI tool.** Never a skill of its own. It would be half a skill, and it would break when Dolan AI is turned off. It becomes an `-> overrides` row, or a `-> plugin` row when others would want it. Add one line: the user can ask for a complete skill instead, one that does the whole task without Dolan AI.
+  - **A different task.** A new skill, complete on its own. It carries every step and works with Dolan AI turned off.
+- When one of the user's own skills and a Dolan AI tool both answered the same request in this chat, say so in a row. Offer new trigger words for the user's skill, or retiring it. The user decides.
+- A new skill's row says: its name, what it makes, the words that start it (the user's own phrases from the chat), the steps the user gave with their limits and numbers, and the evidence that it repeats. Plan it to fit: a description of 330 characters that opens with those words, and instructions of 400 words.
 - On yes, run `build-a-skill` with the row as its hand over. It asks only what the chat did not answer, tests the skill, and saves it.
 - On "later", run python3 <this skill's folder>/../build-a-skill/scripts/new_skill.py evals <skill-name> "<what it makes>" --out "00 Inbox", write this chat in as the first case, and tell the user to say "build the <skill-name> skill" in a new chat.
 - The skill is the user's. It lives in `02 Projects/My skills` and in their own Claude, beside the plugin. A plugin update never touches it.
@@ -117,6 +119,8 @@ The tool name in a queue heading is the skill folder name of the Dolan AI tool t
 
 A lesson already in Overrides/<tool>.md, the rules file, or the queue that the chat broke again is a Repeat, not a new lesson. A Repeat goes in the Plugin bin, `-> plugin`, at confidence high. Its Lesson line names the mechanism that would make it fire (a checker line, a gate, a reviewer question, or a line in the tool's Before you draft block). The table's Already recorded column names where it was recorded.
 
+An instruction the user gave twice that was never recorded is not a Repeat. It goes to its own bin at confidence high, and the column says it was never saved.
+
 ## The suggestions
 
 | # | Your words | Suggested change | Bin and destination | Already recorded? | Confidence |
@@ -124,11 +128,11 @@ A lesson already in Overrides/<tool>.md, the rules file, or the queue that the c
 
 Order the rows: rules file, memory, skills, then queue rows. Number them once, across the whole table.
 
-Confidence: high for a direct correction and for every Repeat, medium for a pattern that worked or a skill to build, low for an observation to watch.
+Confidence: high for a direct correction and for every Repeat, medium for a pattern that worked, a skill to build, or a step the user asked to make permanent, low for an observation to watch.
 
 Under the table, in this order:
 
-1. **Exact wording**, by row number: the rules file diff, the memory as it will read, the skill as described above, the queue entry.
+1. **Exact wording**, by row number: the rules file diff, the memory as it will read, the skill as described above, the queue entry. For a skill idea that became a preference, add one line on why it is not a skill, and one saying the tool starts doing it after `inspect` runs.
 2. **This task only**, one line naming what was left out. Leave out any mention of a private matter or another person, and any guess of Claude's own.
 3. **Files**, with paths.
 4. The ask, last: "Which of these would you like me to make? Reply with the numbers, 'all', or the change you want to a row."
@@ -155,7 +159,7 @@ Header for a new queue file:
 ```
 # Learnings queue
 
-Lessons captured by aar and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
+Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
 ```
 
 ## Rules

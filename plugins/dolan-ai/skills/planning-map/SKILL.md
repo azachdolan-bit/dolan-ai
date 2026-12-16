@@ -1,12 +1,9 @@
 ---
 name: planning-map
 description: >
-  Builds an offline planning map of one small public place (a park, a neighborhood, a trail, a school campus)
-  as a single HTML page: shaded terrain and contours from USGS elevation, a USDA aerial photo, an optional
-  OpenStreetMap paths layer, a U.S. National Grid people can read aloud, and points, routes, and areas the planner
-  draws, with each route's length, climb, steep stretches, and profile, a 3D sand table view, a print layout, and
-  every layer's source and license on the page. Use when the user says "planning map", "map for our event",
-  "plan a route", "5K course map", "cleanup map", "sand table", "terrain map", or "map I can draw on".
+  Use when the user says "planning map", "map for our event", "plan a route", "course map", "terrain map",
+  or "sand table". Builds an offline map of one small public place with terrain, aerial photo, grid, and
+  routes with length and climb.
 metadata:
   version: "0.2.0"
 ---

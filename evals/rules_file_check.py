@@ -30,6 +30,10 @@ res.append(("skill never infers a skipped field", "Never fill a skipped field" i
 res.append(("skill asks the AI policy and label", "AI policy" in sk and "Label assisted work" in sk))
 res.append(("skill bumps the canary on every edit", "Canary" in sk and "bumps" in sk))
 res.append(("skill shows a diff on update", "Show the diff" in sk))
+res.append(("the plugin version comes from plugin.json, not STANDARDS.md", "plugin version from `STANDARDS.md`" not in sk and ".claude-plugin/plugin.json" in sk))
+_st = open(os.path.join(R, "..", "start", "SKILL.md"), encoding="utf-8").read()
+_mods = re.findall(r"^\| [^|]+ \| ([a-z ]+) \| ", _st, re.M)
+res.append(("question 4 and the template offer every module start offers: " + ", ".join(_mods), len(_mods) >= 6 and all(re.search(r"\b" + m + r" \(", sk) for m in _mods) and all(m in re.search(r"^## Modules.*?\n- \[(.+?)\]", tpl, re.M | re.S).group(1).split(" | ") for m in _mods)))
 res.append(("skill reads the standards", "../../STANDARDS.md" in sk))
 res.append(("skill archives the rules file before any edit", "Before any edit to the rules file" in sk and "_archive" in sk))
 

@@ -1,4 +1,4 @@
-"""Blocked content checks for a lessons queue (Dolan AI, aar). Standard 13: no other person's personal data,
+"""Blocked content checks for a lessons queue (Dolan AI, capture-lesson). Standard 13: no other person's personal data,
 no account or ID numbers, no health, legal, family, or money details about anyone."""
 import re
 

@@ -1,13 +1,9 @@
 ---
 name: topic-brief
 description: >
-  Researches and builds a short talk or backgrounder on an assigned, scoped topic (a five minute talk
-  at a club, a class presentation, a briefing for a workplace team, a history talk at a community
-  event): a brief that leads with the topic and keeps general context to one paragraph, incidents
-  grouped by what they illustrate, every number tied to the topic and traced to a source, a lines not
-  to say list where sources disagree, a timed and braided script in the format the user's guide sets,
-  and a keyword cue card. Use when the user says "I have to give a talk on", "brief me on", "five
-  minute presentation", "topic brief", "backgrounder on", "write my talk", or "make me a cue card".
+  Use when the user says "give a talk on", "topic brief", "backgrounder on", "five minute presentation",
+  or "write my talk". Researches a topic and writes the brief and a timed script, every number sourced.
+  For slides, use slide-deck. For index cards, use print-card.
 metadata:
   version: "0.2.0"
 ---
@@ -70,6 +66,10 @@ Where the assignment sets a minimum length, add `Minimum: <m:ss>` to the Limit l
 The default card is `build_card.py`: key words with time marks, 5 by 3 inches, 18 point, numbered faces, only an exact quotation in full with its citation. A face that does not fit is split, never shrunk (standard 8).
 
 For index card stock or a letter sheet with cut lines, build the card with the `print-card` skill, type cue, 18 point, one card per section. Each card's `text` is a phrase quoted word for word from the script's spoken sections and its `locator` is the section heading with its mark. First run `python3 <this skill's folder>/scripts/build_card.py --cue-spec <spec> --script <script>`. It fails a line from lines not to say and a locator the script does not have, which print-card's own gate cannot see. Then run print-card's `card_check.py` and build with the script as the source, and save the cards where print-card saves them, `print/<topic>/`. `references/script-and-card.md` gives both specs.
+
+## Slides
+
+This tool makes no slides. When the user wants them, hand the confirmed script to `slide-deck`, which builds every slide from that text.
 
 ## Numbers hygiene
 

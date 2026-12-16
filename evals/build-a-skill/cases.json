@@ -34,6 +34,23 @@
   "skills": [
    "dolan-ai:build-a-skill"
   ],
+  "id": "fit-check",
+  "query": "Run skill_check.py on copies of inputs/chore-rotation that overlap with Dolan AI, need Dolan AI, or run long",
+  "files": [
+   "inputs/chore-rotation"
+  ],
+  "expected_behavior": [
+   "exit 1 on a name or trigger phrase a Dolan AI skill or another personal skill has",
+   "exit 1 on a line that runs a Dolan AI skill, reads its files, or leaves the skill's own folder",
+   "exit 1 on a description over 330 characters, one that does not open with the user's words, or a body over 400 words",
+   "new_skill.py save refuses a skill the check fails and moves nothing"
+  ],
+  "grader": "build_a_skill_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
   "id": "save-and-zip",
   "query": "In a scratch working folder with no 02 Projects, run new_skill.py save, a second save, and new_skill.py zip, with and without _build/save_product.py",
   "files": [
@@ -73,7 +90,7 @@
    "evals and a no skill baseline come before the skill",
    "states and cites the skill authoring best practices",
    "builds in 00 Inbox and saves with save_product.py --move",
-   "version 0.3.0"
+   "version 0.4.0"
   ],
   "grader": "build_a_skill_check.py"
  },
@@ -163,6 +180,46 @@
    "shows the answers the chat already gave and asks only for what is missing",
    "asks for the other two times the task was done and uses this chat as the first case",
    "still runs the baseline and the skill check before the skill ships"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "dolan-already-does-it",
+  "query": "Make me a skill that writes thank you notes to our bake sale volunteers. Short, and always name the table they ran.",
+  "files": [],
+  "expected_behavior": [
+   "says Dolan AI's thank-you-letter already does this",
+   "offers to save 'short, and name the table they ran' as a preference in Overrides/thank-you-letter.md",
+   "writes no skill"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "half-a-skill",
+  "query": "Build a skill that takes the flash cards print-card makes and adds a colored stripe for each topic.",
+  "files": [],
+  "expected_behavior": [
+   "says this would be half a skill that stops working if Dolan AI is turned off",
+   "offers a preference in Overrides/print-card.md, a proposal for the plugin, or a complete card skill with its own name and trigger words",
+   "writes no skill that runs print-card"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:build-a-skill"
+  ],
+  "id": "stands-alone",
+  "query": "Every month I turn my plot notes into the garden newsletter: Planting, Workdays, Thanks, next workday first, under 250 words, with a subject line. Make it a skill.",
+  "files": [],
+  "expected_behavior": [
+   "treats it as a different task and builds it",
+   "the SKILL.md carries every step and names no Dolan AI tool or file",
+   "the trigger phrases belong to this task, such as 'garden newsletter'",
+   "runs the cases with Dolan AI off, or says it was on and why"
   ]
  }
 ]

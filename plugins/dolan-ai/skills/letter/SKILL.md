@@ -1,13 +1,9 @@
 ---
 name: letter
 description: >
-  Drafts, builds, and checks a business letter or a formal personal letter in block format: return
-  address, written out date, inside address, salutation, body, close, four lines for the signature,
-  enclosures. The letter is built from a spec to a fixed line grid and measured on the rendered page by
-  script. Identity comes from the rules file, and another person stays a label until the last step. Use
-  when the user says "write a letter", "formal letter", "business letter", "letter to my landlord",
-  "letter to the city", "complaint letter", "request letter", "reply to this letter", or "make it ready
-  to print and sign".
+  Use when the user says "write a letter", "business letter", "complaint letter", "letter to my landlord",
+  or "reply to this letter". Drafts, builds, and checks a formal letter in block format, ready to print
+  and sign. For a recommendation, use recommendation-letter. For thanks, use thank-you-letter.
 metadata:
   version: "0.2.0"
   tier: signed
@@ -28,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. INDEX.md: search for an existing version of this letter (standard 11). Underscore folders are not indexed.
 4. The rules file: the Identity section, the working label, `How I want drafts written`, the `Label assisted work` line, and the AI policy line.
 5. A letter on an employer's or school's letterhead follows that organization's correspondence manual from the Reference folder (standard 5). Check the AI policy line before any employer or school material goes in (standard 13). Where the policy forbids AI for the task, stop and say so. Where no manual is on disk, say so and use this standard. Where the AI policy line is not recorded, ask once before a letter that will leave the folder, and record the answer.
-6. When a letter comes back with edits, or the reader answers differently than expected, tell the user `aar` will capture it.
+6. When a letter comes back with edits, or the reader answers differently than expected, tell the user `capture-lesson` will capture it.
 
 ## What the method stands on
 

@@ -1,11 +1,9 @@
 ---
 name: start
 description: >
-  Runs the first run walkthrough for Dolan AI: shows the disclaimer and records the
-  acknowledgment, sets up a working folder on the user's computer, connects it, writes the rules
-  file at the depth the user chooses, and runs one real task with a tool this install carries. Use
-  when the user says "start dolan ai", "set up dolan ai", "where do I begin", "walk me through
-  setup", "what can this do", "which tools do I need", or has just installed the plugin.
+  Use when the user says "start dolan ai", "set up dolan ai", "where do I begin", "what can this do",
+  "which tools do I need", or has just installed the plugin. Walks through setup: the disclaimer, a
+  working folder, the rules file, and one real task.
 metadata:
   version: "0.1.0"
 ---
@@ -22,7 +20,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 Before Step 0, read `DISCLAIMER.md` at the root of this plugin (`../../DISCLAIMER.md` from this skill's folder) and show it in full. Ask the user to acknowledge it. Go no further until they do. If they decline, stop. On yes, record `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, or carry it into the rules file when Step 4 writes one.
 
-Before any edit to the rules file, run `python3 ../rules-file/scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
+Before any edit to the rules file, run `python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>` (standard 1). It copies the current file to `_archive/CLAUDE (rules DD Mon YY).md` in the same folder, the date always written as DD Mon YY whatever form the Updated line holds. Never name the copy by hand. This covers the acknowledgment line, the standards block, and the Updated and Canary bumps. `save_product.py` refuses the folder root, so this copy is made directly.
 
 ## Say this once
 
@@ -49,7 +47,7 @@ If the connected folder's rules file has a Modules line, read it and skip the qu
 | Studying, classes, learning from a source | learn | capture-source, study-guide (with the chat exam), quiz-builder, memorize, drill-builder, print-card, share-method |
 | Checking work before it leaves my hands | check | think, qc-gates, privacy-check |
 | Letters, memos, procedures, talks | write | letter, memo, recommendation-letter, thank-you-letter, feedback-record, procedure, risk-assessment, topic-brief, slide-deck, after-action |
-| Keeping my files in order | run my folder | folder-triage, rules-file, library, week-ahead, inbox-triage, debrief, aar, inspect, add-exemplar, build-a-skill |
+| Keeping my files in order | run my folder | folder-triage, rules-file, library, week-ahead, inbox-triage, debrief, capture-lesson, inspect, add-exemplar, build-a-skill |
 | Building trainers, simulators, and models to learn from | build | simulator, object-trainer, paper-model, planning-map, trainer-game |
 | Building phone apps and study apps | build apps | app-build, app-design, app-walkthrough-test, study-app |
 
@@ -82,7 +80,7 @@ Structure, trimmed to the modules they picked:
 
 Every module gets its folder only if they picked it. Reference, Reference/Exemplars, Overrides, Proposals, LEARNINGS.md, print, 00 Inbox, and _build are always made. When the user has named an existing folder and said yes, add only the missing pieces, list each one before it is made, and move nothing. `folder-triage` can inventory and restructure it later, on its own request.
 
-Create the folders if a folder is already connected. Otherwise give the structure and ask them to create it. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `skills/folder-triage/scripts/` into `_build/`. Write `_build/folder_check_allow.txt` with `since: <today>`, a `root:` line for each top level folder, and an `alias:` line with the folder's path as the user's notes will spell it. Run `python _build/make_index.py` once.
+Create the folders if a folder is already connected. Otherwise give the structure and ask them to create it. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `<this skill's folder>/../folder-triage/scripts/` into `_build/`. Write `_build/folder_check_allow.txt` with `since: <today>`, a `root:` line for each top level folder, and an `alias:` line with the folder's path as the user's notes will spell it. Run `python _build/make_index.py` once.
 
 Then connect it. The folder has to be connected before Claude can read or save there. Say: "Add the folder from the + menu in the Claude desktop app, then tell me when it is connected." Confirm by listing it. Every product from now on is saved there in the session it is made.
 

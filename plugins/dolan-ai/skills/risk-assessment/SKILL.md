@@ -1,16 +1,9 @@
 ---
 name: risk-assessment
 description: >
-  Builds a risk assessment for an event or activity a group runs: a school bake sale, a community 5K, a
-  volunteer cleanup, a club outing. Stands on the Health and Safety Executive's five steps and OSHA's
-  recommended practices for finding and controlling hazards. Splits the event into phases, names each hazard's
-  mechanism and who might be harmed and how, rates severity and likelihood in words with a reason from the
-  user's facts, applies controls in the order of the hierarchy (remove, substitute, separate, procedure, gear)
-  with a role and a date, computes the levels and who signs, and checks the arithmetic and the trace from every
-  hazard and control to a fact mechanically. Never invents a likelihood number. Not professional or legal safety
-  advice. Use when the user says "risk assessment for", "is this event safe", "what could go wrong at", "hazard
-  list", "safety plan for the event", "the board wants a risk assessment", or is planning an event with crowds,
-  traffic, food, water, heat, heights, or tools.
+  Use when the user says "risk assessment", "is this event safe", "what could go wrong at", "hazard list",
+  or "safety plan". Lists an event's hazards by phase, with controls, owners, and who signs. Not
+  professional or legal safety advice. For a plan or decision that is not an event, use think.
 metadata:
   version: "0.2.0"
   tier: "signed"
@@ -77,7 +70,7 @@ Risk assessment:
 - [ ] 17. Save: python3 _build/save_product.py "00 Inbox/<event> risk assessment.md" "<topic folder>" --move
 - [ ] 18. The reply: the path, the highest residual and who signs, the CONFIRM marks still open, the offices to ask, and each role's controls as a list for that role. The people who carry out the controls read the sheet before it goes to the signer
 - [ ] 19. Before it goes to the signer: python3 <this skill's folder>/scripts/risk_check.py "<topic folder>/<event> risk assessment.md" --final exits 0 (no open CONFIRM marks, every permit question answered)
-- [ ] 20. After the event: `aar` records what happened that the sheet did not carry, and the next sheet starts from it
+- [ ] 20. After the event: `capture-lesson` records what happened that the sheet did not carry, and the next sheet starts from it
 ```
 
 Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive`.
