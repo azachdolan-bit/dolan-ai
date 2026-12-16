@@ -1,13 +1,9 @@
 ---
 name: library
 description: >
-  Keeps and searches the user's Reference folder of standards, policies, rules, and guides: what is on disk,
-  each document's edition and date, what supersedes what, which amendments go with which edition, and where a
-  quoted rule sits (section, rule number, and page). Answers from the latest edition with its amendments unless
-  a date is named, says plainly when a document is not on disk, and reads a large folder of publications that
-  keeps its own index in place without copying it. Use when the user says "what's in my reference folder",
-  "check my library", "what does the handbook say about", "which version is this", "is this current", "a new
-  edition came out", "add this to my reference", "find the policy on", or a tool reports a source missing.
+  Use when the user says "what does the handbook say", "check my library", "find the policy on", "is this
+  current", or "add this to my reference". Keeps and searches the user's Reference folder and answers from
+  the latest edition with the rule and page.
 metadata:
   version: "0.2.0"
 ---

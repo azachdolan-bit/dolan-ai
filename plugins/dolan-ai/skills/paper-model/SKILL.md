@@ -1,12 +1,9 @@
 ---
 name: paper-model
 description: >
-  Builds a printable foldable paper model of a simple building (a house, a barn, a library, a cottage) from the
-  user's own dimensions: one piece on one letter sheet, no glue tabs, corners taped. The scale is the largest
-  standard scale that fits, cut and fold lines are drawn by script, the folded model is checked in three
-  dimensions to close with every edge matched, and the PDF is read back to prove every panel prints at the
-  stated scale inside the printer margin. Use when the user says "paper model", "foldable", "fold up building",
-  "papercraft house", "cut out and fold", "model for a map or table", or gives building dimensions to print.
+  Use when the user says "paper model", "foldable", "papercraft", "cut out and fold", or gives a
+  building's dimensions to print. Builds a one sheet foldable model of a simple building, drawn to scale
+  and checked to close.
 metadata:
   version: "0.2.0"
 ---

@@ -1,16 +1,10 @@
 ---
 name: feedback-record
 description: >
-  Writes the record of one feedback conversation a manager had with an employee, from the manager's
-  notes, in one of four kinds: expectations, recognition, correction, or follow up. Each observation is
-  dated, states what was expected, what happened, its effect on the work, and its source. The record
-  carries the employee's response and what was agreed (owners, dates, support offered, a check in day, a
-  success condition, the next conversation). It carries no trait word, no health, family, or protected
-  content, no promise, and no discipline. It stands on OPM's public guidance on supervisory notes and
-  cites Situation, Behavior, Impact by name. Not legal or HR advice. Use when the user says "write up my
-  feedback conversation", "document this conversation", "record of my talk with", "put this on record
-  for the annual review", "note this for her review", "follow up on the plan", or "expectations
-  conversation with my new hire".
+  Use when the user says "document this conversation", "write up my feedback conversation", "record of my
+  talk with", or "note this for the annual review". Writes a manager's record of one feedback conversation
+  with an employee. Not discipline, and not legal or HR advice. For praise sent to the person, use
+  thank-you-letter.
 metadata:
   version: "0.2.0"
   tier: signed
@@ -37,7 +31,7 @@ This tool is not legal or HR advice (`DISCLAIMER.md` at the root of this plugin,
 5. The rules file's AI policy line, before any notes come in (standard 13). Where the policy forbids AI for the task, stop and say so. Where it does not clearly allow AI for records about employees, ask the user before the notes come in.
 6. Before the notes come in, ask the user to put the working label in place of every name and to leave out health, family, leave, and complaint details: "she raised a personal matter" is enough. Notes that arrive with them anyway are used without repeating them, and the reply says what was relabeled.
 7. The employee is the working label the rules file records, `<PERSON>` by default. Other people are roles ("the closer," "the desk lead") or a second label (`<PERSON_2>`). The name goes in last, on the user's computer, with `privacy-check/scripts/substitute.py`, where the employer's policy allows it.
-8. When a record comes back with edits, or HR or a reviewer reads it differently than expected, tell the user `aar` will capture it.
+8. When a record comes back with edits, or HR or a reviewer reads it differently than expected, tell the user `capture-lesson` will capture it.
 
 ## What the method stands on
 

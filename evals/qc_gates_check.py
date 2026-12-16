@@ -30,6 +30,8 @@ res.append(("red-team never scores", "You do not score" in rt and "never scores"
 qc = read("skills", "qc-gates", "SKILL.md")
 res.append(("qc-gates exists", bool(qc)))
 res.append(("qc-gates routes to every reviewer", all(a in qc for a in AGENTS[:5])))
+for kind in ("Phone app", "Trainer, simulator, or game", "Paper model or map"):
+    res.append((f"qc-gates names the gates for: {kind}", f"| {kind}" in qc))
 res.append(("qc-gates saves a gate report", "A gate that leaves no artifact did not run" in qc and "SAVED" in qc))
 res.append(("qc-gates decomposes counted claims", "one row per item" in qc))
 res.append(("qc-gates keeps scratch out", "Scratch gets nothing" in qc))

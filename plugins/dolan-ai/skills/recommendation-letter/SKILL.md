@@ -1,15 +1,9 @@
 ---
 name: recommendation-letter
 description: >
-  Drafts and checks a recommendation letter the user signs for someone they have observed: an
-  employee's internal promotion or a new job, a student's scholarship, program, or school. The letter
-  states the writer's standing, recommends in the strength the writer means, ranks against a real
-  denominator, answers the reader's own criteria with numbers traced to the user's notes, and tells one
-  dated scene. A script checks the content and the bias and doubt raiser language, and the letter
-  skill's scripts build and measure the page. The candidate stays a working label until the last step.
-  Use when the user says "letter of recommendation", "recommendation letter", "reference letter",
-  "recommend my employee for", "promotion letter", "scholarship letter", or
-  "write a rec for".
+  Use when the user says "recommendation letter", "letter of recommendation", "reference letter",
+  "scholarship letter", or "write a rec for". Drafts and checks a letter the user signs for someone they
+  have observed, every number traced to the user's notes.
 metadata:
   version: "0.2.0"
   tier: signed
@@ -31,7 +25,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 4. The rules file: the Identity section, the working label, `How I want drafts written`, the `Label assisted work` line, and the AI policy line.
 5. The AI policy line, before any employer or school material goes in (standard 13): a personnel file, a performance review, a student record. Where the policy keeps it out, leave it out and say in the reply what was left out. Where the policy forbids AI for the task, stop and say so. Where the line is not recorded, ask once before the letter is drafted. Where the line names a policy document rather than a rule, read the document from the Reference folder before personnel or student material goes in.
 6. The employer's or school's rules on references, from the Reference folder: whether references go through human resources, and whether the writer may sign with a title or on letterhead. A letter on letterhead follows that organization's correspondence manual (the `letter` skill, own material item 5). When nothing is on disk, ask once whether the writer may write this reference in their role, and record the answer.
-7. When a letter comes back with edits, or the reader decides differently than expected, tell the user `aar` will capture it.
+7. When a letter comes back with edits, or the reader decides differently than expected, tell the user `capture-lesson` will capture it.
 
 ## What the method stands on
 

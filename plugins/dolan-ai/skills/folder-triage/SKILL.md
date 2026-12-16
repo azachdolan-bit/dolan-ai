@@ -1,12 +1,9 @@
 ---
 name: folder-triage
 description: >
-  Turns a messy working folder into a structure the user can find things in, without losing or
-  altering originals, and installs the machinery that keeps it that way: a checker, a catalog every
-  session searches first, one save command, and a path audit that repairs notes after a move. Use
-  when the user says "triage this folder", "organize my folder", "clean up this folder", "what's in
-  here", "inventory this", "propose a structure", "sort these files", "I have a version control
-  problem", or has just connected a folder and wants it organized.
+  Use when the user says "organize my folder", "clean up this folder", "triage this folder", "sort these
+  files", or "what's in here". Sorts a messy working folder without losing or altering originals and
+  installs the checks that keep it in order. For what is safe to connect, use privacy-check.
 metadata:
   version: "0.1.0"
 ---
@@ -23,7 +20,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 Run the `privacy-check` folder scan first if the folder has not been checked this session. Stop if anything is Red.
 
-**1. Inventory.** `python3 scripts/triage_scan.py <folder>` writes `_build/triage/inventory.csv` and `manifest.csv` and moves nothing. Report one table: file count and size by top folder, then the problems with counts and sizes. Look for older versions beside current ones, exact copies (by hash), dead file folders (`_to_delete`, `_old`, `Archive`, `Backups`), junk, a flat print folder, an inbox that holds copies, and code versioned by file name instead of git. Then a two line read: what this folder is, and the habit that made the mess.
+**1. Inventory.** `python3 <this skill's folder>/scripts/triage_scan.py <folder>` writes `_build/triage/inventory.csv` and `manifest.csv` and moves nothing. Report one table: file count and size by top folder, then the problems with counts and sizes. Look for older versions beside current ones, exact copies (by hash), dead file folders (`_to_delete`, `_old`, `Archive`, `Backups`), junk, a flat print folder, an inbox that holds copies, and code versioned by file name instead of git. Then a two line read: what this folder is, and the habit that made the mess.
 
 **2. Propose.** One structure, not three. If scripts or the rules file hardcode the top level folder names, keep them and say how many files would break. Default shape for a new folder:
 
@@ -40,11 +37,11 @@ _build              (folder_check.py and the other scripts)
 
 Ask the user only what changes the moves: which copy is the source of truth when two folders drifted, which builds to keep, which of several variants they printed. Save the plan as a file and ask for a go before moving anything.
 
-**3. Execute.** `python3 scripts/apply_moves.py <folder> _build/triage/manifest.csv` is a dry run. Read its count to the user. Then `--go` moves, never overwrites, never deletes, and writes `move_log.csv`. `--undo move_log.csv` reverses it. DECIDE rows are skipped until the user picks a keeper. Leave alone: git repos (commit their uncommitted work instead, as a revision), sources in Reference, sent records, and anything the user did not decide on (it goes to `00 Inbox`). Rename only when a name is useless ("Document (3).docx").
+**3. Execute.** `python3 <this skill's folder>/scripts/apply_moves.py <folder> _build/triage/manifest.csv` is a dry run. Read its count to the user. Then `--go` moves, never overwrites, never deletes, and writes `move_log.csv`. `--undo move_log.csv` reverses it. DECIDE rows are skipped until the user picks a keeper. Leave alone: git repos (commit their uncommitted work instead, as a revision), sources in Reference, sent records, and anything the user did not decide on (it goes to `00 Inbox`). Rename only when a name is useless ("Document (3).docx").
 
 When `_build/path_audit.py` is installed (step 4 installs it on a first triage, so run it then), `--go` runs it and reports every note that still points at an old path. Read the list to the user and run `python3 _build/path_audit.py --fix` on their yes. The audit rewrites a path only when the name resolves to one current file or folder. A name in two places, and words that are not folders, are left alone.
 
-**4. Rule.** Write the Folder discipline block from `rules-file/references/template.md` into the rules file and show the diff. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `scripts/` to `_build/`. Write `_build/folder_check_allow.txt` with:
+**4. Rule.** Write the Folder discipline block from `<this skill's folder>/../rules-file/references/template.md` into the rules file and show the diff. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `<this skill's folder>/scripts/` to `_build/`. Write `_build/folder_check_allow.txt` with:
 
 - `since: <today>`
 - a `root:` line per top level entry

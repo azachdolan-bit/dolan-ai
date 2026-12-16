@@ -1,13 +1,9 @@
 ---
 name: after-action
 description: >
-  Turns notes from an event, a project, or a product into an after action report the user's group can
-  act on (a club's fundraiser, a class project, a workplace team's offsite, a community cleanup): what
-  was planned, what happened, what worked and why, what to fix with an owner and a date, in the group's
-  own format, with every fix tied to an observation. Use when the user says "AAR for", "after action
-  report", "turn these notes into an after action", "lessons from the event", "write up what happened",
-  or "capture what we learned". When the report is about a Dolan AI product, it also feeds the user's
-  LEARNINGS.md through aar.
+  Use when the user says "AAR", "after action report", "write up what happened", or "lessons from the
+  event". Turns notes from an event or project into a report: what was planned, what happened, what
+  worked, and what to fix, with an owner and a date. For closing a chat, use debrief.
 metadata:
   version: "0.2.0"
 ---
@@ -60,7 +56,7 @@ After action:
 - [ ] 10. A report that goes to a board, a manager, or a teacher goes to the red-team agent, blind, with the report, the notes, and an exemplar if one exists
 - [ ] 11. Save: python3 _build/save_product.py "00 Inbox/<event> after action report.md" "<the event's topic folder>" --move. Route it as the override file says
 - [ ] 12. Close out: offer to add `closed: <the event's folder>` to `_build/folder_check_allow.txt`. The catalog then lists the event under Closed. Add it on the user's yes
-- [ ] 13. When the report is about a Dolan AI product, run `aar` once for each Improve row about that product
+- [ ] 13. When the report is about a Dolan AI product, run `capture-lesson` once for each Improve row about that product
 ```
 
 The event's topic folder is the one the user names. Suggest `02 Projects/<event> (DD Mon YY)/` for an event and `03 Study/<topic>/` for a class project. Never write directly into a topic folder. Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to that folder's `_archive`, and name the path in the reply.
@@ -106,11 +102,11 @@ Group: <group>   Dates: <dates>   Location: <location>   Prepared by: <role>   D
 
 ## Feeding the lessons queue
 
-When the report concerns a Dolan AI product (a guide that came back with corrections, a card that printed wrong, a tool that missed something), run `aar` after the report is saved, once for each Improve row about that product. The row's observation is the Evidence line and its fix the Lesson line. The tool is the skill that built the product. aar asks for the confidence and the destination. Each entry names the product by its label and date. The report itself does not go in the queue.
+When the report concerns a Dolan AI product (a guide that came back with corrections, a card that printed wrong, a tool that missed something), run `capture-lesson` after the report is saved, once for each Improve row about that product. The row's observation is the Evidence line and its fix the Lesson line. The tool is the skill that built the product. `capture-lesson` writes the lesson to the user's LEARNINGS.md and asks for the confidence and the destination. Each entry names the product by its label and date. The report itself does not go in the queue.
 
 ## Scripts
 
 Both live in `<this skill's folder>/scripts/`.
 
 - `scripts/after_action_check.py <report> [--sections "<planned>,<what happened>,<sustain>,<improve>"] [--names <file>] [--allow <kinds>] [--label]`: the four sections present, observations with a time (2140, 9:40 p.m., March 6) and a number, a number in Planned, Improve rows complete with a fix, an owner by role, and a date, Sustain rows complete, every row traced to an observation, names, judgments, blocked content, dashes, and the label line when asked. With `--sections` it maps an exemplar's own headings, at any heading level, and runs every test on them. Bullet lines are the observations, or paragraphs when the section has no bullets. Exit 1 on a missing section, an incomplete Improve row, a name, blocked content, a dash, or a missing label.
-- `scripts/common_checks.py`: the strike list, blocked content, and name checks, shared with `aar`.
+- `scripts/common_checks.py`: the strike list, blocked content, and name checks, shared with `capture-lesson`.

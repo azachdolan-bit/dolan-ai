@@ -1,14 +1,9 @@
 ---
 name: thank-you-letter
 description: >
-  Writes a thank-you note or letter for what a person did at one event or stretch of work, from the
-  user's notes: the acts and when, what they made possible with the user's own numbers, and the thanks,
-  warm and plain, with no inflated or generic praise. A script fails a number, month, weekday, or name
-  that appears nowhere in the notes, and an uncertain or approximate number stated as fact.
-  The letter form is built, checked, and measured with the letter skill's scripts. The person stays a
-  label until the last step. Use when the user says "thank-you letter", "thank you note", "letter of
-  appreciation", "thank my team member", "thank the volunteer", "recognize someone for", or "a note
-  for their file".
+  Use when the user says "note for their file", "thank you note", "thank-you letter", "letter of
+  appreciation", or "thank the volunteer". Writes plain, warm thanks for what a person did, with only the
+  facts in the user's notes.
 metadata:
   version: "0.2.0"
   tier: signed
@@ -29,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. INDEX.md: search for an existing version of this thank-you (standard 11). Underscore folders are not indexed.
 4. The rules file: the Identity section, the working label, the tone line under `How I want drafts written`, the `Label assisted work` line, and the AI policy line. "Ask me each time" means ask before each product, and the answer covers that product only.
 5. A letter on an employer's letterhead, or one that goes in a personnel file, is employer material. Check the AI policy line first (standard 13). Where the policy forbids AI for the task, stop and say so. Where the employer has a recognition form or a letter format, in the Reference folder or in the place the rules file's AI policy line names, follow it (standard 5) and say where it differs from this standard.
-6. When a letter comes back with edits, or the person or their manager answers differently than expected, tell the user `aar` will capture it.
+6. When a letter comes back with edits, or the person or their manager answers differently than expected, tell the user `capture-lesson` will capture it.
 
 ## What the method stands on
 

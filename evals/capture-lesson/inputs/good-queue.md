@@ -1,6 +1,6 @@
 # Learnings queue
 
-Lessons captured by aar and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
+Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
 
 ## 2026-11-02  study-guide  high  -> overrides
 Evidence: the user said "my bread book gives oven heat in Fahrenheit, you changed it to Celsius" and put every temperature back

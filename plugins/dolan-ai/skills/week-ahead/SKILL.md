@@ -1,11 +1,9 @@
 ---
 name: week-ahead
 description: >
-  Produces a one screen brief of the coming week from the user's rules file, working folder, and
-  connected calendar, with every event traced to where it was found, then offers to make it a
-  scheduled task. Use when the user says "week ahead", "what's my week look like", "brief me on the
-  week", "Sunday brief", "schedule a weekly brief", "set up a recurring brief", or
-  wants a standing summary of their calendar, classes, shifts, and deadlines.
+  Use when the user says "week ahead", "what's my week look like", "Sunday brief", or "weekly brief".
+  Writes a one screen brief of the coming week from the user's calendar and folder, each event traced to
+  its source, and offers to schedule it.
 metadata:
   version: "0.2.0"
 ---

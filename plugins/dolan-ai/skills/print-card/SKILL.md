@@ -1,12 +1,9 @@
 ---
 name: print-card
 description: >
-  Turns a source, a memorize inventory, or a talk script into print ready cards: flash cards with the cue on
-  the front and the answer and its locator on the back, cue cards for a talk, or a reference card (a step
-  table, checklist, or decision table). Every line traces to the source, type never drops under 12 point,
-  a card that does not fit is split rather than shrunk, duplex jobs start with an alignment sheet, the PDF is
-  read back, and the pages go to the visual reviewer. Use when the user says "print cards", "flash cards to
-  print", "index cards", "cue cards", "wallet card", "laminate", "pocket card", or "make this printable".
+  Use when the user says "flashcards", "flash cards", "cue cards", "cue card", "index cards", "pocket
+  card", "laminate", or "make this printable". Builds print ready cards from a source, a memorize list, or
+  a talk script, each line sourced and 12 point or larger. For a drill in chat, use memorize.
 metadata:
   version: "0.2.0"
 ---

@@ -23,7 +23,7 @@ res.append(("folder carries the fixed parts", all(x in st for x in ("Reference/"
 shipped = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))}
 PLANNED = {"capture-source", "study-guide", "quiz-builder", "share-method", "memorize", "drill-builder", "print-card", "source-audit",
            "topic-brief", "after-action", "letter", "memo", "recommendation-letter", "thank-you-letter", "feedback-record", "procedure",
-           "risk-assessment", "slide-deck", "debrief", "aar", "inspect", "add-exemplar", "build-a-skill", "week-ahead", "inbox-triage",
+           "risk-assessment", "slide-deck", "debrief", "capture-lesson", "inspect", "add-exemplar", "build-a-skill", "week-ahead", "inbox-triage",
            "library", "tracker"}
 stray = []
 for ln in st.splitlines():

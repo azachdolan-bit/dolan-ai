@@ -1,19 +1,16 @@
 ---
 name: inspect
 description: >
-  Reviews the user's LEARNINGS.md queue and turns approved lessons into changes where they belong:
-  lines in the tool's Overrides file for the user's own way, a pattern in Reference/Exemplars, or a
-  written change proposal in Proposals for a lesson about the plugin itself, one lesson and one
-  decision at a time, with the tool's checks run before anything changes. Use when the user says
-  "review the lessons", "apply what we learned", "inspect the queue", "update my overrides", or at
-  the end of a week with pending lessons.
+  Use when the user says "review the lessons", "apply what we learned", "inspect the queue", or "update my
+  overrides". Goes through the lessons waiting in LEARNINGS.md one at a time and applies only the ones the
+  user approves.
 metadata:
   version: "0.2.0"
 ---
 
 # Inspect (apply lessons)
 
-`aar` and `debrief` write lessons. This tool applies them, one at a time, with the user's approval on each, to the place the lesson named. Nothing changes without a yes. Nothing in the plugin changes at all from here. A plugin lesson becomes a proposal file the user sends on, because the installed plugin is replaced on update and any edit to it would be lost.
+`capture-lesson` and `debrief` write lessons. This tool applies them, one at a time, with the user's approval on each, to the place the lesson named. Nothing changes without a yes. Nothing in the plugin changes at all from here. A plugin lesson becomes a proposal file the user sends on, because the installed plugin is replaced on update and any edit to it would be lost.
 
 ## Standards
 
@@ -32,8 +29,8 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ```
 Inspect the queue:
-- [ ] 1. python3 <this skill's folder>/../aar/scripts/lesson_check.py <queue path> exits 0. A failure is fixed with the user before anything else.
-- [ ] 2. Before any status changes, rejections included: python3 <this skill's folder>/../aar/scripts/archive_queue.py <queue path> (standard 1)
+- [ ] 1. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0. A failure is fixed with the user before anything else.
+- [ ] 2. Before any status changes, rejections included: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1)
 - [ ] 3. Pending lessons listed, newest first, with evidence and destination
 - [ ] 4. For each: reject on sight, with the reason, a lesson that softens a check, reduces sourcing, or suppresses a reviewer, a lesson whose evidence is empty or contradicts the lesson, and a lesson scoped to a single task. Status: rejected <date>, <reason>. Otherwise ask approve, defer, or reject
 - [ ] 5. Approved overrides lesson: python3 <this skill's folder>/scripts/apply_lesson.py <queue path> <date> <tool> --overrides Overrides --out "00 Inbox/<tool>.md" writes the new file. It stops when the tool matches no skill folder in the plugin: ask the user which tool. Then python3 _build/save_product.py "00 Inbox/<tool>.md" "Overrides" --move. Status: approved <date>

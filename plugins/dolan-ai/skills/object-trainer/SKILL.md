@@ -1,12 +1,9 @@
 ---
 name: object-trainer
 description: >
-  Builds an offline 3D trainer of one physical object (a bicycle, a stand mixer, a fire extinguisher, a piece
-  of equipment) as a single HTML page: rotate it, click any part for its name, what it does, and the quoted
-  source line, and quiz yourself on finding and naming the parts. Every part is researched and sourced before it
-  is modeled, the page loads nothing from the network, and a headless browser checks that every part can be
-  drawn, clicked, and found. Use when the user says "3D trainer", "parts trainer", "teach me the parts of",
-  "interactive model of", "label the parts", or "quiz me on the parts of" an object.
+  Use when the user says "3D trainer", "parts trainer", "teach me the parts of", "label the parts", or
+  "interactive model of". Builds an offline 3D page of one object, such as a bicycle or a stand mixer,
+  with every part named, sourced, and quizzed.
 metadata:
   version: "0.2.0"
 ---
