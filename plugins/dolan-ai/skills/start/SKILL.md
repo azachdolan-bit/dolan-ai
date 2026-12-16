@@ -24,7 +24,7 @@ Before any edit to the rules file, run `python3 <this skill's folder>/../rules-f
 
 ## Say this once
 
-Nothing confidential, no passwords or ID numbers, and no other person's personal data. The `privacy-check` skill has the full Green, Yellow, Red card. Everything Dolan AI produces is a draft. You read it before it goes anywhere.
+Nothing confidential, no passwords or ID numbers, and no other person's personal data. The `privacy-check` skill has the full Green, Yellow, Red card. Everything Dolan AI produces is a draft. You read it before it goes anywhere. With the military writing module, add: the award, fitrep, and counseling tools coach you and never write the narrative for you, and no Marine's name, EDIPI, or record detail goes into the chat.
 
 ## Standards check (every run)
 
@@ -50,6 +50,7 @@ If the connected folder's rules file has a Modules line, read it and skip the qu
 | Keeping my files in order | run my folder | folder-triage, rules-file, library, week-ahead, inbox-triage, debrief, capture-lesson, inspect, add-exemplar, build-a-skill |
 | Building trainers, simulators, and models to learn from | build | simulator, object-trainer, paper-model, planning-map, trainer-game |
 | Building phone apps and study apps | build apps | app-build, app-design, app-walkthrough-test, study-app |
+| Awards, fitness reports, counseling, and naval letters | military writing | award, fitrep, counseling, naval-letter |
 
 Record the answer. It shapes the folder and the first task.
 

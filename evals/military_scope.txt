@@ -1,0 +1,26 @@
+# Files where the "#! scope military" terms in leak_terms.txt are allowed. One glob per line. A glob's * crosses folders.
+# Everything else in the repo still fails on them, and the "#! scope everywhere" terms fail here too.
+plugins/dolan-ai/skills/award/*
+plugins/dolan-ai/skills/fitrep/*
+plugins/dolan-ai/skills/counseling/*
+plugins/dolan-ai/skills/naval-letter/*
+evals/award/*
+evals/fitrep/*
+evals/counseling/*
+evals/naval-letter/*
+evals/award_check.py
+evals/fitrep_check.py
+evals/counseling_check.py
+evals/naval_letter_check.py
+evals/military_check.py
+evals/leak_check.py
+# The files that name the military tools to the user
+plugins/dolan-ai/DISCLAIMER.md
+plugins/dolan-ai/.claude-plugin/plugin.json
+.claude-plugin/marketplace.json
+README.md
+plugins/dolan-ai/skills/start/SKILL.md
+plugins/dolan-ai/skills/rules-file/*
+evals/trigger/owners.json
+evals/standards_check.py
+evals/README.md

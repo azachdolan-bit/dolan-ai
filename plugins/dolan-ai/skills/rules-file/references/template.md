@@ -48,7 +48,7 @@ Depth: [Light / Standard / Full]   Updated: [DD Mon YY]
 - Organization or school: [optional]   (or: not recorded)
 
 ## AI policy
-- My employer or school policy on AI tools: [name of the policy and where my copy is, e.g. Reference/AI policy.pdf]   (or: not recorded, ask me before a product that leaves this folder)
+- My employer, school, or command policy on AI tools: [name of the policy and where my copy is, e.g. Reference/AI policy.pdf, and whether it covers awards, evaluations, and counseling]   (or: not recorded, ask me before a product that leaves this folder)
 - Label assisted work: [yes / no / ask me each time]
 
 ## Reference folder
@@ -64,7 +64,7 @@ Depth: [Light / Standard / Full]   Updated: [DD Mon YY]
 - (or: not recorded)
 
 ## Modules I need (yes list. start and week-ahead read this.)
-- [learn | check | write | run my folder | build | build apps]
+- [learn | check | write | run my folder | build | build apps | military writing]
 
 ## What I handle weekly
 - [item 1]
