@@ -228,6 +228,12 @@ def check(d):
                 fails.append("evals/baseline.md does not say whether Dolan AI was off or on for the skill run")
             elif dolan.group(1).lower() == "on":
                 warns.append("the skill run had Dolan AI on, so nothing shows the skill works without it. Tell the user")
+            for part, text, word in (("no skill baseline", nos, "Run"), ("skill run", run, "Run"), ("skill run", run, "Judge")):
+                m = re.search(r"^" + word + r":[ \t]*(\S.*)$", text, re.M)
+                if not m:
+                    fails.append(f"the {part} has no {word} line saying when and how it was done")
+                elif re.search(r"\b(?:simulated|placeholder|not (?:yet )?(?:run|made|done|judged)|no (?:baseline|skill run|judge|run)\b)", m.group(1), re.I):
+                    fails.append(f"the {part}'s {word} line says it did not happen. Do it before the skill ships")
             vs = section(bl, "Verdicts")
             got = {}
             for c in cases:

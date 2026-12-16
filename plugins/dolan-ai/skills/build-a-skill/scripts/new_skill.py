@@ -31,6 +31,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True     # leave no cache folder inside the plugin
 import skill_check  # noqa: E402
 
 TEMPLATE = os.path.join(HERE, "..", "references", "skill-template.md")
@@ -216,9 +217,9 @@ def main():
     if stage == "evals":
         if len(args) < 3:
             sys.exit(__doc__)
-        stage_evals(name, args[2], out or ".")
+        stage_evals(name, args[2], out or "00 Inbox")
     elif stage == "skill":
-        stage_skill(name, out or ".")
+        stage_skill(name, out or "00 Inbox")
     elif stage == "save":
         stage_save(name, src_root or "00 Inbox", dst_root)
     else:
