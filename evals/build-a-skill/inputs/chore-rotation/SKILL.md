@@ -1,9 +1,9 @@
 ---
 name: chore-rotation
 description: >
-  Builds the week's household chore chart from the chore list and who is home each day, rotating
-  so no one gets the same chore two weeks running. Use when the user says "make the chore chart",
-  "who does what this week", "rotate the chores", or "Sunday chores".
+  Use when the user says "make the chore chart", "who does what this week", "rotate the chores", or
+  "Sunday chores". Builds the week's household chore chart from the chore list and who is home, rotating
+  so no one gets the same chore two weeks running.
 metadata:
   version: "0.1.0"
 ---
@@ -30,7 +30,7 @@ Build one week's chore chart for the household, rotated from last week's chart.
 - Format: a table, days across the top, one row per person, as in `references/example.md`.
 - Length: one page.
 - Save as: `Chore chart (DD Mon YY).md` in the household folder.
-- When the rules file says `Label assisted work: yes`, the chart carries "Drafted with AI assistance (Dolan AI). The author owns the words." under its title.
+- When the rules file says `Label assisted work: yes`, the chart carries "Drafted with AI assistance. The author owns the words." under its title.
 
 ## Never
 - Never give a chore to someone the user said is away.

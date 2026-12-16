@@ -85,7 +85,7 @@ for x in quotes:
 # 3. the skill's own text
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "debrief", "SKILL.md name is debrief")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.4.0", "SKILL.md metadata.version is 0.4.0")
 ok("## Standards" in sk and "../../STANDARDS.md" in sk and "thirteen standards" in sk, "reads STANDARDS.md as the house Standards paragraph")
 ok("Overrides/debrief.md" in sk and "one line" in sk, "reads Overrides/debrief.md first and says in one line what it changed")
 ok("Reference/Exemplars/debrief/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/debrief/") < sk.index("## Example"),
@@ -134,6 +134,9 @@ skl = sk.split("## Skill rows", 1)[-1].split("\n## ", 1)[0]
 ok("build-a-skill" in skl and "One time through" in skl, "a skill row needs proof of repeat and is built by build-a-skill")
 ok("My skills" in skl and "plugin update never touches" in skl, "personal skills live in the user's own folder, outside the plugin")
 ok("new_skill.py evals" in skl, "a skill approved for later is scaffolded so the next chat can pick it up")
+for phrase in ("already does the task", "A different task", "Only adds to a Dolan AI tool", "half a skill", "works with Dolan AI turned off", "by what it makes, not only by its words"):
+    ok(phrase in skl, "the skill rows sort an idea by fit: " + phrase)
+ok("330 characters" in skl and "400 words" in skl, "a skill row is planned inside the length limits")
 ok("automatic memory is not a destination" not in sk, "the old line that ruled memory out is gone")
 bsk = open(os.path.join(SKS, "build-a-skill", "SKILL.md"), encoding="utf-8").read()
 ok("## When debrief hands you a task" in bsk, "build-a-skill takes the hand over from debrief")

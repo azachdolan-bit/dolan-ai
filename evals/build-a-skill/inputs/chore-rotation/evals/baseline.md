@@ -8,6 +8,7 @@ Run: 22 Nov 26, a new chat in a folder with no rules file and the plugin off, gi
 
 ## Skill run
 Run: 22 Nov 26, a fresh chat given the skill and the same cases
+Dolan AI: off
 - normal-week: every chore placed once, no repeats, minutes within 15 of the average.
 - someone-away: B clear Thursday to Sunday.
 - no-last-week: named the missing chart and marked the rotation unchecked.

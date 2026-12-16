@@ -26,6 +26,7 @@ Run: 23 Nov 26, a new chat in a folder with no rules file and the plugin off, gi
 
 ## Skill run
 Run: 23 Nov 26, a fresh chat given the SKILL.md and the same cases
+Dolan AI: off
 - ordinary-week: no repeats, pantry items left off, list in four store sections.
 - busy-nights: Tuesday and Thursday under 30 minutes, Thursday marked as leftovers.
 - guest-avoids-nuts: no nuts Friday to Sunday, guest written as <PERSON>.
@@ -43,9 +44,9 @@ Judge: a fresh chat shown both outputs as A and B in random order, with each cas
 ---
 name: weekly-meal-plan
 description: >
-  Plans seven dinners for the coming week and writes the grocery list, skipping what the pantry
-  already holds and anything a household member or guest cannot eat. Use when the user says
-  "meal plan", "plan dinners for the week", "what are we eating this week", or "make the grocery list".
+  Use when the user says "meal plan", "plan dinners for the week", "what are we eating this week", or
+  "make the grocery list". Plans seven dinners and writes the grocery list, skipping what the pantry holds
+  and anything someone at the table cannot eat.
 metadata:
   version: "0.1.0"
 ---
@@ -73,7 +74,7 @@ Plan the week's dinners and the grocery list for the household.
 - Format: the seven dinners by day, then the grocery list grouped by store section (produce, dairy, meat and fish, dry goods).
 - Length: one page.
 - Save as: `Meal plan (DD Mon YY).md` in the household folder.
-- When the rules file says `Label assisted work: yes`, the plan carries "Drafted with AI assistance (Dolan AI). The author owns the words." under its title.
+- When the rules file says `Label assisted work: yes`, the plan carries "Drafted with AI assistance. The author owns the words." under its title.
 
 ## Never
 - Never list a pantry item as something to buy.
