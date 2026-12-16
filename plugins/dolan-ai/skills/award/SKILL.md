@@ -34,7 +34,7 @@ When the user asks the tool to write it ("just write it", "draft it for me"), sa
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every fact: it comes from the user's answers. Standard 13 governs the Marine: a label, never a name, and the command's AI policy first.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every fact: it comes from the user's answers. Standard 13 governs the Marine: a label, never a name, and the command's AI policy first. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 

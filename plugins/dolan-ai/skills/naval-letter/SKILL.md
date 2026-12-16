@@ -16,7 +16,7 @@ Correspondence evaluates no one, so this tool drafts. One exception: a letter wh
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs the body: every fact comes from the user's notes or sources. Standard 8 governs the page: never compress spacing, margins, or the signature space to fit. Cut words.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs the body: every fact comes from the user's notes or sources. Standard 8 governs the page: never compress spacing, margins, or the signature space to fit. Cut words. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 

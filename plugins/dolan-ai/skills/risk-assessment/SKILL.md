@@ -15,7 +15,7 @@ A risk assessment is read twice: by the person deciding whether to sign, and by 
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs here: every hazard, rating reason, control, and number comes from the user's notes, the user's answers, or a cited source.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs here: every hazard, rating reason, control, and number comes from the user's notes, the user's answers, or a cited source. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 This tool is not professional or legal safety advice, and every sheet says so in its first line. Where a law, the venue, an insurer, or the organization requires a qualified person or a permit, that person or office decides, and the sheet names the question to ask them. The tool never says what the law requires.
 

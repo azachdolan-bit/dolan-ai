@@ -14,7 +14,7 @@ A study app fails in six ways: a fact the source never said, a quiz that tests w
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every card: the source is the only authority. Standard 6 governs sharing: an app built on material the user does not own is shared only as the owner allows. Standard 7 governs completeness: every answer is taught in the unit's own cards.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every card: the source is the only authority. Standard 6 governs sharing: an app built on material the user does not own is shared only as the owner allows. Standard 7 governs completeness: every answer is taught in the unit's own cards. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 
