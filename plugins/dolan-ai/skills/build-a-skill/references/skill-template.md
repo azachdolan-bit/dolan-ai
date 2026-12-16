@@ -6,8 +6,8 @@
 ---
 name: [skill-name]
 description: >
-  [What it produces] TODO: finish in the third person with what it does and when to use it,
-  quoting the user's own phrases: Use when the user says "TODO", "TODO", or "TODO".
+  Use when the user says "TODO", "TODO", or "TODO". [What it produces] TODO: in the third person, what
+  it makes and from what. 330 characters at most, the quoted phrases included.
 metadata:
   version: "0.1.0"
 ---
@@ -35,7 +35,7 @@ metadata:
 - Length: TODO (one page, under 200 words)
 - Tone: TODO (match the rules file, brief and plain)
 - Save as: TODO (`<Name> (DD Mon YY).md` in the topic folder)
-- When the rules file says `Label assisted work: yes`, the product carries "Drafted with AI assistance (Dolan AI). The author owns the words." under its title.
+- When the rules file says `Label assisted work: yes`, the product carries "Drafted with AI assistance. The author owns the words." under its title.
 
 ## Never
 - TODO: the rule the baseline broke
@@ -44,9 +44,10 @@ metadata:
 
 ## Rules for filling it
 
-- Name: kebab case, two or three words, the same as the folder. No skill already installed uses it.
-- Description: third person, what it does and when to use it, with three or four trigger phrases in quotes in the user's own words.
-- Body: instructions to Claude, imperative, under 400 words. Sequence, output shape, rules. No explanation of why.
+- Name: kebab case, two or three words, the same as the folder. No Dolan AI skill and no skill already installed uses it.
+- Description: opens with "Use when the user says" and three or four trigger phrases in the user's own words, then one sentence in the third person on what it makes. 330 characters at most. Claude drops descriptions when the list of skills runs long, so the words the user says come first. No phrase belongs to a Dolan AI skill or to another skill the user has.
+- It works on its own. Every step is in this file or its references. It names no Dolan AI skill and reads none of its folders or files. A line about the rules file begins with "When the rules file says", so the skill still runs without one.
+- Body: instructions to Claude, imperative, 400 words at most. Longer detail goes in a reference. Sequence, output shape, rules. No explanation of why.
 - Every line answers a miss the baseline recorded. A line no case needs comes out.
 - The Security block stays. Remove a line only when the task is purely personal and the user says so.
 - An example output from the user goes in `references/example.md`, and the Output section says to match it.

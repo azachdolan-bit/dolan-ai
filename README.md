@@ -92,7 +92,7 @@ Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversat
 |---|---|
 | How you want Claude to work | Your rules file |
 | A fact that stays true, or one that is out of date | Memory |
-| A task you repeat | A skill of your own, built and tested with `build-a-skill`, kept beside the plugin |
+| A task you repeat | A skill of your own, built and tested with `build-a-skill`, kept beside the plugin. It works on its own and never competes with a Dolan AI tool |
 | A lesson about a Dolan AI tool | Your lessons queue, applied by `inspect` |
 
 Reply with the numbers you want. Nothing is written until you approve it.

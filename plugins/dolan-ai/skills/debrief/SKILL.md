@@ -6,7 +6,7 @@ description: >
   then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
   user approves.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Debrief (end of chat or project)
@@ -104,8 +104,13 @@ The tool name in a queue heading is the skill folder name of the Dolan AI tool t
 ## Skill rows
 
 - At most two. The chat has to show the task repeats: the user said so, the chat did it twice, INDEX.md lists earlier ones, or the user pasted standing instructions for it. One time through is not a skill, however many steps it took.
-- Check what exists first. A Dolan AI tool that does the task gets an `-> overrides` row. A skill the user already built gets a change to that skill, with the old line and the new line of its SKILL.md. Only then suggest a new one.
-- A new skill's row says: its name, what it makes, the words that start it (the user's own phrases from the chat), the steps the user gave with their limits and numbers, and the evidence that it repeats.
+- Check what exists first. Compare the task with each Dolan AI tool and each of the user's own skills by what it makes, not only by its words. Then sort it, and say which it is in the row:
+  - **Dolan AI already does the task.** No skill. Two skills for one task make Claude guess. The user's way becomes an `-> overrides` row for that tool.
+  - **A skill the user already built does it.** A change to that skill, with the old line and the new line of its SKILL.md.
+  - **Only adds to a Dolan AI tool.** Never a skill of its own. It would be half a skill, and it would break when Dolan AI is turned off. It becomes an `-> overrides` row, or a `-> plugin` row when others would want it. Add one line: the user can ask for a complete skill instead, one that does the whole task without Dolan AI.
+  - **A different task.** A new skill, complete on its own. It carries every step and works with Dolan AI turned off.
+- When one of the user's own skills and a Dolan AI tool both answered the same request in this chat, say so in a row. Offer new trigger words for the user's skill, or retiring it. The user decides.
+- A new skill's row says: its name, what it makes, the words that start it (the user's own phrases from the chat), the steps the user gave with their limits and numbers, and the evidence that it repeats. Plan it to fit: a description of 330 characters that opens with those words, and instructions of 400 words.
 - On yes, run `build-a-skill` with the row as its hand over. It asks only what the chat did not answer, tests the skill, and saves it.
 - On "later", run python3 <this skill's folder>/../build-a-skill/scripts/new_skill.py evals <skill-name> "<what it makes>" --out "00 Inbox", write this chat in as the first case, and tell the user to say "build the <skill-name> skill" in a new chat.
 - The skill is the user's. It lives in `02 Projects/My skills` and in their own Claude, beside the plugin. A plugin update never touches it.
