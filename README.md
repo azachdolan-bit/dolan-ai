@@ -99,7 +99,7 @@ Reply with the numbers you want. Nothing is written until you approve it.
 
 ## Keeping it up to date
 
-On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which keeps it current.
+On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which is meant to keep it current. Automatic updates do not always arrive. When yours looks old, choose Check for updates, then Update on the Dolan AI plugin page if it is offered.
 
 ## Build and test
 
