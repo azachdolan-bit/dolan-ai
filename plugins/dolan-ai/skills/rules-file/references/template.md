@@ -85,7 +85,7 @@ Depth: [Light / Standard / Full]   Updated: [DD Mon YY]
 
 ## Lessons
 - Lessons queue: LEARNINGS.md at the top of this folder
-- When a chat included a correction, offer the debrief before the final reply. I say "debrief" to run it.
+- Offer the debrief once per chat: when a task is delivered, or when I say I am done. I say "debrief" or yes to run it. Never run it unasked.
 
 ## Identity (Full depth. Any line may read "not recorded (ask me at draft time)".)
 - Name as it prints: [ ]

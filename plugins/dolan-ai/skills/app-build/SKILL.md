@@ -14,7 +14,7 @@ An app built by description fails in five ways: code before anyone agreed what i
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Here the app's code lives in its own repository, not the working folder. The plan, the decision record, and every report are products, and standard 1 governs them. Standard 13 governs every line of data the app touches.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Here the app's code lives in its own repository, not the working folder. The plan, the decision record, and every report are products, and standard 1 governs them. Standard 13 governs every line of data the app touches. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 

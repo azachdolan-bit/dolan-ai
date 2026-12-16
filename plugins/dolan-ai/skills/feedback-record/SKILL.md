@@ -18,7 +18,7 @@ The tool writes the record of a conversation. It does not write a performance im
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every observation: it comes from the user's notes or a record they name. Standard 13 governs the employee: a label, never a name.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 2 governs every observation: it comes from the user's notes or a record they name. Standard 13 governs the employee: a label, never a name. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 This tool is not legal or HR advice (`DISCLAIMER.md` at the root of this plugin, "Not professional advice"). Where the record lives, who sees it, and how long it is kept are the employer's call.
 

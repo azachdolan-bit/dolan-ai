@@ -41,6 +41,17 @@ ok("- Dolan AI disclaimer acknowledged:" in tpl, "template.md: no disclaimer ack
 ok("Label assisted work:" in tpl, "template.md: no 'Label assisted work:' line (standard 13 reads it)")
 ok("Dolan AI [version]" in tpl, "template.md: canary does not name the plugin version")
 
+# The debrief offer (decided 16 Dec 26): one shared rule in STANDARDS.md, one reminder line in each tool, never a hook
+ok("## The debrief offer" in std and 'Say "debrief" if you\'d like me to capture what we learned.' in std, "STANDARDS.md: no debrief offer with its fixed line")
+ok("once per chat" in std and "Never run it unasked" in std and "thanks, that's all" in std, "STANDARDS.md: the debrief offer is not once per chat, unasked, and at wrap up words")
+OFFER = "End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`."
+for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
+    name = os.path.basename(os.path.dirname(f))
+    has = OFFER in read(f)
+    ok(has == (name not in ("debrief", "capture-lesson", "inspect")), f"{name}: debrief offer line {'present' if has else 'missing'}")
+ok("Offer the debrief once per chat" in tpl, "template.md: the Lessons section does not carry the debrief offer")
+ok(not os.path.exists(os.path.join(P, "hooks")), "plugin carries hooks, which run only in Claude Code")
+
 dis = read(P, "DISCLAIMER.md")
 ok(re.search(r"^Disclaimer version: \d+$", dis, re.M), "DISCLAIMER.md: no 'Disclaimer version: N' line")
 ok(not re.search("[–—;]", dis), "DISCLAIMER.md: carries a dash or a semicolon")

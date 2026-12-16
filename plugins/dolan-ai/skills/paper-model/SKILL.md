@@ -14,7 +14,7 @@ The product is one PDF page that folds into the building. It fails in four ways:
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 8 governs the scale: never shrink the net off scale or the margins to fit. Use the largest scale that fits, or larger paper.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 8 governs the scale: never shrink the net off scale or the margins to fit. Use the largest scale that fits, or larger paper. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 
