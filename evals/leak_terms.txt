@@ -1,4 +1,11 @@
-# Terms that must never ship in Dolan AI. One per line. An all capitals term matches case sensitively.
+# Terms that must never ship in Dolan AI outside its military writing tools. One per line. An all capitals term matches
+# case sensitively.
+#
+# 16 Dec 26: Zach brought military writing into Dolan AI (award, fitrep, counseling, naval-letter), since he shares
+# Dolan AI only with military members. A line "#! scope military" starts terms that are allowed in the files
+# evals/military_scope.txt names, and nowhere else. A line "#! scope everywhere" starts terms banned in every file,
+# the military tools included: schools, courses, places, the old plugin, and people.
+#! scope military
 # Service and government
 Marine
 Marines
@@ -31,6 +38,7 @@ MCTP
 MCRP
 JAGMAN
 FASCSA
+#! scope everywhere
 # Schools, places, courses
 TBS
 Basic School
@@ -45,6 +53,7 @@ OCS
 Moodle
 H5P
 MarineNet
+#! scope military
 # Organization and rank
 platoon
 squad
@@ -112,6 +121,8 @@ staff judge advocate
 Page 11
 DD 200
 reenlistment
+#! scope everywhere
+# Course scenario and labeling terms
 Super Intelligence
 Centralian
 Semper

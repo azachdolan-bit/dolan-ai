@@ -1,0 +1,19 @@
+{
+  "ssic": "1500",
+  "originator_code": "S-3",
+  "date": "2026-12-16",
+  "from": "Training Officer, Headquarters Company",
+  "to": "Commanding Officer, Headquarters Company",
+  "subj": "request for two days of range time in february 2027",
+  "refs": ["MCO 1500.61 (Marine Leader Development)", "Company training schedule for February 2027"],
+  "encls": ["Range Request Worksheet"],
+  "paragraphs": [
+    {"text": "I request two days of range time in February 2027 for 46 Marines, to complete the annual training reference (a) requires."},
+    {"text": "The days requested and the range numbers are in enclosure (1). They do not conflict with any event on reference (b).", "subs": [
+      {"text": "First choice: 9 and 10 February 2027."},
+      {"text": "Second choice: 23 and 24 February 2027."}
+    ]}
+  ],
+  "poc": "My point of contact is the company training chief.",
+  "signature": "F. M. LAST"
+}
