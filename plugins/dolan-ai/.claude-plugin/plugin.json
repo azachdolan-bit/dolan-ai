@@ -1,7 +1,7 @@
 {
   "name": "dolan-ai",
   "displayName": "Dolan AI",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Tools for students and working professionals: capture a source and study it, check work with blind reviewers before it leaves your hands, write to a published standard, keep a working folder in order, and build phone apps and study apps by describing them. Say \"debrief\" after a project and it suggests changes to your rules, your memory, and your own skills. Method only, never your data.",
   "author": {
     "name": "Zach Dolan"
