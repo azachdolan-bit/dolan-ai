@@ -22,11 +22,28 @@ SRC_EXT = {".md", ".txt", ".html", ".htm", ".csv", ".json", ".docx", ".pdf"}
 
 
 def load_terms():
-    out = []
+    """(term, scope) pairs. A "#! scope military" line starts terms the military tools may carry."""
+    out, scope = [], "everywhere"
     for ln in open(os.path.join(HERE, "leak_terms.txt"), encoding="utf-8"):
         ln = ln.strip()
-        if ln and not ln.startswith("#"):
-            out.append(ln)
+        if ln.startswith("#! scope"):
+            scope = ln.split()[-1]
+            if scope not in ("military", "everywhere"):
+                sys.exit(f"leak_terms.txt: unknown scope {scope!r}")
+        elif ln and not ln.startswith("#"):
+            out.append((ln, scope))
+    return out
+
+
+def load_military_scope():
+    """File globs where the military scope terms are allowed: the military writing tools and the files that list them."""
+    out = []
+    p = os.path.join(HERE, "military_scope.txt")
+    if os.path.isfile(p):
+        for ln in open(p, encoding="utf-8"):
+            ln = ln.split("#", 1)[0].strip()
+            if ln:
+                out.append(ln)
     return out
 
 
@@ -86,28 +103,36 @@ def main():
     ap.add_argument("--k", type=int, default=10)
     ap.add_argument("--report")
     a = ap.parse_args()
-    terms = load_terms()
+    scoped = load_terms()
+    terms = [t for t, _ in scoped]
+    military = {t for t, s in scoped if s == "military"}
+    mil_globs = load_military_scope()
     allow = load_allow()
     rxs = [(t, rx(t)) for t in terms]
+    in_scope = []
     fails, allowed, L = [], [], []
     texts = {}
     for p in repo_files():
         rel = os.path.relpath(p, ROOT)
-        if rel.replace(os.sep, "/") in {"evals/leak_terms.txt", "evals/leak_allow.txt"}:
+        if rel.replace(os.sep, "/") in {"evals/leak_terms.txt", "evals/leak_allow.txt", "evals/military_scope.txt"}:
             continue
+        mil_ok = any(glob.fnmatch.fnmatch(rel.replace(os.sep, "/"), g) for g in mil_globs)
         t = open(p, encoding="utf-8", errors="ignore").read()
         texts[rel] = t
         for term, r in rxs:
             for m in r.finditer(t):
                 ln = t.count("\n", 0, m.start()) + 1
                 ctx = t[max(0, m.start() - 50):m.end() + 50].replace("\n", " ")
-                if any(glob.fnmatch.fnmatch(rel, g) and term.lower() == tt.lower() for g, tt, _ in allow):
+                if mil_ok and term in military:
+                    in_scope.append(rel)
+                elif any(glob.fnmatch.fnmatch(rel, g) and term.lower() == tt.lower() for g, tt, _ in allow):
                     allowed.append(f"{rel}:{ln} `{term}`")
                 else:
                     fails.append(f"{rel}:{ln} term `{term}`: ...{ctx}...")
     L.append(f"# Leak check\n\nPass 1: {len(terms)} terms across {len(texts)} repo files.\n")
     L += ["## Term hits"] + ([f"{i+1}. {x}" for i, x in enumerate(fails)] or ["none"])
     L += ["", "## Allowed by leak_allow.txt"] + (allowed or ["none"])
+    L += ["", f"## Military scope terms in the military tools: {len(in_scope)} hits in {len(set(in_scope))} files (evals/military_scope.txt)"]
     if a.source:
         k = a.k
         grams = {}

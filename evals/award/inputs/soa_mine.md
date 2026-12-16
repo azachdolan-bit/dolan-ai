@@ -1,0 +1,5 @@
+- Staff Sergeant <MARINE> served as motor transport maintenance chief, headquarters company, combat logistics battalion, from January 2026 to October 2026, a billet normally held by a gunnery sergeant.
+- He raised the company vehicle readiness from 71 percent to 93 percent between February and August 2026, as the monthly readiness report shows.
+- He found that 18 of the 64 vehicles had deferred brake work that the maintenance system showed as closed, and he reopened all 18 work orders and closed them in 6 weeks.
+- He trained 14 operators in first echelon maintenance checks and all 14 passed the section test.
+- He volunteered 32 hours at a regional food bank from March to September 2026.

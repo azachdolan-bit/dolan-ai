@@ -1,8 +1,8 @@
 # Dolan AI
 
-Skills, blind reviewers, and a lessons loop for students and working professionals who use Claude: learn from a source, check work before it leaves your hands, write to a standard, and run a working folder that stays in order.
+Skills, blind reviewers, and a lessons loop for Marines, students, and working professionals who use Claude: learn from a source, check work before it leaves your hands, write to a standard, coach yourself through awards, fitness reports, and counseling, and run a working folder that stays in order.
 
-> **Disclaimer.** A personal project. Not a product of Anthropic or of any employer, school, or other organization, and not endorsed by any of them. Provided as is under the Apache License 2.0, without warranty and without liability. Everything it produces is a draft that you verify and are accountable for. No legal, medical, financial, or tax advice. Follow your school's and your employer's policy on AI tools. Read the full [DISCLAIMER](plugins/dolan-ai/DISCLAIMER.md) before you install.
+> **Disclaimer.** A personal project. Not a product of Anthropic, the Department of War, any military service, or any employer, school, or other organization, and not endorsed by any of them. Provided as is under the Apache License 2.0, without warranty and without liability. Everything it produces is a draft that you verify and are accountable for. No legal, medical, financial, or tax advice. Follow your school's, employer's, or command's policy on AI tools. Read the full [DISCLAIMER](plugins/dolan-ai/DISCLAIMER.md) before you install.
 
 ## Tools
 
@@ -60,6 +60,17 @@ Six reviewer agents ship with it: red team, significance, evidence, source fidel
 | `after-action` | A report on an event or project: planned, happened, worked, fix |
 | `topic-brief` | Researches a topic and writes the brief and a timed script |
 | `slide-deck` | Slides to show behind a speaker, built from the script |
+
+### Military writing
+
+The award, fitrep, and counseling tools coach: they ask the questions, explain what the order expects, and edit and check what you wrote. They never write the narrative for you, and no Marine's name, EDIPI, or record detail goes into the chat.
+
+| Tool | What it does |
+|---|---|
+| `award` | Walks you through a personal award, a Meritorious Mast, or a Certificate of Commendation: intake, level check against the criteria, then edits and checks your Summary of Action and citation |
+| `fitrep` | Walks a reporting senior through Sections B, C, and I, or a Marine through their own MROW input, then checks it against MCO 1610.7B |
+| `counseling` | Walks a leader through a counseling record to MCO 1500.61: dated incidents, the cost to the unit, and a plan with a mentor and a date |
+| `naval-letter` | Drafts, builds, and checks a naval letter, an endorsement, or a memorandum for the record to SECNAV M-5216.5 |
 
 ### Build trainers and models
 
