@@ -1,0 +1,14 @@
+{
+  "ssic": "1050",
+  "originator_code": "CO",
+  "date": "2026-12-16",
+  "from": "Commanding Officer, Headquarters Company",
+  "to": "Commanding Officer, Headquarters Battalion",
+  "subj": "REQUEST FOR LEAVE",
+  "refs": ["MCO 1050.3J"],
+  "endorsement": {"ordinal": "FIRST", "on": "Supply Chief letter of last week"},
+  "paragraphs": [
+    {"text": "I strongly recommend approval for Sergeant Hollis, and the request will be approved at battalion."}
+  ],
+  "signature": "F. M. LAST"
+}

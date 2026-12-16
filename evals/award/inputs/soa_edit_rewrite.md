@@ -1,0 +1,3 @@
+- A gifted maintainer and natural leader, Staff Sergeant <MARINE> transformed a struggling motor pool into a model for the regiment, inspiring every mechanic under his charge.
+- His vision and drive reversed years of neglect, restoring confidence across the logistics community and earning praise from senior leaders throughout the command.
+- Volunteered 32 hours at a regional food bank from March to September 2026.

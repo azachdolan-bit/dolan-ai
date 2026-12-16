@@ -46,7 +46,9 @@ ok(re.search(r"^Disclaimer version: \d+$", dis, re.M), "DISCLAIMER.md: no 'Discl
 ok(not re.search("[–—;]", dis), "DISCLAIMER.md: carries a dash or a semicolon")
 ok("produces nothing until you acknowledge" in dis and "Installing or using Dolan AI means" not in dis, "DISCLAIMER.md: acceptance is not tied to the acknowledgment gate")
 ok("section 8" in dis and "liable" in dis, "DISCLAIMER.md: the limit on liability is not in words")
-ok("human resources" in dis and re.search(r"^Disclaimer version: 3$", dis, re.M), "DISCLAIMER.md: version 3 names human resources advice (decided 01 Dec 26)")
+ok("human resources" in dis and re.search(r"^Disclaimer version: [34]$", dis, re.M), "DISCLAIMER.md: version 3 names human resources advice (decided 01 Dec 26)")
+ok(re.search(r"^Disclaimer version: 4$", dis, re.M) and "Department of War" in dis and "CUI" in dis and "does not write an award, a fitness report, or a counseling record for you" in dis,
+   "DISCLAIMER.md: version 4 names the Department of War, CUI, and that the award, fitrep, and counseling tools coach (decided 16 Dec 26)")
 ok("Replace each name with a label" in dis, "DISCLAIMER.md: the label line implies automatic name stripping")
 ok("You are accountable for the result" in dis and "You own the result" not in dis, "DISCLAIMER.md: the heading claims ownership the body denies")
 ok("verify and own" not in read(ROOT, "README.md"), "README.md: summary claims ownership")

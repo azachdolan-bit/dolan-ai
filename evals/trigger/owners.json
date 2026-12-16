@@ -28,5 +28,12 @@
  {"request": "debrief", "owner": "debrief"},
  {"request": "make it a skill", "owner": "build-a-skill"},
  {"request": "role play this with me", "owner": "drill-builder"},
- {"request": "help me study this for Friday", "owner": "study-guide"}
+ {"request": "help me study this for Friday", "owner": "study-guide"},
+ {"request": "help me write an award for my corporal", "owner": "award"},
+ {"request": "check my summary of action", "owner": "award"},
+ {"request": "I need to write a fitness report", "owner": "fitrep"},
+ {"request": "look at my section I comments", "owner": "fitrep"},
+ {"request": "initial counseling for my new Marine", "owner": "counseling"},
+ {"request": "first endorsement on this leave request", "owner": "naval-letter"},
+ {"request": "put this in naval letter format", "owner": "naval-letter"}
 ]
