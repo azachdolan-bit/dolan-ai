@@ -108,6 +108,8 @@ Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversat
 
 Reply with the numbers you want. Nothing is written until you approve it.
 
+You do not have to remember it. When a tool delivers its finished product, or when you say you are done, Dolan AI offers the debrief once in that chat. It runs only if you say yes.
+
 ## Keeping it up to date
 
 On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which is meant to keep it current. Automatic updates do not always arrive. When yours looks old, choose Check for updates, then Update on the Dolan AI plugin page if it is offered.

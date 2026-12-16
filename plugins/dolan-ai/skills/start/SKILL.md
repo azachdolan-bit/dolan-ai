@@ -14,7 +14,7 @@ Get a new user from install to their first real product in ten minutes, one step
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Disclaimer first (every first run)
 
@@ -103,7 +103,7 @@ Present only when asked or at the end of the first session. Keep it to the list.
 - Day 2: your Reference folder holds the standards your work follows.
 - Day 3: run `privacy-check` on the folder you use most.
 - Day 4: run `qc-gates` on something you are about to send.
-- When a project ends: say "debrief" in its chat. One word. It suggests changes to your rules file, your memory, and your own skills, and makes only the ones you approve.
+- When a project ends: say "debrief" in its chat. One word. It suggests changes to your rules file, your memory, and your own skills, and makes only the ones you approve. Dolan AI offers it once, when a task is done or when you say you are done.
 - Later: an update reaches a new chat or thread, never one opened before it.
 
 ## Tone

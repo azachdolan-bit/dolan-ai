@@ -14,7 +14,7 @@ A topic brief fails the way a first draft usually does. It opens with the genera
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Standard 2 governs every fact and standard 5 every quoted work. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Standard 2 governs every fact and standard 5 every quoted work. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## Your own material (read first, every time)
 

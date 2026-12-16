@@ -6,14 +6,14 @@ description: >
   then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
   user approves.
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Debrief (end of chat or project)
 
 A correction made in a chat dies in that chat unless it is written where the next session reads it. `capture-lesson` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
 
-The user says one word. Start the sweep at once. Ask nothing before the suggestions are on the screen. The suggestions are not a product. Where the rules file has no current disclaimer acknowledgment, show the disclaimer after the user approves rows and before anything is written.
+The user says one word, or says yes to the offer every tool makes at the finish (the debrief offer in `STANDARDS.md`). Start the sweep at once. Ask nothing before the suggestions are on the screen. The suggestions are not a product. Where the rules file has no current disclaimer acknowledgment, show the disclaimer after the user approves rows and before anything is written.
 
 ## Standards
 

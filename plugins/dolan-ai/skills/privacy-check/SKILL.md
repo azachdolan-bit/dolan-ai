@@ -14,7 +14,7 @@ Keep the user on the right side of their own obligations. Apply this before any 
 
 ## Standards
 
-Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 13 is the one this tool enforces.
+Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. Standard 13 is the one this tool enforces. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
 ## The standard
 
