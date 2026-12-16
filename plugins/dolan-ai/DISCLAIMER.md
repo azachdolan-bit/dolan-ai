@@ -3,7 +3,7 @@
 Disclaimer version: 4
 Last updated: 16 December 2026
 
-Read this before you use Dolan AI. Dolan AI shows it on first run and again whenever this version changes. It records your acknowledgment in your rules file. With no rules file, it shows this at the start of each chat.
+Read this before you use Dolan AI. Dolan AI shows it once, when you set it up by saying "start dolan ai", and asks again at setup whenever this version changes. It records your acknowledgment in your rules file. The individual tools do not show it again.
 
 ## Not an official product
 
@@ -47,4 +47,4 @@ Some policies, publishers, teachers, and AI service terms require you to disclos
 
 ## Acknowledgment
 
-Dolan AI produces nothing until you acknowledge this disclaimer. Your acknowledgment means you have read it and accept it. If you do not accept it, do not use Dolan AI.
+Dolan AI setup produces nothing until you acknowledge this disclaimer. Your acknowledgment means you have read it and accept it. If you do not accept it, do not use Dolan AI.
