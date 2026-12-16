@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Marketplace for Dolan AI, a personal toolkit for studying, checking, and writing work with Claude.",
-    "version": "0.7.2"
+    "version": "0.7.3"
   },
   "plugins": [
     {
@@ -13,7 +13,7 @@
       "displayName": "Dolan AI",
       "source": "./plugins/dolan-ai",
       "description": "Tools for students and working professionals: capture a source and study it, check work with blind reviewers before it leaves your hands, write to a published standard, keep a working folder in order, and build phone apps and study apps by describing them. Say \"debrief\" after a project and it suggests changes to your rules, your memory, and your own skills. Method only, never your data.",
-      "version": "0.7.2",
+      "version": "0.7.3",
       "author": {
         "name": "Zach Dolan"
       },

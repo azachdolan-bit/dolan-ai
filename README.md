@@ -97,6 +97,10 @@ Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversat
 
 Reply with the numbers you want. Nothing is written until you approve it.
 
+## Keeping it up to date
+
+On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which keeps it current.
+
 ## Build and test
 
 `evals/run_all.sh` runs every harness. `scripts/package.sh` builds `dist/dolan-ai.plugin` and refuses when the install check fails.
