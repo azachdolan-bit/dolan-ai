@@ -53,6 +53,7 @@ When a Marine staff or command asks for a point paper, a talking paper, a positi
 - **Unclassified only.** The paper is marked UNCLASSIFIED only after the user confirms it is. Material marked anything else, or that privacy-check's Marine card puts in its never tier, stops the work before drafting: hand to privacy-check, which quotes its sources [SP-X1].
 - **The command's own staff SOP** outranks the appendix. MCTP 3-30A says so itself [SP-0]. Read it from the Reference folder or `Overrides/memo.md`, and name the difference once.
 - **When you tell the user a format rule,** or the checker flags one, name its page or appendix paragraph and quote the words from `references/staff-papers.md`, word for word, inside quotation marks. Never quote from memory. When the rule is the tool's own (an SP-X ID), say so and say why.
+- **An unconfirmed fact** goes into the paper as "not confirmed", in the third person, never "I have not confirmed", and never as a reason for the recommendation. The open question names it at the end of the working file.
 - **Everything else in this skill still applies:** facts from the notes only, read back before drafting, open questions in one numbered part at the end, another person a billet or a label, no dashes. The draft is plain text in `00 Inbox`, and `scripts/staff_paper_check.py` replaces `memo_check.py` for it.
 
 ## Before you draft

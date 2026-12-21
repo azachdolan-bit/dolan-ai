@@ -280,7 +280,7 @@ def main():
             break
     pairs = []
     for s in body:
-        if not s or s == s.upper() or SUBJ.match(s):
+        if not s or s == s.upper() or SUBJ.match(s) or re.search(r"(?i)\bdisapprove|_{3,}", s):
             continue
         for a, b in NAME_PAIR.findall(s):
             if a.lower() not in WORDS_OK and b.lower() not in WORDS_OK:
