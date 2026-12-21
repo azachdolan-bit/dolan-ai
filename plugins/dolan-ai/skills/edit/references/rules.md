@@ -38,7 +38,7 @@ Sources, in the order they win when two disagree. The user's own command style c
 - **[ED-28]** MCO 5216.20B, page 13-7, paragraph 10a(2): "The writer should be wary of beginning sentences with words such as "however," "moreover," and "meanwhile.""
 - **[ED-29]** MCO 5216.20B, page 13-7, paragraph 10a(4): "Except for where emphasis is necessary, the repetition of words and phrases should be avoided through the use of synonyms." See [ED-X6].
 - **[ED-30]** MCO 5216.20B, page 13-7, paragraph 10a(5): "Keep verbs in one voice within a sentence and avoid splitting verb forms, particularly infinitives."
-- **[ED-31]** MCO 5216.20B, page 13-7, paragraph 10a(6): "Sentences should never begin with or only contain a relative pronoun when the noun for which it stands can be used."
+- **[ED-31]** MCO 5216.20B, page 13-7, paragraph 10a(6): "Sentences should never begin with or only contain a relative pronoun when the noun for which it stands can be used." The relative pronouns are who, whom, whose, which, and that. An "it" or a "this" with nothing clear behind it is a reader's question, not this rule.
 - **[ED-32]** MCO 5216.20B, page 13-7, paragraph 10b: "The following should be avoided: (1) Redundant expressions." Its examples: "thorough and complete", "considered opinion", "true facts", "my own personal", and "loyal devotion".
 - **[ED-33]** MCO 5216.20B, page 13-8, paragraph 10b(2), also to be avoided: "Little used words."
 - **[ED-45]** SECNAV M-5216.5, page 7-12, paragraph 12: "Make the content clear by using plain English. Do not use slang or jargon."

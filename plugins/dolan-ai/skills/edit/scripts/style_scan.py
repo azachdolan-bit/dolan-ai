@@ -40,6 +40,20 @@ CLICHE = ["at the end of the day", "low hanging fruit", "think outside the box",
 IRREGULAR = """found held made given taken sent kept left lost told shown written known done seen built paid met led brought
 bought taught caught put set read cut hit run driven drawn broken chosen begun flown worn sworn torn issued""".split()
 NOT_PASSIVE = "interested tired located scheduled concerned committed qualified united based used limited".split()
+WRONG = {  # the word on the page is misspelled: FIX
+    r"\balot\b": "a lot, or the number", r"\b(?:should|could|would|must) of\b": "have, not of", r"\brecieve": "receive",
+    r"\bseperat": "separate", r"\bdefinately\b": "definitely", r"\boccured\b": "occurred", r"\buntill\b": "until",
+    r"\baccomodat": "accommodate", r"\bsargent\b": "sergeant", r"\bequiptment\b": "equipment", r"\bmaintainance\b": "maintenance",
+}
+MIXED = {  # a real word, and maybe not the one meant: LOOK
+    r"\b(?:not|to|will|would|can|could|may|might|should|did|does|do) effect\b": "is affect the word meant?",
+    r"\b(?:an|the|no|any|little) affect\b": "is effect the word meant?",
+    r"\bwho's\b": "it means who is. Is whose the word meant?",
+    r"\bmoral\b(?! (?:courage|code|character|obligation|duty|standard|compass|conduct))": "is morale the word meant?",
+    r"\bit's\b(?= (?:own|crew|driver|owner|condition|location))": "it means it is. Is its the word meant?",
+    r"\bloose\b(?= (?:a|the|any|gear|time|points))": "is lose the word meant?",
+}
+SMALL = "A AN AND AS AT BY FOR FROM IN IS NO NOT OF ON OR THE TO UP WITH".split()  # never an acronym in a line of capitals
 COMMON = "USMC U.S. US USA CO XO HQMC DOD FY POC OK AM PM ID TV PDF".split()
 
 
@@ -79,6 +93,14 @@ def main():
     each(r"(?:^|(?<=[.!?]\s))(However|Moreover|Meanwhile)\b", "LOOK", "ED-28", lambda m: f"a sentence opens with \"{m.group(1)}\"", re.M)
     each(r"\bto (?:quickly|fully|better|properly|immediately|effectively|successfully|completely|clearly|safely|carefully) [a-z]+\b", "LOOK", "ED-30", lambda m: f"\"{m.group(0)}\" splits the verb")
 
+    # Errors
+    for pat, say in WRONG.items():
+        each(pat, "FIX", "ED-5", lambda m, p=say: f"\"{m.group(0)}\": {p}")
+    for pat, say in MIXED.items():
+        each(pat, "LOOK", "ED-5", lambda m, p=say: f"\"{m.group(0)}\": {p}")
+    each(r"(?:\ba|(?:^|(?<=[.!?]\s))A)\s+(?!(?:uni|us[eu]|[Ee]u|once\b|one\b|ut[ei]|ubiq|ura|U))[aeiouAEIO][\w-]*", "FIX", "ED-5", lambda m: f"\"{m.group(0)}\": an before a vowel sound", re.M)
+    each(r"\ban\s+(?:[bcdfgjklmnpqrstvwyz][a-z]|unit|use|[Ee]uro|one\b)[\w-]*", "FIX", "ED-5", lambda m: f"\"{m.group(0)}\": a before a consonant sound", 0)
+
     # Marine Corps conventions
     each(r"\bmarines?\b(?! (?:life|biolog|science|layer|animal))", "FIX", "ED-20", lambda m: f"\"{m.group(0)}\" takes a capital M", 0)
     each(r"\b(\d*(?:2nd|3rd))\s+(?=Marine|Battalion|Bn|Platoon|Plt|Company|Squad|Regiment|Division|MarDiv|MAW|MLG|LAR|LAAD|Bde|Brigade)", "FIX", "ED-23", lambda m: f"\"{m.group(1)}\" for a unit is \"{m.group(1)[:-2]}d\"")
@@ -97,17 +119,22 @@ def main():
         if line.upper() != line:
             short = re.findall(r"\b[A-Z][A-Z&-]*[A-Z]\b", line)
         else:  # an all capitals subject hides its acronyms: look for clipped words and for ones the text also uses
-            short = [w for w in re.findall(r"\b[A-Z&-]{2,}\b", line) if (len(w) <= 6 and not re.search(r"[AEIOU]", w[1:]))
-                     or w in ("SUP", "MAINT", "COORD", "ADMIN", "LOG", "OPS", "INFO", "REQ", "TNG", "MTG") or re.search(r"\b" + w + r"\b", text[subj.end():])]
+            short = [w for w in re.findall(r"\b[A-Z&-]{2,}\b", line) if w not in SMALL and (len(w) <= 6 and not re.search(r"[AEIOU]", w[1:]))
+                     or w in ("SUP", "MAINT", "COORD", "ADMIN", "LOG", "OPS", "INFO", "REQ", "TNG", "MTG") or w not in SMALL and re.search(r"\b" + w + r"\b", text[subj.end():])]
         for w in dict.fromkeys(short):
             flag("FIX", subj.start(), "ED-13", f"\"{w}\" is shortened in the subject line")
         body = text[:subj.start()] + " " * (subj.end() - subj.start()) + text[subj.end():]
+    for m in re.finditer(r"\b\d{1,2} (?:(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?(?: \d{4}| \d{2}\b)?|(?:%s) \d{2}\b(?!\d))" % "January|February|March|April|May|June|July|August|September|October|November|December", body):
+        flag("LOOK", m.start(), "ED-42", f"\"{m.group(0)}\": in the text, the month is spelled out and the year has four digits")
+    body = re.sub(r"<[A-Z][A-Z ]*\d*>|\[CONFIRM: [^\]]*\]", lambda m: " " * len(m.group(0)), body)  # a label such as <LAST> or the tool's own marker is not an acronym
     for w in dict.fromkeys(re.findall(r"\b[A-Z][A-Z&]*[A-Z]\b", body)):
         if w in COMMON or len(w) < 2:
             continue
         uses = [m.start() for m in re.finditer(r"\b" + re.escape(w) + r"\b", body)]
         spelled = re.search(r"[a-z]\s+\(" + re.escape(w) + r"s?\)", body)
-        if not spelled:
+        if not spelled and len(uses) == 1:
+            flag("FIX", uses[0], "ED-12", f"\"{w}\" is used once and never spelled out, so write the words and drop the short form")
+        elif not spelled:
             flag("FIX", uses[0], "ED-12", f"\"{w}\" is never spelled out")
         elif len(uses) == 1:
             flag("FIX", uses[0], "ED-12", f"\"{w}\" is spelled out and never used again, so the short form is not needed")
