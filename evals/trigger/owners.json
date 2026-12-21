@@ -19,6 +19,7 @@
  {"request": "clean up this folder", "owner": "folder-triage"},
  {"request": "can I share this with a friend", "owner": "share-method"},
  {"request": "is this safe to share with Claude", "owner": "privacy-check"},
+ {"request": "is this CUI or can it go in here", "owner": "privacy-check"},
  {"request": "make a training game for our checkout steps", "owner": "trainer-game"},
  {"request": "step by step instructions for opening the shop", "owner": "procedure"},
  {"request": "presentation for Tuesday's meeting", "owner": "slide-deck"},
