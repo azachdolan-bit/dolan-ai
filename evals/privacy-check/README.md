@@ -23,4 +23,4 @@ The changes after round 3 were not judged blind again.
 
 ## Quotes
 
-Every quote lives in `plugins/dolan-ai/skills/privacy-check/references/sources.md`. The 32 CFR and 45 CFR quotes were checked word for word against the govinfo.gov PDFs on 21 Dec 26. The marines.mil and esd.whs.mil quotes were read through a text tool that returns short pieces, because those sites are not reachable from the build machine; check them against the PDFs.
+Every quote lives in `plugins/dolan-ai/skills/privacy-check/references/sources.md`. On 21 Dec 26 every quote was checked word for word against the full public text: the 32 CFR and 45 CFR quotes against the govinfo.gov PDFs, and the marines.mil, esd.whs.mil, and NIST quotes against the full PDF or message text, read in a browser on Zach's PC. That check caught two quotes that had been cut short (DoDI 5200.48 para 1.2.b and NAVMC 5239.1 para 4.b.(3)); both now carry the whole sentence.
