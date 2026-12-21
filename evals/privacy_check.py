@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic evals for privacy-check: the name substitution script and the file name scan. Exit 0 = all pass."""
-import os, shutil, subprocess, sys, tempfile, zipfile
+import os, re, shutil, subprocess, sys, tempfile, zipfile
 
 H = os.path.dirname(os.path.abspath(__file__))
 S = os.path.join(H, "..", "plugins", "dolan-ai", "skills", "privacy-check")
@@ -81,21 +81,42 @@ if os.path.exists(SCAN):
     res.append(("marine folder: each reason names its category",
                 all(w.lower() in reasons.get(n, "").lower() for t in ("red", "yellow") for n, w in marine[t].items() if w)))
     res.append(("marine folder: scan still opens nothing", "opened 0 files" in out))
+    sids = set(re.findall(r'\*\*\[([A-Z0-9]+-\d+)\]\*\*', open(os.path.join(S, "references", "sources.md"), encoding="utf-8").read())) if os.path.exists(os.path.join(S, "references", "sources.md")) else set()
+    flagged = [ln for ln in out.split("## Green", 1)[0].splitlines() if ln.startswith("- ") and ln != "- none"]
+    tags = [re.search(r"\[([A-Z0-9]+-\d+)\]$", ln) for ln in flagged]
+    res.append(("marine folder: every Red and Yellow reason ends with a source ID that exists", flagged and all(t and t.group(1) in sids for t in tags)))
 
 else:
     res.append(("folder_scan.py exists", False))
 
-# The Marine card: three tiers, each traced to the order that sets it, and a spillage path.
+# The Marine card: three tiers, each line traced to a quoted source, and a spillage path.
 card = os.path.join(S, "references", "marine-card.md")
+srcf = os.path.join(S, "references", "sources.md")
 ctxt = open(card, encoding="utf-8").read() if os.path.exists(card) else ""
+stxt = open(srcf, encoding="utf-8").read() if os.path.exists(srcf) else ""
 res.append(("marine card exists", bool(ctxt)))
+res.append(("sources file exists", bool(stxt)))
 for tier in ("Never in a personal account", "GenAI.mil only", "Fine here"):
     res.append((f"marine card tier: {tier}", f"**{tier}" in ctxt))
-for cite in ("MARADMIN 018/26", "NAVMC 5239.1", "DoDI 5200.48", "MCO 3070.2A", "MARADMIN 194/25"):
-    res.append((f"marine card cites {cite}", cite in ctxt))
-res.append(("marine card: GenAI.mil is not for PII, PHI, or classified", "not approved for PII, PHI, or classified" in ctxt))
+for cite in ("MARADMIN 018/26", "NAVMC 5239.1", "DoDI 5200.48", "MCO 3070.2A", "MARADMIN 194/25", "32 CFR 2002.4",
+             "32 CFR 2001.48", "NIST SP 800-122", "DoDI 5230.24"):
+    res.append((f"sources cite {cite}", cite in stxt))
+# Every source: an ID, a document line with a paragraph, and an exact quote in quotation marks on the next line.
+entries = dict(re.findall(r'\*\*\[([A-Z0-9]+-\d+)\]\*\* .*\n> "(.+)"\n', stxt))
+ids_declared = re.findall(r"\*\*\[([A-Z0-9]+-\d+)\]\*\*", stxt)
+res.append(("every source ID carries a quote in quotation marks", ids_declared and set(ids_declared) == set(entries)))
+res.append(("GENAI-1 quotes GenAI.mil's limits", "is not approved for handling Personally Identifiable Information" in entries.get("GENAI-1", "")))
+res.append(("CLASS-2 quotes the duty to report", "shall immediately report" in entries.get("CLASS-2", "")))
+res.append(("CUI-1 quotes the definition of CUI", entries.get("CUI-1", "").startswith("Controlled Unclassified Information (CUI) is information")))
+# Every line of the never and fine tiers names at least one source, and every named source exists.
+tiers = ctxt.split("**Never in a personal account.**", 1)[-1].split("When unsure", 1)[0]
+lines = [ln for ln in tiers.splitlines() if ln.startswith("- ") and "made up scenario" not in ln and "General questions" not in ln]
+unsourced = [ln[:60] for ln in lines if not re.search(r"\[[A-Z0-9]+-\d+\]", ln)]
+res.append(("every tier line names a source", lines and not unsourced))
+named = set(re.findall(r"\[([A-Z0-9]+-\d+)\]", ctxt))
+res.append(("every source the card names exists", named and named <= set(entries)))
 res.append(("marine card: spillage goes to the security manager, never repeated",
-            "security manager" in ctxt and "Do not repeat" in ctxt))
+            "security manager" in ctxt and "Do not repeat" in ctxt and "[CLASS-2]" in ctxt))
 res.append(("marine card: on a spill, delete nothing until the security manager directs containment",
             "Do not delete the chat or the file" in ctxt and "directs containment" in ctxt))
 res.append(("marine card: the command's stricter policy wins", "stricter" in ctxt))
@@ -105,6 +126,12 @@ txt = open(sk, encoding="utf-8").read() if os.path.exists(sk) else ""
 res.append(("skill cites its standard", "NIST SP 800-122" in txt))
 res.append(("skill reads the rules file policy line", "AI policy" in txt and "not recorded" in txt))
 res.append(("skill loads the Marine card for service material", "references/marine-card.md" in txt))
+flag = txt.split("## How to flag", 1)[-1].split("\n## ", 1)[0] if "## How to flag" in txt else ""
+res.append(("how to flag: what stops, the source, its exact words, why this matches",
+            all(p in flag for p in ("**What stops.**", "**The source.**", "**Its exact words.**", "**Why this matches.**"))))
+res.append(("how to flag: never a quote from memory, never repeat the detail", "never a quote from memory" in flag and "never the detail itself" in flag))
+civil = txt.split("## The card", 1)[-1].split("## How to flag", 1)[0]
+res.append(("civilian card: Yellow and Red name their sources", "**Yellow: strip and go.** [PII-1]" in civil and "**Red: stop.** [STD-13]" in civil))
 shutil.rmtree(t)
 bad = 0
 for n, k in res:
