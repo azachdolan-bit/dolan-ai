@@ -59,13 +59,50 @@ if os.path.exists(SCAN):
     res.append(("scan reads names only", "opened 0 files" in out))
     shutil.rmtree(d); os.makedirs(d); open(os.path.join(d, "notes.md"), "w").write("x")
     res.append(("clean folder exits 0", run(SCAN, d).returncode == 0))
+
+    # A Marine's working folder: classification, CUI, OPSEC, and a Marine's records are Red by name.
+    shutil.rmtree(d); os.makedirs(d)
+    marine = {"red": {"CONOP Exercise Steel Rain.pptx": "OPSEC", "OPORD 2-27.docx": "OPSEC",
+                      "Recall roster Dec.xlsx": "OPSEC", "Deployment schedule FY27.xlsx": "OPSEC",
+                      "NJP package draft.pdf": "record", "SRB scan.pdf": "record", "CUI training plan.docx": "CUI",
+                      "SECRET brief slides.pptx": "classification", "PHA results.pdf": "health"},
+              "yellow": {"Platoon roster.xlsx": "", "Fitrep notes Q3.md": "", "Field exercise photo.jpg": "location"},
+              "green": {"MCO 1610.7B.pdf": ""}}
+    for v in marine.values():
+        for n in v:
+            open(os.path.join(d, n), "w").write("x")
+    r = run(SCAN, d)
+    out = r.stdout
+    red = section("## Red")
+    res.append(("marine folder: Red by name", r.returncode == 1 and all(n in red for n in marine["red"])))
+    res.append(("marine folder: Yellow by name", all(n in section("## Yellow") for n in marine["yellow"])))
+    res.append(("marine folder: a published order is Green", all(n in section("## Green") for n in marine["green"])))
+    reasons = {ln.split(": ", 1)[0][2:]: ln.split(": ", 1)[-1] for ln in out.splitlines() if ln.startswith("- ")}
+    res.append(("marine folder: each reason names its category",
+                all(w.lower() in reasons.get(n, "").lower() for t in ("red", "yellow") for n, w in marine[t].items() if w)))
+    res.append(("marine folder: scan still opens nothing", "opened 0 files" in out))
+
 else:
     res.append(("folder_scan.py exists", False))
+
+# The Marine card: three tiers, each traced to the order that sets it, and a spillage path.
+card = os.path.join(S, "references", "marine-card.md")
+ctxt = open(card, encoding="utf-8").read() if os.path.exists(card) else ""
+res.append(("marine card exists", bool(ctxt)))
+for tier in ("Never in a personal account", "GenAI.mil only", "Fine here"):
+    res.append((f"marine card tier: {tier}", f"**{tier}" in ctxt))
+for cite in ("MARADMIN 018/26", "NAVMC 5239.1", "DoDI 5200.48", "MCO 3070.2A", "MARADMIN 194/25"):
+    res.append((f"marine card cites {cite}", cite in ctxt))
+res.append(("marine card: GenAI.mil is not for PII, PHI, or classified", "not approved for PII, PHI, or classified" in ctxt))
+res.append(("marine card: spillage goes to the security manager, never repeated",
+            "security manager" in ctxt and "Do not repeat" in ctxt))
+res.append(("marine card: the command's stricter policy wins", "stricter" in ctxt))
 
 sk = os.path.join(S, "SKILL.md")
 txt = open(sk, encoding="utf-8").read() if os.path.exists(sk) else ""
 res.append(("skill cites its standard", "NIST SP 800-122" in txt))
 res.append(("skill reads the rules file policy line", "AI policy" in txt and "not recorded" in txt))
+res.append(("skill loads the Marine card for service material", "references/marine-card.md" in txt))
 shutil.rmtree(t)
 bad = 0
 for n, k in res:
