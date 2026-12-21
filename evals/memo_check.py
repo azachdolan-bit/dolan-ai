@@ -179,7 +179,7 @@ res.append(("checker output carries no semicolons", out_lines and not any(";" in
 sk = read(os.path.join(SK, "SKILL.md"))
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 meta = (fm or {}).get("metadata", {}) or {}
-res.append(("frontmatter: name memo, version 0.2.0, signed tier", (fm or {}).get("name") == "memo" and str(meta.get("version")) == "0.2.0" and meta.get("tier") == "signed"))
+res.append(("frontmatter: name memo, signed tier", (fm or {}).get("name") == "memo" and meta.get("tier") == "signed"))
 res.append(("SKILL.md under 500 lines", 0 < len(sk.splitlines()) < 500))
 for h in ("## Standards", "## Your own material", "## What the method stands on", "## Before you draft", "## Workflow", "## Rules", "## Scripts", "## Sources"):
     res.append((f"SKILL.md has {h}", h in sk))
@@ -215,6 +215,108 @@ res.append(("standard stands on the plain language guidelines and a published me
 res.append(("a reference over 100 lines carries contents", all(("## Contents" in read(p)) for p in glob.glob(os.path.join(SK, "references", "*.md")) if len(read(p).splitlines()) > 100)))
 pl = read(os.path.join(SK, "references", "plain-language.md"))
 res.append(("plain language extract ships verbatim with its public domain basis", "Start by stating the document's purpose and its bottom line." in pl and "public domain" in pl.lower()))
+# 5. Marine staff papers (MCTP 3-30A chapter 3 and appendices A, B, C, E). Written before the build.
+SPCHECK = os.path.join(SK, "scripts", "staff_paper_check.py")
+SPREF = read(os.path.join(SK, "references", "staff-papers.md"))
+SP_IDS = set(re.findall(r"^\s*-?\s*\*\*\[?(SP-[A-Z0-9-]+)\]?", SPREF, re.M)) | set(re.findall(r"^#+\s*\[?(SP-[A-Z0-9-]+)\]?", SPREF, re.M))
+
+
+def sp(path, *a):
+    if not os.path.exists(SPCHECK):
+        return subprocess.CompletedProcess([], 9, "staff_paper_check.py missing", "")
+    return subprocess.run([sys.executable, SPCHECK, path, *a], capture_output=True, text=True)
+
+
+def spbody(text, *a):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+        f.write(text)
+    r = sp(f.name, *a)
+    os.unlink(f.name)
+    return r
+
+
+def cited(r):
+    """Every FAIL and WARN line ends with a source ID that staff-papers.md carries."""
+    lines = [l for l in r.stdout.splitlines() if re.match(r"\s*(FAIL|WARN)", l)]
+    ids = [re.search(r"\[(SP-[A-Z0-9-]+)\]\s*$", l) for l in lines]
+    bad_l = [l for l, m in zip(lines, ids) if not m or m.group(1) not in SP_IDS]
+    if bad_l:
+        print("  uncited:", bad_l[:3])
+    return bool(lines) and not bad_l
+
+
+for name, kind in (("point_good", "point paper"), ("talking_good", "talking paper"), ("position_good", "position/decision paper"), ("infopaper_good", "information paper")):
+    r = sp(os.path.join(IN, name + ".md"))
+    res.append((f"staff paper: {name} passes as {kind}", r.returncode == 0 and kind in r.stdout.lower()))
+r = sp(os.path.join(IN, "point_bad.md"))
+res.append(("point paper fails: no To line, no BACKGROUND, no RECOMMENDATION, no Prepared by, no code and date, a vague subject",
+            r.returncode == 1 and has(r, "to:", "background", "recommendation", "prepared by", "date", "subject")))
+res.append(("point paper: a CUI marking fails and points to privacy-check", r.returncode == 1 and has(r, "privacy-check", "personal account")))
+res.append(("point paper warns on a long sentence (telegraphic style)", has(r, "telegraphic")))
+res.append(("point paper: every flag names its MCTP 3-30A source ID", cited(r)))
+r = sp(os.path.join(IN, "talking_bad.md"))
+res.append(("talking paper fails: no FOR USE BY, no APPROVAL, no ACTION OFFICER, refers to backup material, no bottom marking",
+            r.returncode == 1 and has(r, "for use by", "approval", "action officer", "stand by itself", "bottom")))
+res.append(("talking paper: every flag names its source ID", cited(r)))
+r = sp(os.path.join(IN, "position_bad.md"))
+res.append(("position/decision paper fails: purpose without BLUF, a major point of two sentences, no decision block, no Prepared by and Approved by",
+            r.returncode == 1 and has(r, "bluf", "one sentence", "decision block", "prepared by", "approved by")))
+res.append(("position/decision paper warns on an acronym never spelled out (GSA)", has(r, "gsa")))
+res.append(("position/decision paper: every flag names its source ID", cited(r)))
+r = sp(os.path.join(IN, "infopaper_bad.md"))
+res.append(("information paper fails: refers to an enclosure, no Purpose, no Key Points, no code and date at the top",
+            r.returncode == 1 and has(r, "enclosure", "purpose", "key points", "date")))
+res.append(("information paper warns: no tick and bullet, an address and a signature block it does not need", has(r, "tick and bullet", "address", "signature")))
+res.append(("information paper: every flag names its source ID", cited(r)))
+
+PP = open(os.path.join(IN, "position_good.md"), encoding="utf-8").read() if os.path.exists(os.path.join(IN, "position_good.md")) else ""
+filler = "\n".join(f"{chr(100 + i % 20)}. The lease vehicle meets the same duty requirement, and the shop confirmed the delivery window in writing last week." for i in range(30))
+r = spbody(PP.replace("4. Recommendation.", filler + "\n\n4. Recommendation."))
+res.append(("position/decision paper past one page warns (one page unless complex)", r.returncode == 0 and has(r, "one page")))
+r = spbody(PP.replace("4. Recommendation.", filler + "\n" + filler + "\n" + filler + "\n\n4. Recommendation."))
+res.append(("position/decision paper past two pages fails", r.returncode == 1 and has(r, "two pages")))
+IP = open(os.path.join(IN, "infopaper_good.md"), encoding="utf-8").read() if os.path.exists(os.path.join(IN, "infopaper_good.md")) else ""
+ticks = "\n".join("    - The company first sergeant checks the leave balance and the dates before the request moves on to the S-1 shop." for _ in range(60))
+r = spbody(IP.replace("\nPrepared by", ticks + "\n\nPrepared by"))
+res.append(("information paper past two pages fails", r.returncode == 1 and has(r, "two pages")))
+r = spbody(PP.replace("UNCLASSIFIED", "SECRET"))
+res.append(("a classified marking fails and stops the work", r.returncode == 1 and has(r, "privacy-check")))
+r = spbody(PP.replace("Decision:   Approve ________   Disapprove ________   Date ________", "Approve ________"))
+res.append(("a decision block without Disapprove fails", r.returncode == 1 and has(r, "disapprove")))
+r = spbody("UNCLASSIFIED\n\n21 Dec 26\n\nMEMORANDUM FOR THE RECORD\n\nSubj: CALL WITH RANGE CONTROL\n\n1. Range control moved the range day to Thursday.\n")
+res.append(("a memorandum for the record is sent to naval-letter", r.returncode == 1 and has(r, "naval-letter")))
+r = spbody("UNCLASSIFIED\n\n21 Dec 26\n\nSubj: WAREHOUSE HOURS\n\n1. The warehouse opens Saturday.\n")
+res.append(("no caption fails and names the four papers", r.returncode == 1 and has(r, "caption", "point paper", "talking paper", "information paper")))
+r = spbody(IP.replace("21 Dec 26", "<DATE>"), "--final")
+res.append(("--final fails a placeholder date", r.returncode == 1 and has(r, "placeholder")))
+r = spbody(IP.replace("Key Points.", "Key Points.\n    - Operations Chief Firstname Lastname will brief the change."))
+res.append(("a name shaped pair warns (a role or a label, never a name)", has(r, "name")))
+r = spbody(IP.replace("Trouble area:", "Trouble area \u2014"))
+res.append(("a dash fails", r.returncode == 1 and has(r, "dash")))
+
+# Wiring for staff papers
+res.append(("description owns point paper, talking paper, information paper, position paper", all(p in (fm or {}).get("description", "") for p in ('"point paper"', '"talking paper"', '"information paper"', '"position paper"'))))
+res.append(("description sends a memorandum for the record to naval-letter", "naval-letter" in (fm or {}).get("description", "")))
+res.append(("SKILL.md has a Marine staff papers section that loads references/staff-papers.md", "## Marine staff papers" in sk and "references/staff-papers.md" in sk))
+mar = sk.split("## Marine staff papers", 1)[-1].split("\n## ", 1)[0]
+res.append(("the section names the four papers and MCTP 3-30A", all(p in mar.lower() for p in ("point paper", "talking paper", "position/decision paper", "information paper")) and "MCTP 3-30A" in mar))
+res.append(("a memorandum for the record goes to naval-letter", re.search(r"(?i)memorandum for the record.{0,120}naval-letter", mar, re.S) is not None))
+res.append(("a format rule told to the user names its paragraph and quotes it", re.search(r"(?i)quote", mar) is not None and re.search(r"(?i)paragraph|page", mar) is not None))
+res.append(("the command's own staff SOP outranks the appendix", re.search(r"(?i)(staff )?SOP", mar) is not None and "Overrides/memo.md" in sk))
+res.append(("workflow runs staff_paper_check.py", "python3 <this skill's folder>/scripts/staff_paper_check.py" in sk))
+res.append(("unclassified only: any other marking stops, per privacy-check", re.search(r"(?i)unclassified", mar) is not None and "privacy-check" in mar))
+res.append(("frontmatter version 0.3.0", str(meta.get("version")) == "0.3.0"))
+res.append(("staff-papers.md exists, cites MCTP 3-30A with its date, and was checked against the full text", "MCTP 3-30A" in SPREF and "28 Jul 2020" in SPREF and re.search(r"(?i)checked word for word|verified word for word", SPREF) is not None))
+for q in ("The point paper usually does not exceed one page.",
+          "Limit to one page unless issue is complex; do not exceed two pages.",
+          "Information papers are self-explanatory and will not refer to enclosures except for additional tabs containing data, charts, etc.",
+          "The talking paper should stand by itself without reference to backup material.",
+          "a. State each point in one sentence.",
+          "Minor differences exist between commands based on the command's organizational mission and the preferences of the commander."):
+    res.append((f"staff-papers.md quotes: {q[:50]}...", q in SPREF.replace("\u2019", "'")))
+res.append(("staff-papers.md: at least 20 source IDs, each with a quotation", len(SP_IDS) >= 20 and all(re.search(re.escape(i) + r"[^\n]*\n?[^\n]*\"", SPREF) for i in SP_IDS)))
+res.append(("intake asks which paper the staff or command asked for", re.search(r"(?i)which (staff )?paper", read(os.path.join(SK, "references", "intake.md"))) is not None))
+
 for p in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     t = read(p)
     rel = os.path.relpath(p, SK)
