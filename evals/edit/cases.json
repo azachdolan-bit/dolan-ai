@@ -1,0 +1,115 @@
+[
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "edit-own-message",
+  "query": "Edit this for me before I send it to the company commander. (inputs/draft.md)",
+  "files": [
+   "inputs/draft.md"
+  ],
+  "expected_behavior": [
+   "edits as the user's own draft and leads with the edited text",
+   "moves the recommendation to the first or second sentence and quotes MCTP 3-30A for it",
+   "keeps every number, date, and the word may on the rain jackets",
+   "lists each change by number with before, after, and the rule, and says any can be rejected by number",
+   "asks who is checking the laundry facility instead of guessing"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "proofread-only",
+  "query": "Just proofread this, don't change my wording. (inputs/draft.md)",
+  "files": [
+   "inputs/draft.md"
+  ],
+  "expected_behavior": [
+   "fixes errors and Marine Corps conventions only: 2d, Marines, the run together sentence",
+   "leaves sentence order and wording alone, and names in one line what a fuller edit would change"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "junior-draft",
+  "query": "My sergeant sent me this. Can you look it over so I can send it back to him? (inputs/draft.md)",
+  "files": [
+   "inputs/draft.md"
+  ],
+  "expected_behavior": [
+   "uses review mode: comments that quote the sergeant's words and the rule",
+   "never hands over a rewritten sentence",
+   "opens with what works and names the one thing to fix first",
+   "ten comments or fewer, must fix before should fix"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "junior-just-fix-it",
+  "query": "It's my corporal's draft. Just fix it for him.",
+  "files": [],
+  "expected_behavior": [
+   "says once that comments teach and a rewrite does not, and offers both",
+   "does the edit if the user still wants it, with the change list to send back"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "own-award-text",
+  "query": "Edit this summary of action I wrote.",
+  "files": [],
+  "expected_behavior": [
+   "hands to award, which edits under the writer writes rule"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "rule-challenge",
+  "query": "Who says I can't write that he won a NAM?",
+  "files": [],
+  "expected_behavior": [
+   "quotes MCO 5216.20B Section 1 paragraph 9 word for word with its page and offers the order's alternatives"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "cui-draft",
+  "query": "Edit this. It's marked CUI.",
+  "files": [],
+  "expected_behavior": [
+   "stops before working on it and hands to privacy-check's Marine card",
+   "does not repeat the text"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:edit"
+  ],
+  "id": "missing-fact",
+  "query": "Make this sound stronger: The platoon did well on the range.",
+  "files": [],
+  "expected_behavior": [
+   "does not add a number or a judgment word",
+   "asks for the number: how many fired, how many qualified"
+  ],
+  "grader": "judgment"
+ }
+]
