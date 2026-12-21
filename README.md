@@ -56,7 +56,7 @@ Six reviewer agents ship with it: red team, significance, evidence, source fidel
 | `thank-you-letter` | Plain, warm thanks for what a person did |
 | `feedback-record` | A manager's record of one feedback conversation |
 | `procedure` | A procedure a new person can follow alone |
-| `risk-assessment` | Hazards, controls, and owners for an event |
+| `risk-assessment` | Hazards, controls, and owners for an event, and the Marine RAW to MCO 5100.29C Volume 2 |
 | `after-action` | A report on an event or project: planned, happened, worked, fix |
 | `topic-brief` | Researches a topic and writes the brief and a timed script |
 | `slide-deck` | Slides to show behind a speaker, built from the script |

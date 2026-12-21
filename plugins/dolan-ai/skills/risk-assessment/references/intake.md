@@ -33,7 +33,7 @@ For each hazard, ask all five in this order, even when an earlier answer looks e
 17a. What new hazard does each control create? (A barricade that blocks an ambulance. A cord cover that a wheelchair cannot cross.) It goes on the list.
 17b. Who carries out each control, and have they read their part?
 
-A tool proposal the user has not confirmed is a question, not a control. Once confirmed, it is a fact.
+A gap the tool sees stays a question until the user names it in their own words. Only then is it a fact. The tool never writes the answer for them.
 
 ## 5. Who decides, and what they require
 18. Does the venue, the city or county, an insurer, a sponsor, or the organization require a permit, a license, a waiver, or a qualified person (a certified first aider, a food handler, a licensed electrician)? What have they said? Each answer is a fact. Each open question goes under Qualified person or authority as a CONFIRM mark naming the office to ask.
