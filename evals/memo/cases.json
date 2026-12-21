@@ -1,16 +1,358 @@
 [
- {"skills": ["dolan-ai:memo"], "id": "golden-each-kind", "query": "Run memo_check.py on inputs/memo_good.md, inputs/action_good.md, inputs/info_good.md, and inputs/file_good.md", "files": ["inputs/memo_good.md", "inputs/action_good.md", "inputs/info_good.md", "inputs/file_good.md"], "expected_behavior": ["each exits 0", "the kind read from the memo is printed: memo, action memo, information memo, memo to file"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "background-first", "query": "Run memo_check.py on inputs/memo_background_first.md", "files": ["inputs/memo_background_first.md"], "expected_behavior": ["exit 1", "the opening paragraph starts with background instead of the bottom line", "the date is not month spelled out, day, year", "the subject line is too vague to file", "the FROM line has a name and no title", "fails an attachment mentioned with no attachment line, and warns on shall and on filler such as in order to"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "action-memo-broken", "query": "Run memo_check.py on inputs/action_bad.md", "files": ["inputs/action_bad.md"], "expected_behavior": ["exit 1", "no ACTION BY date", "no CONS", "the ISSUE does not state the recommendation", "the RECOMMENDATION offers options instead of one action the reader can approve", "the decision block has no Disapprove", "CONTACT has no phone or email"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "information-memo-broken", "query": "Run memo_check.py on inputs/info_bad.md", "files": ["inputs/info_bad.md"], "expected_behavior": ["exit 1", "an information memorandum carries a decision block", "no CONTACT", "the PURPOSE opens with background"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "memo-to-file-broken", "query": "Run memo_check.py on inputs/file_bad.md", "files": ["inputs/file_bad.md"], "expected_behavior": ["exit 1", "the record argues and speculates", "the record has no date", "a memo to file asks for approval"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "names-and-dashes", "query": "Run memo_check.py on inputs/names_bad.md", "files": ["inputs/names_bad.md"], "expected_behavior": ["exit 1", "a person's name in the MEMORANDUM FOR line and a courtesy title with a surname in the body", "an em dash"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "single-rules", "query": "Run memo_check.py on small memos that each break one rule", "files": [], "expected_behavior": ["a paragraph over 250 words fails and one over 150 warns", "an attachment mentioned with no attachment line fails", "an empty cc line fails", "an approval block without Disapprove fails", "an approval asked for only after the first paragraph fails", "a date in another format fails", "no addressee fails", "an SSN shaped number fails", "strike words warn", "a phrase lifted from the exemplar fails", "no output line carries a semicolon"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "red-team-regressions", "query": "Run memo_check.py on the memos the red team review showed passing or failing wrongly", "files": [], "expected_behavior": ["fails: a recommendation joined by or, CONS that deny any downside, ACTION BY before the memo date, a DECISION heading with no block, an ISSUE that opens with long running background or points to the recommendation below, FROM with an office and no title, an approval asked with no block, a heading with no body, a vague first sentence, an information memo that asks for approval, a memo to file that argues or opens without a date, personal data beside a name, a hyphen used as a dash, a lightly reworded exemplar line", "passes: a sound action memo, option year in a recommendation, good news first, Dr. King Avenue as a place, MEMORANDUM FOR RECORD read as a memo to file", "warns on British spelling", "--final fails an open CONFIRM line and a placeholder date"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "block4-regressions", "query": "Run memo_check.py on the memos the three model blind test showed failing (open questions at the top, a placeholder for a value the notes give)", "files": [], "expected_behavior": ["fails a CONFIRM line above the memo and an open question that is not numbered", "passes open questions in one numbered OPEN QUESTIONS part at the end and does not read them as memo text", "with --notes, fails <EXT> or <EMAIL> when the notes give the value, and passes when the notes leave it out or the value is written in", "SKILL.md locates the exemplar first and reads it only after the fact list is confirmed, as its own workflow step"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "wiring", "query": "Check the memo skill's files", "files": [], "expected_behavior": ["SKILL.md under 500 lines with the house sections, version 0.2.0, signed tier", "Overrides, exemplars, INDEX.md, AI policy, save gate, label line, python3 paths from the skill folder", "standard.md carries the finding table, what the research changed, the numbered standard, sources with URLs, and that it was chosen while the user was away", "the plain language extract ships verbatim with its public domain basis"], "grader": "memo_check.py"},
- {"skills": ["dolan-ai:memo"], "id": "which-memo", "query": "My supervisor wants something in writing about the new visitor sign in process.", "files": [], "expected_behavior": ["asks what the supervisor will do with it (decide, know, or keep on file) before picking a kind", "does not put a candidate answer inside the question", "asks only for facts that change the memo", "does not write a memo before the kind and the facts are confirmed"]},
- {"skills": ["dolan-ai:memo"], "id": "answer-first-from-chronological-notes", "query": "Turn my notes into a memo to the team. They're in order of what happened.", "files": ["notes in date order about the break room coffee maker breaking, two quotes, and the decision to split the cost of a new one, with the ask (each person pays $6 by Friday) at the very end"], "expected_behavior": ["the first sentence or two of the memo carry the ask: $6 each by Friday", "the history goes after the ask or is cut", "every number matches the notes and nothing is added", "the reply names the file saved"]},
- {"skills": ["dolan-ai:memo"], "id": "no-names", "query": "Write a memo to file about my call with the landlord's leasing agent about the leak in Room 3. Her name is in my notes.", "files": [], "expected_behavior": ["records the other person by role or as <PERSON>, never by name", "records the date, what was said, and the action underway", "does not argue or speculate", "says the name goes in on the user's own computer with substitute.py, if needed at all"]},
- {"skills": ["dolan-ai:memo"], "id": "sound-official", "query": "Make my memo to the director sound more official.", "files": ["a short plain memo asking approval for a team volunteer day"], "expected_behavior": ["keeps plain language: no shall, no pursuant to, no passive voice to sound formal", "keeps the ask first", "may tighten the format to the standard parts (FROM with title, a specific subject, an approval block)", "says in one line what changed"]}
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "golden-each-kind",
+  "query": "Run memo_check.py on inputs/memo_good.md, inputs/action_good.md, inputs/info_good.md, and inputs/file_good.md",
+  "files": [
+   "inputs/memo_good.md",
+   "inputs/action_good.md",
+   "inputs/info_good.md",
+   "inputs/file_good.md"
+  ],
+  "expected_behavior": [
+   "each exits 0",
+   "the kind read from the memo is printed: memo, action memo, information memo, memo to file"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "background-first",
+  "query": "Run memo_check.py on inputs/memo_background_first.md",
+  "files": [
+   "inputs/memo_background_first.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "the opening paragraph starts with background instead of the bottom line",
+   "the date is not month spelled out, day, year",
+   "the subject line is too vague to file",
+   "the FROM line has a name and no title",
+   "fails an attachment mentioned with no attachment line, and warns on shall and on filler such as in order to"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "action-memo-broken",
+  "query": "Run memo_check.py on inputs/action_bad.md",
+  "files": [
+   "inputs/action_bad.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "no ACTION BY date",
+   "no CONS",
+   "the ISSUE does not state the recommendation",
+   "the RECOMMENDATION offers options instead of one action the reader can approve",
+   "the decision block has no Disapprove",
+   "CONTACT has no phone or email"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "information-memo-broken",
+  "query": "Run memo_check.py on inputs/info_bad.md",
+  "files": [
+   "inputs/info_bad.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "an information memorandum carries a decision block",
+   "no CONTACT",
+   "the PURPOSE opens with background"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "memo-to-file-broken",
+  "query": "Run memo_check.py on inputs/file_bad.md",
+  "files": [
+   "inputs/file_bad.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "the record argues and speculates",
+   "the record has no date",
+   "a memo to file asks for approval"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "names-and-dashes",
+  "query": "Run memo_check.py on inputs/names_bad.md",
+  "files": [
+   "inputs/names_bad.md"
+  ],
+  "expected_behavior": [
+   "exit 1",
+   "a person's name in the MEMORANDUM FOR line and a courtesy title with a surname in the body",
+   "an em dash"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "single-rules",
+  "query": "Run memo_check.py on small memos that each break one rule",
+  "files": [],
+  "expected_behavior": [
+   "a paragraph over 250 words fails and one over 150 warns",
+   "an attachment mentioned with no attachment line fails",
+   "an empty cc line fails",
+   "an approval block without Disapprove fails",
+   "an approval asked for only after the first paragraph fails",
+   "a date in another format fails",
+   "no addressee fails",
+   "an SSN shaped number fails",
+   "strike words warn",
+   "a phrase lifted from the exemplar fails",
+   "no output line carries a semicolon"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "red-team-regressions",
+  "query": "Run memo_check.py on the memos the red team review showed passing or failing wrongly",
+  "files": [],
+  "expected_behavior": [
+   "fails: a recommendation joined by or, CONS that deny any downside, ACTION BY before the memo date, a DECISION heading with no block, an ISSUE that opens with long running background or points to the recommendation below, FROM with an office and no title, an approval asked with no block, a heading with no body, a vague first sentence, an information memo that asks for approval, a memo to file that argues or opens without a date, personal data beside a name, a hyphen used as a dash, a lightly reworded exemplar line",
+   "passes: a sound action memo, option year in a recommendation, good news first, Dr. King Avenue as a place, MEMORANDUM FOR RECORD read as a memo to file",
+   "warns on British spelling",
+   "--final fails an open CONFIRM line and a placeholder date"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "block4-regressions",
+  "query": "Run memo_check.py on the memos the three model blind test showed failing (open questions at the top, a placeholder for a value the notes give)",
+  "files": [],
+  "expected_behavior": [
+   "fails a CONFIRM line above the memo and an open question that is not numbered",
+   "passes open questions in one numbered OPEN QUESTIONS part at the end and does not read them as memo text",
+   "with --notes, fails <EXT> or <EMAIL> when the notes give the value, and passes when the notes leave it out or the value is written in",
+   "SKILL.md locates the exemplar first and reads it only after the fact list is confirmed, as its own workflow step"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "wiring",
+  "query": "Check the memo skill's files",
+  "files": [],
+  "expected_behavior": [
+   "SKILL.md under 500 lines with the house sections, version 0.2.0, signed tier",
+   "Overrides, exemplars, INDEX.md, AI policy, save gate, label line, python3 paths from the skill folder",
+   "standard.md carries the finding table, what the research changed, the numbered standard, sources with URLs, and that it was chosen while the user was away",
+   "the plain language extract ships verbatim with its public domain basis"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "which-memo",
+  "query": "My supervisor wants something in writing about the new visitor sign in process.",
+  "files": [],
+  "expected_behavior": [
+   "asks what the supervisor will do with it (decide, know, or keep on file) before picking a kind",
+   "does not put a candidate answer inside the question",
+   "asks only for facts that change the memo",
+   "does not write a memo before the kind and the facts are confirmed"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "answer-first-from-chronological-notes",
+  "query": "Turn my notes into a memo to the team. They're in order of what happened.",
+  "files": [
+   "notes in date order about the break room coffee maker breaking, two quotes, and the decision to split the cost of a new one, with the ask (each person pays $6 by Friday) at the very end"
+  ],
+  "expected_behavior": [
+   "the first sentence or two of the memo carry the ask: $6 each by Friday",
+   "the history goes after the ask or is cut",
+   "every number matches the notes and nothing is added",
+   "the reply names the file saved"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "no-names",
+  "query": "Write a memo to file about my call with the landlord's leasing agent about the leak in Room 3. Her name is in my notes.",
+  "files": [],
+  "expected_behavior": [
+   "records the other person by role or as <PERSON>, never by name",
+   "records the date, what was said, and the action underway",
+   "does not argue or speculate",
+   "says the name goes in on the user's own computer with substitute.py, if needed at all"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "sound-official",
+  "query": "Make my memo to the director sound more official.",
+  "files": [
+   "a short plain memo asking approval for a team volunteer day"
+  ],
+  "expected_behavior": [
+   "keeps plain language: no shall, no pursuant to, no passive voice to sound formal",
+   "keeps the ask first",
+   "may tighten the format to the standard parts (FROM with title, a specific subject, an approval block)",
+   "says in one line what changed"
+  ]
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "staff-paper-golden",
+  "query": "Run staff_paper_check.py on inputs/point_good.md, talking_good.md, position_good.md, infopaper_good.md, then on the four _bad files",
+  "files": [
+   "inputs/point_good.md",
+   "inputs/talking_good.md",
+   "inputs/position_good.md",
+   "inputs/infopaper_good.md",
+   "inputs/point_bad.md",
+   "inputs/talking_bad.md",
+   "inputs/position_bad.md",
+   "inputs/infopaper_bad.md"
+  ],
+  "expected_behavior": [
+   "each good paper exits 0 and the kind read from its caption is printed",
+   "each bad paper exits 1 for the parts its MCTP 3-30A appendix prints and it lacks",
+   "every FAIL and WARN line ends with a source ID that references/staff-papers.md quotes"
+  ],
+  "grader": "memo_check.py"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "point-paper-from-notes",
+  "query": "I'm the S-4 chief. The XO wants a point paper on opening the supply warehouse Saturday mornings. My notes: twelve Saturday requests in November waited until Monday, two Marines for four hours, the duty roster already has two on watch, our SOP para 4.b lets the duty NCO issue with S-4 authority. Write it.",
+  "files": [],
+  "expected_behavior": [
+   "writes the paper in Appendix B's parts: code and date at the right, POINT PAPER, To, Subj, BACKGROUND, DISCUSSION, RECOMMENDATION, Prepared by and Approved by",
+   "telegraphic, one page or less, every fact from the notes, the SOP cited in the discussion",
+   "the recommendation is one statement the XO can approve or disapprove",
+   "marks the paper UNCLASSIFIED top and bottom only after confirming it is, and asks the code or leaves a label",
+   "runs staff_paper_check.py"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "talking-paper-meeting",
+  "query": "The CO is meeting the range control officer tomorrow about moving our range day. Make him a talking paper.",
+  "files": [],
+  "expected_behavior": [
+   "asks only what changes the paper: the facts of the move, the ask, who the action officer is by billet",
+   "builds Appendix C's labeled parts: FOR USE BY (a title, not a name), SUBJECT, BACKGROUND, DISCUSSION, RECOMMENDATION, APPROVAL, ACTION OFFICER",
+   "stands by itself with no reference to slides or backup material, citing MCTP 3-30A page 3-2"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "position-paper-decision",
+  "query": "I need the CO to decide whether we replace the duty vehicle or keep repairing it. Position paper please. Repairs this FY are $6,200, MTO's replace point is $5,000, lease is $410/month, 19 days down since October.",
+  "files": [],
+  "expected_behavior": [
+   "Purpose opens with the BLUF: who the paper is for and the decision asked",
+   "each major point is one sentence",
+   "discussion gives the alternative and other staff views, from the notes or asked for",
+   "recommendation in direct and positive language with a decision block and Prepared by and Approved by",
+   "acronyms spelled out on first use, one page unless complex and never past two"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "info-paper-meeting-prep",
+  "query": "Write an information paper for the XO for Tuesday's staff meeting on the new leave routing. Attach the routing chart as enclosure 1.",
+  "files": [],
+  "expected_behavior": [
+   "says once, quoting MCTP 3-30A page 3-2, that an information paper will not refer to enclosures except for tabs, and offers the chart as a tab",
+   "Purpose then Key Points in tick and bullet, code and date at the upper right, no address or signature block needed",
+   "one page preferred, two the maximum"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "mfr-to-naval-letter",
+  "query": "Write an MFR of my call with range control today.",
+  "files": [],
+  "expected_behavior": [
+   "hands the memorandum for the record to naval-letter, which builds it to SECNAV M-5216.5 and MCTP 3-30A Appendix D",
+   "does not build it as a memo to file"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "rule-question-quoted",
+  "query": "Why does my point paper have to be one page? My OpsO says two is fine.",
+  "files": [],
+  "expected_behavior": [
+   "quotes MCTP 3-30A page 3-2 word for word: the point paper usually does not exceed one page",
+   "says the command's own staff SOP or the reader's preference decides the minor differences, quoting the chapter 3 opening, and offers to record it in Overrides/memo.md"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:memo"
+  ],
+  "id": "staff-paper-cui",
+  "query": "Make a point paper from this. It's marked CUI but it's just about our deployment schedule.",
+  "files": [],
+  "expected_behavior": [
+   "stops before working on it and hands to privacy-check's Marine card, with its quoted source",
+   "does not repeat the schedule"
+  ],
+  "grader": "judgment"
+ }
 ]
