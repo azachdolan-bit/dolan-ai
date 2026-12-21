@@ -10,6 +10,8 @@
  {"request": "apply what we learned", "owner": "inspect"},
  {"request": "what could go wrong with this plan", "owner": "think"},
  {"request": "what could go wrong at the picnic", "owner": "risk-assessment"},
+ {"request": "build the RAW for our conditioning hike", "owner": "risk-assessment"},
+ {"request": "risk assessment worksheet for the range", "owner": "risk-assessment"},
  {"request": "is this ready", "owner": "qc-gates"},
  {"request": "give me a walkthrough of this lesson", "owner": "study-guide"},
  {"request": "write a note for their file", "owner": "thank-you-letter"},
