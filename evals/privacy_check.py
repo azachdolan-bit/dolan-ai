@@ -96,6 +96,8 @@ for cite in ("MARADMIN 018/26", "NAVMC 5239.1", "DoDI 5200.48", "MCO 3070.2A", "
 res.append(("marine card: GenAI.mil is not for PII, PHI, or classified", "not approved for PII, PHI, or classified" in ctxt))
 res.append(("marine card: spillage goes to the security manager, never repeated",
             "security manager" in ctxt and "Do not repeat" in ctxt))
+res.append(("marine card: on a spill, delete nothing until the security manager directs containment",
+            "Do not delete the chat or the file" in ctxt and "directs containment" in ctxt))
 res.append(("marine card: the command's stricter policy wins", "stricter" in ctxt))
 
 sk = os.path.join(S, "SKILL.md")

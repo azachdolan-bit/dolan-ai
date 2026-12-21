@@ -2,7 +2,7 @@
 
 Use this card for anything from the user's unit, billet, or service work. The Green, Yellow, Red card in `SKILL.md` still covers the user's personal life. Dolan AI runs in the user's personal Claude account, which is a commercial tool, not a government system.
 
-Each line below comes from an order or message the user can look up. Quote the one that decides the question. Where the user's command has a stricter policy, the stricter policy wins, and the plugin cannot know it.
+Each line below comes from an order or message the user can look up. When you state a line, name the source behind it, and quote only the one that decides the question. Give the service wide policy once per chat, not in every reply. Where the user's command has a stricter policy, the stricter policy wins, and the plugin cannot know it.
 
 ## The sources
 
@@ -44,7 +44,7 @@ When unsure, treat it as never in a personal account and say so.
 Most asks can still be helped here. Offer the version that fits the tier:
 
 - A CONOP or order: build the layout and wording on a made up scenario, and the user fills in the real details on a government system.
-- A record or a counseling: the user swaps the name for the label, leaves out the identifiers, and the edit goes ahead.
+- A record or a counseling pasted with identifiers: never repeat them. Do the edit in the same reply on the text with the label in place of the name and the identifiers left out, adding no fact the user did not give, and tell the user once to delete the chat that holds them. Next time the name and identifiers stay out from the start.
 - Photos: strip the location data, and pick photos with no faces the Marines have not agreed to, no unit markings, no positions, and no sensitive gear in frame. Photos for public release go through the unit's public affairs channel.
 
 ## Spillage
@@ -52,7 +52,8 @@ Most asks can still be helped here. Offer the version that fits the tier:
 If the user pastes or attaches something classified, or something they now think may be classified:
 
 1. Stop. Do not repeat, quote, summarize, or work on any of it.
-2. Tell the user to report it to their security manager now. Deleting the chat is not enough, and that report is the step that counts.
-3. Do not save it, forward it, or put it in any file.
+2. Tell the user to report it to their security manager now, today. If the security manager cannot be reached, the S-2, the ISSM, or the command duty officer. Tell them what was pasted and when, that it went into a personal commercial Claude account, and on which device and network.
+3. Do not delete the chat or the file, and do not try to clean anything up. The security manager directs containment. Until then, do not save, copy, screenshot, or forward any of it.
+4. Whether the banner is right is not the user's call or the plugin's. The security manager or the classification authority decides.
 
-Say it once, calmly, and in three short lines.
+Say it calmly and in short numbered lines.
