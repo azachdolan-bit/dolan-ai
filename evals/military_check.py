@@ -46,8 +46,8 @@ def leak(files):
 
 r = leak({"plugins/dolan-ai/skills/award/SKILL.md": "Coaches a Marine Corps award under the MCO.\n"})
 case("leak scope: a service term inside a military tool passes", r.returncode == 0, r.stdout)
-r = leak({"plugins/dolan-ai/skills/memo/SKILL.md": "Writes a memo for the Marine Corps.\n"})
-case("leak scope: the same term in a general tool fails", r.returncode == 1 and "memo/SKILL.md" in r.stdout, r.stdout)
+r = leak({"plugins/dolan-ai/skills/letter/SKILL.md": "Writes a letter for the Marine Corps.\n"})
+case("leak scope: the same term in a general tool fails", r.returncode == 1 and "letter/SKILL.md" in r.stdout, r.stdout)
 # The banned terms are read from leak_terms.txt rather than typed here, so this file carries none of them.
 scope, everywhere = None, []
 for ln in open(os.path.join(H, "leak_terms.txt"), encoding="utf-8"):

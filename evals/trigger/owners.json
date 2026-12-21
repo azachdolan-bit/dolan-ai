@@ -14,6 +14,8 @@
  {"request": "give me a walkthrough of this lesson", "owner": "study-guide"},
  {"request": "write a note for their file", "owner": "thank-you-letter"},
  {"request": "write a memo to file", "owner": "memo"},
+ {"request": "make the XO a point paper on this", "owner": "memo"},
+ {"request": "talking paper for the CO's meeting", "owner": "memo"},
  {"request": "document this conversation", "owner": "feedback-record"},
  {"request": "check this folder before I connect it", "owner": "privacy-check"},
  {"request": "clean up this folder", "owner": "folder-triage"},

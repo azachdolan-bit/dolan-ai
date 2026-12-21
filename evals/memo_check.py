@@ -314,7 +314,9 @@ for q in ("The point paper usually does not exceed one page.",
           "a. State each point in one sentence.",
           "Minor differences exist between commands based on the command's organizational mission and the preferences of the commander."):
     res.append((f"staff-papers.md quotes: {q[:50]}...", q in SPREF.replace("\u2019", "'")))
-res.append(("staff-papers.md: at least 20 source IDs, each with a quotation", len(SP_IDS) >= 20 and all(re.search(re.escape(i) + r"[^\n]*\n?[^\n]*\"", SPREF) for i in SP_IDS)))
+res.append(("staff-papers.md: at least 20 source IDs, each sourced ID with a quotation (SP-X rules are the tool's own and say why)",
+            len(SP_IDS) >= 20 and all(re.search(r"\*\*\[" + re.escape(i) + r"\]\*\*[^\n]*\"", SPREF) for i in SP_IDS if not i.startswith("SP-X"))
+            and all(re.search(r"\*\*\[" + re.escape(i) + r"\]\*\*[^\n]*\b(?:because|by the plugin|why|has no number|so)\b", SPREF) for i in SP_IDS if i.startswith("SP-X"))))
 res.append(("intake asks which paper the staff or command asked for", re.search(r"(?i)which (staff )?paper", read(os.path.join(SK, "references", "intake.md"))) is not None))
 
 for p in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):

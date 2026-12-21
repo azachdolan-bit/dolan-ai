@@ -51,7 +51,7 @@ Six reviewer agents ship with it: red team, significance, evidence, source fidel
 | Tool | What it does |
 |---|---|
 | `letter` | Business and formal personal letters in block format |
-| `memo` | Internal work memos: tell or ask, get a decision, inform, or record for the file |
+| `memo` | Internal work memos and MCTP 3-30A staff papers: point, talking, position/decision, and information papers |
 | `recommendation-letter` | A letter for someone you have observed, every number traced to your notes |
 | `thank-you-letter` | Plain, warm thanks for what a person did |
 | `feedback-record` | A manager's record of one feedback conversation |
