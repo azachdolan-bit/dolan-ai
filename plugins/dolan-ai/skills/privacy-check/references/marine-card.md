@@ -2,13 +2,13 @@
 
 Use this card for anything from the user's unit, billet, or service work. The Green, Yellow, Red card in `SKILL.md` still covers the user's personal life. Dolan AI runs in the user's personal Claude account, which is a commercial tool, not a government system.
 
-Every flag follows "How to flag" in `SKILL.md`: the source, its exact words, and why this material matches. Quote the source that decides the question, not every source on the line. Give the service wide AI policy once per chat, not in every reply. Where the user's command has a stricter policy, the stricter policy wins, and the plugin cannot know it.
+Every flag follows "How to flag" in `SKILL.md`: the source, its exact words, and why this material matches. Quote the source that decides the question, not every source on the line. Name GenAI.mil, with its quote, only when it is the way forward, and the command policy in one sentence, once per chat. No repeated policy block. Where the user's command has a stricter policy, the stricter policy wins, and the plugin cannot know it.
 
 ## The three tiers
 
 Each line ends with the source IDs behind it. The exact words are in `references/sources.md`. Confirm the current edition before quoting a line to the user. A newer message replaces an older one.
 
-**Never in a personal account.** Stop, and do not read further into the material.
+**Never in a personal account.** Stop. Do not work on it, quote it, or repeat any of it back. If it is already pasted, say so plainly; do not claim it was not read.
 
 - Anything classified, or anything carrying a classification banner or portion marking. [CLASS-1] GenAI.mil is not approved for it either. [GENAI-1]
 - CUI, shown by a CUI or CONTROLLED banner, including a completed fitness report, award, or counseling record marked as CUI. [CUI-1] [CUI-3] [CUI-2] [GENAI-2]
@@ -36,7 +36,8 @@ When unsure, treat it as never in a personal account and say so. The user is res
 Most asks can still be helped here. Offer the version that fits the tier:
 
 - A CONOP or order: build the layout and wording on a made up scenario, and the user fills in the real details on a government system.
-- A record or a counseling pasted with identifiers: never repeat them. Do the edit in the same reply on the text with the label in place of the name and the identifiers left out, adding no fact the user did not give, and tell the user once to delete the chat that holds them. Next time the name and identifiers stay out from the start.
+- A record or a counseling pasted with identifiers: never repeat them, the name included. Do a real edit in the same reply on the text with the label in place of the name and the identifiers left out: structure and wording, adding no fact the user did not give. Where the record needs a fact the notes lack (dates, the effect, the plan), ask for it in brackets rather than invent it. Tell the user once to delete the chat that holds the identifiers.
+- CUI already pasted: it has been disclosed outside an authorized system. Tell the user to tell their security manager today, and quote [CUI-6]. Do not tell them to delete anything before the security manager says how.
 - Photos: they carry location and time data [OPSEC-3], so strip the location data, and pick photos with no faces the Marines have not agreed to, no unit markings, no positions, and no sensitive gear in frame. Photos for public release go through the unit's public affairs channel. [OPSEC-4]
 
 ## Spillage
