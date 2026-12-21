@@ -20,7 +20,7 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EACH, TOTAL, FIRST = 330, 12000, 45   # TOTAL 11500 to 12000 on 16 Dec 26 for the four tools added in 0.8.0. The listing
+EACH, TOTAL, FIRST = 330, 12600, 45   # 12000 to 12600 on 21 Dec 26 for edit and email. TOTAL 11500 to 12000 on 16 Dec 26 for the four tools added in 0.8.0. The listing
 # budget is 1 percent of the model's context window and drops the least used descriptions first (docs read 16 Dec 26)
 fails, n = [], 0
 
