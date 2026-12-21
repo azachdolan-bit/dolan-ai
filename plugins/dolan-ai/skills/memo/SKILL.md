@@ -1,11 +1,11 @@
 ---
 name: memo
 description: >
-  Use when the user says "write a memo", "memo to", "decision memo", "action memo", or "ask for approval
-  in writing". Writes an internal work memo, answer first: to tell or ask, to get a decision, to inform,
-  or for the file. For a feedback conversation, use feedback-record.
+  Use when the user says "write a memo", "memo to", "decision memo", "point paper", "talking paper",
+  "information paper", or "position paper". Writes a work memo or an MCTP 3-30A staff paper, answer first.
+  For a memorandum for the record, use naval-letter. For a feedback conversation, use feedback-record.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   tier: "signed"
 ---
 
@@ -38,6 +38,23 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 | Paragraphs under 150 words, never over 250. "must", not "shall". Active voice. | Federal Plain Language Guidelines III | The checker and the precision check enforce them. |
 | A high impact version of a memo took 17 to 23 percent less time to read than the bureaucratic version, and was understood better. | Suchan and Colucci, 1989, abstract | Support for the guidelines' order. The study tested a whole style, not answer first alone. |
 
+## Marine staff papers
+
+When a Marine staff or command asks for a point paper, a talking paper, a position/decision paper, or an information paper, the paper follows MCTP 3-30A, *MAGTF Command and Staff Action* (28 Jul 2020), chapter 3 and appendices A, B, C, and E. Read `references/staff-papers.md` first. It quotes the publication word for word, rule by rule, each under an ID, and the checker's flags carry the same IDs.
+
+| Paper | What the reader does with it | Parts, in the appendix's order |
+|---|---|---|
+| Position/decision paper, Appendix A | Decides, or sets an official position [SP-PD1] | Classification, code, date, caption, Subj, 1. Purpose (opens with the BLUF), 2. Major Points (each one sentence), 3. Discussion, 4. Recommendation, decision block, Prepared by, Approved by [SP-A1] to [SP-A5] |
+| Point paper, Appendix B | Is reminded of a subject they already know, one page [SP-PP1] | Code, date, caption, To, Subj, 1. BACKGROUND, 2. DISCUSSION (references cited), 3. RECOMMENDATION, Prepared by and Approved by [SP-B0] to [SP-B4] |
+| Talking paper, Appendix C | Speaks from it at a meeting, with nothing else in hand [SP-TP1] | Classification, code, date, caption, FOR USE BY (a title), SUBJECT, BACKGROUND, DISCUSSION, RECOMMENDATION, APPROVAL, ACTION OFFICER [SP-C1] to [SP-C7] |
+| Information paper, Appendix E | Prepares for a meeting or discussion, decides nothing [SP-IP1] | Classification, code and date at the upper right, caption, Subject, 1. Purpose, 2. Key Points in tick and bullet, Prepared by. No address or signature block [SP-IP3] |
+
+- **Which paper** is the reader's call, or the staff's. Ask which paper was asked for when the request does not say. A decision with options and a recommendation is a position/decision paper. A memorandum for the record is not one of these: naval-letter builds and checks it, to SECNAV M-5216.5 and MCTP 3-30A Appendix D, which agree [SP-D1]. A Marine who asks for a memo to file gets the memorandum for the record, through naval-letter.
+- **Unclassified only.** The paper is marked UNCLASSIFIED only after the user confirms it is. Material marked anything else, or that privacy-check's Marine card puts in its never tier, stops the work before drafting: hand to privacy-check, which quotes its sources [SP-X1].
+- **The command's own staff SOP** outranks the appendix. MCTP 3-30A says so itself [SP-0]. Read it from the Reference folder or `Overrides/memo.md`, and name the difference once.
+- **When you tell the user a format rule,** or the checker flags one, name its page or appendix paragraph and quote the words from `references/staff-papers.md`, word for word, inside quotation marks. Never quote from memory. When the rule is the tool's own (an SP-X ID), say so and say why.
+- **Everything else in this skill still applies:** facts from the notes only, read back before drafting, open questions in one numbered part at the end, another person a billet or a label, no dashes. The draft is plain text in `00 Inbox`, and `scripts/staff_paper_check.py` replaces `memo_check.py` for it.
+
 ## Before you draft
 
 1. **Assume it already failed** and write three reasons in the reply before you build anything, in this memo's terms: the supervisor said no because the cost was buried, the team missed the deadline because it was in paragraph four, the record was useless because it argued. Then check the draft against each.
@@ -50,17 +67,17 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 ```
 Memo:
 - [ ] 1. Override, exemplars, Reference folder, INDEX.md, AI policy read. One line on what the override changed
-- [ ] 2. The kind, from what the reader does with it: decide (action memo, or a memo with an approval block), know before a meeting (information memo), act on a change (memo), keep a record (memo to file)
+- [ ] 2. The kind, from what the reader does with it: decide (action memo, or a memo with an approval block), know before a meeting (information memo), act on a change (memo), keep a record (memo to file). For a Marine staff: the staff paper asked for, from "Marine staff papers", or naval-letter for a memorandum for the record
 - [ ] 3. Facts, one question at a time, from intake.md, only what the notes do not answer
 - [ ] 4. Read back the numbered fact list. The user confirms. Nothing else goes in
 - [ ] 5. Read the exemplar for shape, the user's from step 1 first, then references/exemplar.md. Shape only, never its facts or wording
 - [ ] 6. Draft in 00 Inbox as plain text, in the kind's parts and order (standard.md, "The four kinds and their parts"), bottom line in the first two sentences
-- [ ] 7. python3 <this skill's folder>/scripts/memo_check.py "00 Inbox/<memo>.txt" --notes "<notes file>" exits 0
+- [ ] 7. python3 <this skill's folder>/scripts/memo_check.py "00 Inbox/<memo>.txt" --notes "<notes file>" exits 0. For a staff paper: python3 <this skill's folder>/scripts/staff_paper_check.py "00 Inbox/<paper>.txt" exits 0, and each flag is explained to the user with its quoted source
 - [ ] 8. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<memo>.txt" and fix what it finds. Its acronym warnings on the heading words (MEMORANDUM, FOR, FROM, SUBJECT) and on labels are expected
 - [ ] 9. Strike pass: every sentence the reader would skip is cut (standard 3 and 10)
 - [ ] 10. red-team agent, blind, before it is signed
 - [ ] 11. Save: python3 _build/save_product.py "00 Inbox/<memo>.txt" "<topic folder>" --move
-- [ ] 12. The reply: the path, the three failure reasons, each open question, and what the user does before sending (close the CONFIRM lines, fill the date, put names in with substitute.py, then python3 <this skill's folder>/scripts/memo_check.py <file> --final)
+- [ ] 12. The reply: the path, the three failure reasons, each open question, and what the user does before sending (close the CONFIRM lines, fill the date, put names in with substitute.py, then python3 <this skill's folder>/scripts/memo_check.py <file> --final, or staff_paper_check.py <file> --final for a staff paper)
 ```
 
 Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive` with its version and date appended. Name the file for its subject and kind, such as `Conference Room B display action memo.txt`. Plain text keeps the labels and the decision lines intact in any viewer. Ask how the office sends memos (paper, a template, the body of an email) and fit the same parts to it.
@@ -109,9 +126,12 @@ Approve               Disapprove            Date
 ## Scripts
 
 - `scripts/memo_check.py <memo.txt> [--notes <notes file>] [--final]`: reads the kind from the memo, then fails background first, a missing part, a FROM line without a title, a vague subject, a date not in month day, year form, a missing, incomplete, or misplaced decision block, an ask with no decision block, a recommendation that offers options, CONS that deny any downside, an ACTION BY date before the memo, a contact with no way to reach anyone, an attachment mentioned and not listed, a paragraph over 250 words, a memo to file that argues or opens without a date, a name in the heading, a courtesy title with a surname, personal data beside a possible name, a dash, and wording lifted from the exemplar. It warns on "shall", filler, British spelling, a possible name in the text, open CONFIRM lines, and length. It fails a CONFIRM line above the memo and an open question that is not numbered. With `--notes`, a placeholder (`<EXT>`, `<PHONE>`, `<EMAIL>`) whose value the notes give fails. With `--final`, an open CONFIRM line or a placeholder date fails.
+- `scripts/staff_paper_check.py <paper.txt> [--final]`: reads the staff paper from its caption, then fails a marking other than UNCLASSIFIED, a missing code, date, or subject, a part the MCTP 3-30A appendix prints and the paper lacks, a Purpose with no BLUF, a major point of more than one sentence, a missing or incomplete decision block, a talking paper that points to backup material, an information paper that refers to an enclosure, a paper past two pages where the appendix sets two as the limit, and a dash. It warns past one page, on long point paper sentences, on an acronym never spelled out, and on a possible name. A memorandum for the record fails with a pointer to naval-letter. Every flag ends with its ID in `references/staff-papers.md`. With `--final`, a placeholder date or an open question fails.
 - `../think/scripts/precision_check.py <memo.txt> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims. The flag goes after the file, for a memo that tells the team what to do.
 
 ## Sources
+
+- U.S. Marine Corps. MCTP 3-30A, MAGTF Command and Staff Action, 28 Jul 2020, chapter 3 and appendices A to E. Distribution Statement A. https://www.marines.mil/News/Publications/MCPEL/ (quoted word for word in `references/staff-papers.md`)
 
 - Plain Language Action and Information Network. Federal Plain Language Guidelines, March 2011, Revision 1, May 2011. Public domain. https://digital.gov/guides/plain-language
 - U.S. Department of Housing and Urban Development. Handbook 2221.1 REV-7, Departmental Correspondence Handbook, March 2012. https://www.hud.gov/sites/documents/22211chch.pdf
