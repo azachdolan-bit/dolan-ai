@@ -19,7 +19,9 @@ matrix matches the one in use. The qualified person part cites a fact or asks. T
 parts. A stop rule at Medium or High says anyone can stop. The checklist carries every control not done and the
 rule for one not in place. A Signed part. Review by after the event and within 12 months. Names, dashes, and a
 hazard lifted from the plugin's exemplar fail. With --override, `## Matrix`, `## Sign off`, and an optional
-`## Levels` list (least first) in that file replace the defaults.
+`## Levels` list (least first) in that file replace the defaults. An override's `## High risk cells` and
+`## High risk sign off` (references/usmc-matrix.md carries MCO 5100.29C's) make a residual in those cells need that
+sign off and a `## High-risk training` part. Dates may be written June 6, 2026 or 6 Jun 26.
 """
 import calendar
 import os
@@ -115,6 +117,9 @@ def orders(matrix, rank):
     return sev, like
 
 
+HIGH_RISK = {"cells": set(), "sign": None}
+
+
 def load_override(path):
     text = open(path, encoding="utf-8").read()
     matrix = parse_matrix(section(text, "Matrix"))
@@ -128,6 +133,17 @@ def load_override(path):
     lb = section(text, "Levels")
     if lb:
         levels = [re.sub(r"^\s*[-*\d.]+\s*", "", ln).strip().lower() for ln in lb.splitlines() if ln.strip()]
+    hrt_cells, hrt_sign = set(), None
+    hb = section(text, "High risk cells")
+    if hb:
+        for ln in hb.splitlines():
+            m = re.match(r"^\s*[-*]\s+(\w+)\s+(\w+)\s*$", ln)
+            if m:
+                hrt_cells.add((m.group(1).lower(), m.group(2).lower()))
+    hs = section(text, "High risk sign off")
+    if hs and hs.strip():
+        hrt_sign = hs.strip().splitlines()[0].strip()
+    HIGH_RISK.update(cells=hrt_cells, sign=hrt_sign)
     return matrix, sign, levels
 
 
@@ -138,8 +154,21 @@ def numbers(s):
     return re.findall(r"\d+(?:\.\d+)?", s)
 
 
+MON3 = {m[:3]: i for m, i in MONTHS.items()}
+MON3["sept"] = 9
+
+
 def parse_date(s, end_of_month=False):
     s = s.strip().lower()
+    # Naval forms: 14 Jan 27, 14 January 2027
+    m = re.match(r"(\d{1,2})\s+([a-z]+)\.?\s+(\d{4}|\d{2})\b", s)
+    if m and (m.group(2) in MONTHS or m.group(2) in MON3):
+        y = int(m.group(3)) + (2000 if len(m.group(3)) == 2 else 0)
+        return date(y, MONTHS.get(m.group(2)) or MON3[m.group(2)], int(m.group(1)))
+    m = re.match(r"([a-z]+)\.?\s+(\d{4})\b", s)
+    if m and m.group(1) in MON3 and m.group(1) not in MONTHS:
+        y, mo = int(m.group(2)), MON3[m.group(1)]
+        return date(y, mo, calendar.monthrange(y, mo)[1] if end_of_month else 1)
     m = re.match(r"([a-z]+)\s+(\d{1,2})(?:\s*(?:to|and|through)\s*(?:[a-z]+\s+)?\d{1,2})?,\s*(\d{4})", s)
     if m and m.group(1) in MONTHS:
         return date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
@@ -427,6 +456,30 @@ def main():
         fails.append(f"the sign off table has no row for {wname.capitalize()}")
     if not own_sign and wname == "high" and s and "in writing" not in s.group(1).lower():
         fails.append("a High residual is signed in writing")
+    # High-risk training cells from the override (MCO 5100.29C Volume 2, para 040302). IDs are in references/usmc-rm.md
+    hrt_rows = [n for n, r in rows.items() if HIGH_RISK["cells"] and (r["c"][8].lower(), r["c"][9].lower()) in HIGH_RISK["cells"]]
+    if hrt_rows:
+        cell = rows[hrt_rows[0]]["c"]
+        need_h = HIGH_RISK["sign"] or ""
+        if need_h and (not s or need_h.lower() not in s.group(1).lower()):
+            fails.append(f"hazard {', '.join(map(str, hrt_rows))}: a residual of {cell[8]} {cell[9]} is high-risk training (residual IA, IB, IIA, or IIB). The sign off must name '{need_h}' [RM-51]")
+        hp = section(text, "High-risk training")
+        if hp is None or len(hp.strip()) < 40:
+            fails.append("high-risk training needs a ## High-risk training part with the Emergency Action Plan minimums, the cease training and training time out procedure, a primary and secondary communications plan for stopping training, and a pre-execution final brief checklist [RM-52]")
+        else:
+            miss = [w for w, pat in (("primary communications", r"primary"), ("alternate communications", r"alternate"),
+                                     ("telephone numbers", r"telephone|phone number"), ("radio channels", r"radio channel|channel"),
+                                     ("call signs", r"call ?signs?"), ("locations of emergency equipment", r"emergency equipment"),
+                                     ("equipment shutdown procedures", r"shut ?down"), ("muster site", r"muster"))
+                    if not re.search(pat, hp, re.I)]
+            if miss:
+                fails.append(f"high-risk training part: the Emergency Action Plan is missing {', '.join(miss)} [RM-53]")
+            if not re.search(r"cease training|training time out", hp, re.I):
+                fails.append("high-risk training part: no cease training or training time out procedure, and no rule that training does not reconvene until the issue is resolved [RM-54]")
+            if not re.search(r"secondary", hp, re.I):
+                fails.append("high-risk training part: no primary and secondary communications plan for stopping training [RM-55]")
+            if not re.search(r"final brief", hp, re.I):
+                fails.append("high-risk training part: no pre-execution final brief checklist [RM-56]")
 
     qb = section(text, "Qualified person or authority")
     if qb is None or len(qb.strip()) < 10:

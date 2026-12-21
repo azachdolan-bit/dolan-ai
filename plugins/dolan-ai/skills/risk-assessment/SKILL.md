@@ -1,11 +1,12 @@
 ---
 name: risk-assessment
 description: >
-  Use when the user says "risk assessment", "is this event safe", "what could go wrong at", "hazard list",
-  or "safety plan". Lists an event's hazards by phase, with controls, owners, and who signs. Not
-  professional or legal safety advice. For a plan or decision that is not an event, use think.
+  Use when the user says "risk assessment", "RAW", "risk assessment worksheet", "is this event safe",
+  "what could go wrong at", or "hazard list". Lists hazards by phase, with controls, owners, and who signs,
+  to MCO 5100.29C for Marine training. Not professional or legal safety advice. For a plan that is not an
+  event, use think.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   tier: "signed"
 ---
 
@@ -40,6 +41,19 @@ This tool is not professional or legal safety advice, and every sheet says so in
 | Who carries out the action, when it is needed by, done. A named person, a target date, and a check that controls work. | HSE template. OSHA 3885 page 21 | Every control has a role, a date, and a done flag. Every control not done is on the checklist. |
 | Risk matrices have poor resolution and ambiguous inputs, and their judgments must be explained. | Cox, Risk Analysis, 2008 (cited by name) | Ratings are words, each with a reason. The matrix ranks for priority only. No probability unless a fact or source gives it. |
 
+## Marine risk management
+
+For a Marine unit's training, an operation, or a unit event, the sheet follows MCO 5100.29C, *Marine Corps Safety Management System*, Volume 2, *Risk Management*. Read `references/usmc-rm.md` first. It quotes the order word for word under an ID for each rule, and the checker's high-risk training flags carry the same IDs. Run the checker with the Marine matrix: `--override <this skill's folder>/references/usmc-matrix.md`, unless the user's own `Overrides/risk-assessment.md` exists, which wins.
+
+- **The five steps** are the order's [RM-1]: 1. Identify Hazards, 2. Assess Hazards, 3. Make Risk Decisions, 4. Implement Controls, 5. Supervise (and Evaluate). The workflow below already runs them in order: phases are the operational analysis [RM-11], the premortem is the "what if" brainstorm [RM-12], each hazard names its root cause [RM-13], and the after event step is the feedback the order asks for [RM-41]. The sheet is the deliberate level [RM-3]. Time critical risk management on the day is the ABCD model, and the tool does not replace it [RM-4].
+- **Severity and probability** are the order's words: Catastrophic, Critical, Moderate, Negligible (I to IV) and Frequent, Likely, Occasional, Seldom, Unlikely (A to E) [RM-22] [RM-24]. Rate for the worst credible outcome, with the number of Marines exposed in the reason [RM-21]. The Ratings line adds the cell, such as IIB. Levels come from the Joint Risk Assessment Matrix, Figure 3-4 [RM-25]: Low, Medium, High, Extremely High.
+- **Controls** map the order's options onto the five kinds [RM-X1]: eliminate, avoid, or reject is remove. Substitute is substitute. An engineering control is separate. An administrative control, a delay, or a transfer is procedure. PPE is gear, the last resort [RM-34]. Ask first whether the hazard can be eliminated or avoided [RM-31], and ask what new hazard the new way brings [RM-32].
+- **Who signs.** The order leaves the risk decision levels to the senior commander's guidance and the unit commander's designation [RM-38] [RM-39], so the sign off reads "the risk decision authority the commander designated" with a CONFIRM naming the billet to ask. Never invent a level to approver table. When the user gives the command's guidance, offer to record it in `Overrides/risk-assessment.md`, where it replaces the placeholder.
+- **High-risk training.** A residual of IA, IB, IIA, or IIB is high-risk training by the order's definition [RM-50], and IIB is High, not Extremely High, on Figure 3-4. The sign off names the first O-5 commander in the training unit's chain of command, in writing [RM-51], and the sheet carries a `## High-risk training` part with the Emergency Action Plan minimums, the cease training procedure, primary and secondary communications for stopping training, and a pre-execution final brief checklist [RM-53] to [RM-56]. The checker fails a sheet without them.
+- **Qualified person or authority** for a Marine event is range control, the safety office, the unit's Risk Management Instructor, and any order or range regulation the user names. The tool asks them. It never says what their rules require [RM-X5].
+- **Unclassified only.** A plan, order, or annex marked CUI or classified, or one that privacy-check's Marine card puts in its never tier, stops the work before drafting: hand to privacy-check, which quotes its sources.
+- **When you tell the user a rule,** or the checker flags one, name its paragraph and quote the words from `references/usmc-rm.md`, word for word, inside quotation marks. Never quote from memory. When the rule is the tool's own reading (an RM-X ID), say so and say why.
+
 ## Before you draft
 
 1. **Assume it already failed** and write the reasons before you build the hazard list, in this event's terms: people were hurt at this event, how? At least three reasons, and at least one for each phase and each group present (a guest, a volunteer, a child in the crowd). The premortem runs before the hazard list, not after the draft, because nothing mechanical can find a hazard that is not on the list. A reason is ruled out only by a fact showing the condition is absent. Otherwise it becomes a hazard, marked `[CONFIRM: proposed hazard]` until the user confirms it.
@@ -64,7 +78,7 @@ Risk assessment:
 - [ ] 11. Draft in 00 Inbox in the template below. The highest residual and the sign off line come from the arithmetic and the sign off table
 - [ ] 12. Qualified person or authority: every permit, waiver, license, or qualified person the venue, the local authority, an insurer, or the organization may require, as a fact or as a CONFIRM mark naming the office to ask. The tool never decides that nothing is required
 - [ ] 13. Emergency plan always, including who on site is trained in first aid, whether there is a defibrillator and where, a lost child, and how emergency vehicles get in. A stop rule when any residual is Medium or High. The checklist carries every control not done, who confirms it, and the rule for one not in place
-- [ ] 14. python3 <this skill's folder>/scripts/risk_check.py "00 Inbox/<event> risk assessment.md" exits 0, with the override when one exists: --override Overrides/risk-assessment.md
+- [ ] 14. python3 <this skill's folder>/scripts/risk_check.py "00 Inbox/<event> risk assessment.md" exits 0, with the override when one exists: --override Overrides/risk-assessment.md. For a Marine sheet with no override of the user's own: --override <this skill's folder>/references/usmc-matrix.md
 - [ ] 15. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<event> risk assessment.md" --directive and fix what it finds
 - [ ] 16. red-team agent, blind, before anyone signs. Fix what it finds that is real, and rerun step 14
 - [ ] 17. Save: python3 _build/save_product.py "00 Inbox/<event> risk assessment.md" "<topic folder>" --move
@@ -98,6 +112,8 @@ This sheet is a planning aid, not professional or legal safety advice. Where a l
 - N1: <a fact from the notes or the user's answer>
 
 ## Sources
+
+- U.S. Marine Corps. MCO 5100.29C, Marine Corps Safety Management System, 8 Feb 2022, Volume 2, Risk Management (15 OCT 2020). Distribution A. https://www.marines.mil/News/Publications/MCPEL/ (quoted word for word in `references/usmc-rm.md`)
 - S1: <a cited source, such as the venue's rules>
 
 ## Phases
@@ -153,7 +169,7 @@ Severity is Severe, Serious, or Minor. Likelihood is Likely, Possible, or Unlike
 
 ## Scripts
 
-- `scripts/risk_check.py <sheet.md> [--override Overrides/risk-assessment.md] [--final]`: fails a missing header line, no count of people, the advice line missing from under the header, phases with no setup or teardown, a hazard ID that is not a whole number, a hazard with no phase, no one harmed, or no fact from the user, a level the matrix does not give, a residual worse than its initial, an improvement with no control, a severity drop held only by a procedure, gear alone lowering the worst severity, a missing ratings line or residual reason, a tag that resolves to nothing, a number that no cited fact carries, a probability word no cited fact gives, a control kind outside the hierarchy, an intention as a control, a control with no who or a by when of TBD, a highest residual or sign off line that disagrees with the rows, a High residual not signed in writing, a qualified person part that cites nothing and asks nothing, an emergency plan missing any of its four parts, a stop rule that does not let anyone stop, a control not done and not on the checklist, a checklist with no rule for a control not in place, no Signed part, Review by before the event or past 12 months, a printed matrix that differs from the one in use, a name, a dash, and a hazard lifted from the exemplar. It warns on no printed matrix, no summary for the approver, a category for a hazard, a vague group, a High hazard held only by procedure and gear, food, traffic, water, flame, power, structures, alcohol, tools, animals, or children with no permit question, a stop rule with no conditions, a review with no triggers, and open CONFIRM marks. `--final` makes the open CONFIRM marks and the permit questions fail.
+- `scripts/risk_check.py <sheet.md> [--override Overrides/risk-assessment.md] [--final]`: fails a missing header line, no count of people, the advice line missing from under the header, phases with no setup or teardown, a hazard ID that is not a whole number, a hazard with no phase, no one harmed, or no fact from the user, a level the matrix does not give, a residual worse than its initial, an improvement with no control, a severity drop held only by a procedure, gear alone lowering the worst severity, a missing ratings line or residual reason, a tag that resolves to nothing, a number that no cited fact carries, a probability word no cited fact gives, a control kind outside the hierarchy, an intention as a control, a control with no who or a by when of TBD, a highest residual or sign off line that disagrees with the rows, a High residual not signed in writing, a residual in an override's high-risk cells (the Marine matrix: IA, IB, IIA, IIB) without the high-risk sign off or a `## High-risk training` part holding the Emergency Action Plan minimums, cease training, two ways to stop training, and the final brief checklist, each flag ending with its [RM-] ID, a qualified person part that cites nothing and asks nothing, an emergency plan missing any of its four parts, a stop rule that does not let anyone stop, a control not done and not on the checklist, a checklist with no rule for a control not in place, no Signed part, Review by before the event or past 12 months, a printed matrix that differs from the one in use, a name, a dash, and a hazard lifted from the exemplar. It warns on no printed matrix, no summary for the approver, a category for a hazard, a vague group, a High hazard held only by procedure and gear, food, traffic, water, flame, power, structures, alcohol, tools, animals, or children with no permit question, a stop rule with no conditions, a review with no triggers, and open CONFIRM marks. `--final` makes the open CONFIRM marks and the permit questions fail.
 - `../think/scripts/precision_check.py <sheet.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
 
 ## Sources
