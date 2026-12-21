@@ -5,28 +5,37 @@ Usage:  python3 folder_scan.py <folder> [--deep]
 Opens no file. Reads names and extensions only. --deep walks subfolders (default: top level only).
 Exit 0 when nothing is Red, 1 when anything is Red.
 
-Red (stop): credentials, account and ID numbers, pay, health, legal, discipline, and anything marked
-confidential or under a nondisclosure agreement. Yellow (strip and go): rosters, reviews, evaluations,
-letters about a named person, contact lists. Everything else is Green by name, which is not a judgment of
-the file's contents. The person reads the Yellow and Green files they will use.
+Red (stop): classification markings, CUI and its legacy markings, operations and movement plans (OPSEC),
+a Marine's records, credentials, account and ID numbers, pay, health, legal, discipline, and anything
+marked confidential or under a nondisclosure agreement. Yellow (strip and go): rosters, reviews,
+evaluations, fitness reports, counseling, letters about a named person, contact lists, and photos (location
+data and what is in frame). Everything else is Green by name, which is not a judgment of the file's
+contents. The person reads the Yellow and Green files they will use. The Marine categories follow
+references/marine-card.md. Each reason ends with a source ID whose exact words are in references/sources.md.
 """
 import os, re, sys
 
 RED = [
-    (r"pass(?:word|wd|code)s?|credential|login|2fa|recovery code|api[ _-]?key|secret key|\.pem$|\.key$|\.kdbx$", "credentials"),
-    (r"\bssn\b|social security|passport|driver'?s? licen[cs]e|tax id|\bitin\b|\bein\b|\bw-?2\b|\b1099\b", "ID or tax numbers"),
-    (r"bank statement|bank account|routing|account number|credit card", "account numbers"),
-    (r"payroll|salary|salaries|compensation|pay ?stub|offer letter", "pay"),
-    (r"medical|health|diagnos|prescription|therapy|patient|hipaa|insurance claim", "health"),
-    (r"legal|lawsuit|settlement|subpoena|court|disciplin|grievance|investigation|incident report", "legal or discipline"),
-    (r"confidential|proprietary|internal only|do not distribute|\bnda\b|non ?disclosure|privileged|restricted", "marked confidential"),
-    (r"exam (?:key|answers)|answer key|test bank", "exam material"),
+    (r"\b(?:top )?secret\b|\bclassified\b|\bsipr|\bjwics\b|\bnoforn\b|\bconfidential//", "classification marking [CLASS-1]"),
+    (r"\bcui\b|\bfouo\b|for official use only|privacy sensitive|\bdistro? [b-f]\b|distribution (?:statement )?[b-f]\b", "CUI or limited distribution [CUI-1]"),
+    (r"\bconops?\b|\bop ?ords?\b|\boplans?\b|\bfragos?\b|\bwarnos?\b|deployment|movement|itinerar|manifest|\bciil\b|critical information|force protection|\bat ?fp\b|vulnerabilit|\bdrrs\b|readiness|recall roster|alert roster|\bmgrs\b", "OPSEC: plans, movements, readiness [OPSEC-1]"),
+    (r"\bedipi\b|dod ?id|\bsrb\b|\bompf\b|master brief sheet|\bmbs\b|\bnjp\b|page 11|\b6105\b|court.?martial|\bupb\b|\bsapr\b|\bfap\b|\beo complaint", "a Marine's record [PII-1]"),
+    (r"pass(?:word|wd|code)s?|credential|login|2fa|recovery code|api[ _-]?key|secret key|\.pem$|\.key$|\.kdbx$", "credentials [STD-13]"),
+    (r"\bssn\b|social security|passport|driver'?s? licen[cs]e|tax id|\bitin\b|\bein\b|\bw-?2\b|\b1099\b", "ID or tax numbers [PII-1]"),
+    (r"bank statement|bank account|routing|account number|credit card", "account numbers [STD-13]"),
+    (r"payroll|salary|salaries|compensation|pay ?stub|offer letter", "pay [PII-1]"),
+    (r"\bpha\b|limdu|\bmedpros\b|\bmrrs\b|medical|health|diagnos|prescription|therapy|patient|hipaa|insurance claim", "health [PHI-1]"),
+    (r"legal|lawsuit|settlement|subpoena|court|disciplin|grievance|investigation|incident report", "legal or discipline [PII-1]"),
+    (r"confidential|proprietary|internal only|do not distribute|\bnda\b|non ?disclosure|privileged|restricted", "marked confidential [STD-13]"),
+    (r"exam (?:key|answers)|answer key|test bank", "exam material [STD-13]"),
 ]
 YELLOW = [
-    (r"roster|directory|contact|phone list|address|attendance|sign ?in sheet|class list|members?\b", "names of people"),
-    (r"review|evaluation|appraisal|feedback|performance|reference letter|recommendation|transcript|grades?\b", "about a named person"),
-    (r"resume|cv\b|application", "personal history"),
-    (r"(?:for|about|re) [A-Z][a-z]+ [A-Z][a-z]+", "names a person"),
+    (r"fitrep|fitness report|\bmrow\b|counsel|pro ?/? ?con|proficiency and conduct|award (?:draft|recommendation)|summary of action|\bsoa\b", "about a Marine [PII-1]"),
+    (r"\.(?:jpe?g|heic|png|mov|mp4)$|\bphotos?\b|\bpics?\b|\bvideo", "photo: location data and what is in frame [OPSEC-3]"),
+    (r"roster|directory|contact|phone list|address|attendance|sign ?in sheet|class list|members?\b", "names of people [PII-1]"),
+    (r"review|evaluation|appraisal|feedback|performance|reference letter|recommendation|transcript|grades?\b", "about a named person [PII-1]"),
+    (r"resume|cv\b|application", "personal history [PII-1]"),
+    (r"(?:for|about|re) [A-Z][a-z]+ [A-Z][a-z]+", "names a person [PII-1]"),
 ]
 
 
