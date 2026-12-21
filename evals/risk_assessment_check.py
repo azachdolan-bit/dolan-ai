@@ -464,7 +464,7 @@ r = body(RAW.replace("| 1 | Hike | A Marine overheats under a pack as the day wa
 res.append(("a level Figure 3-4 does not give (Critical Occasional is High) fails", r.returncode == 1))
 r = body(RAW.replace("Review by: Dec 2027", "Review by: Mar 2028"), "--override", USMC)
 res.append(("naval dates: a review past 12 months fails", r.returncode == 1 and has(r, "review by")))
-r = body(RAW.replace("Date: 14 Jan 27", "Date: 14 January 2027"), "--override", USMC)
+r = body(RAW.replace("14 Jan 27", "14 January 2027"), "--override", USMC)
 res.append(("naval dates: 14 January 2027 is read", r.returncode == 0))
 
 # Wiring
