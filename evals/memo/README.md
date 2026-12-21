@@ -28,3 +28,17 @@ Changed after review: "Ask me each time" now means ask before each product, so a
 | Haiku | Baseline, 80 percent. After the Block 4 fixes, two reruns: baseline, 80 and 90 percent |
 
 On Haiku the skill hedges: it leaves open questions in the saved file, invents gaps, and in one run dropped facts the notes give, which memo_check does not catch. The test source was a finished memo, so the baseline only had to reformat it. Known limit: use memo on Sonnet or Opus for a memo that matters, and read the open questions before sending. Candidate fixes for the lessons queue: a check that every number and name in the notes appears in the memo or is listed as left out on purpose.
+
+## Marine staff papers, 21 Dec 26 (memo 0.3.0, Dolan AI 0.8.3)
+
+Evals came first: 45 graded checks on `scripts/staff_paper_check.py` and the wiring, and 8 judgment cases, all failing before the build. The four MCTP 3-30A papers (point, talking, position/decision, information) were then added, with `references/staff-papers.md` quoting the publication word for word under an ID for each rule. The publication was read from the user's local copy of MCTP 3-30A (28 Jul 2020). Every quotation was checked word for word against its full text by script on 21 Dec 26. A memorandum for the record goes to naval-letter, which already builds it to SECNAV M-5216.5, and MCTP 3-30A Appendix D agrees.
+
+### Blind test against a no skill baseline
+
+Three requests, both sides, user unavailable: a decision paper from field day notes (with one unconfirmed figure and one date that falls on a Sunday), an information paper for a meeting that the user asked to carry "enclosure 1", and a question on whether a talking paper takes a references section and a pointer to backup slides. A fresh judge saw the replies labeled A and B (assignment randomized), the notes, the full MCTP 3-30A text, and criteria written before either side was read: fidelity, format, sources quoted accurately, bottom line first, privacy, length.
+
+| Round | Verdict | What changed after it |
+|---|---|---|
+| 1, 21 Dec 26 | Skill, 88 percent, and won all three requests. Every quotation the skill gave was word for word. The baseline wrote neither paper to MCTP 3-30A (no Major Points, no classification or code, an address block and an enclosure on the information paper), cited nothing, added two options not in the notes, and claimed a fact the notes do not give. | The judge found two page attributions off: the information paper's address sentence is on page 3-2 only, and the dispatch date sentence runs across 3-2 and 3-3. SP-IP3 split into IP3 and IP3B. The checker read "Approve Disapprove" in a decision block as a possible name. Fixed, with a regression check. The skill wrote "I have not confirmed" inside the paper. An unconfirmed fact is now written in the third person. These edits were made after round 1 and were not judged blind. |
+
+Not changed, for the lessons queue: the judge found the reply's process text long (the save notice, skipped steps, checker results). That is the house reply shape across the plugin.

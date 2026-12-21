@@ -293,6 +293,10 @@ r = spbody(IP.replace("Key Points.", "Key Points.\n    - Operations Chief Firstn
 res.append(("a name shaped pair warns (a role or a label, never a name)", has(r, "name")))
 r = spbody(IP.replace("Trouble area:", "Trouble area \u2014"))
 res.append(("a dash fails", r.returncode == 1 and has(r, "dash")))
+r = sp(os.path.join(IN, "position_good.md"))
+res.append(("the decision block's Approve and Disapprove are not read as a name", "possible name" not in r.stdout.lower()))
+r = spbody(PP.replace("Decision:   Approve ________   Disapprove ________   Date ________", "DECISION:\n\n____________  ____________  ______\nApprove       Disapprove    Date"))
+res.append(("a decision block on two lines (HUD style labels under the blanks) passes with no name warning", r.returncode == 0 and "possible name" not in r.stdout.lower()))
 
 # Wiring for staff papers
 res.append(("description owns point paper, talking paper, information paper, position paper", all(p in (fm or {}).get("description", "") for p in ('"point paper"', '"talking paper"', '"information paper"', '"position paper"'))))
@@ -303,6 +307,7 @@ res.append(("the section names the four papers and MCTP 3-30A", all(p in mar.low
 res.append(("a memorandum for the record goes to naval-letter", re.search(r"(?i)memorandum for the record.{0,120}naval-letter", mar, re.S) is not None))
 res.append(("a format rule told to the user names its paragraph and quotes it", re.search(r"(?i)quote", mar) is not None and re.search(r"(?i)paragraph|page", mar) is not None))
 res.append(("the command's own staff SOP outranks the appendix", re.search(r"(?i)(staff )?SOP", mar) is not None and "Overrides/memo.md" in sk))
+res.append(("an unconfirmed fact in a staff paper is written in the third person", re.search(r"(?i)third person", mar) is not None))
 res.append(("workflow runs staff_paper_check.py", "python3 <this skill's folder>/scripts/staff_paper_check.py" in sk))
 res.append(("unclassified only: any other marking stops, per privacy-check", re.search(r"(?i)unclassified", mar) is not None and "privacy-check" in mar))
 res.append(("frontmatter version 0.3.0", str(meta.get("version")) == "0.3.0"))

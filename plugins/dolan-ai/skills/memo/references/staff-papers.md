@@ -66,7 +66,8 @@ When you tell the user a format rule, name its page or appendix paragraph and qu
 
 - **[SP-IP1]** Page 3-2: "An information paper is typically used to provide factual information in concise terms to prepare the recipient for discussions and/or meetings. Only essential facts concerning the subject should be included and developed in an orderly and logical manner."
 - **[SP-IP2]** Page 3-2: "Information papers are self-explanatory and will not refer to enclosures except for additional tabs containing data, charts, etc."
-- **[SP-IP3]** Pages 3-2 and 3-3: "They do not require an address or signature block. Place the appropriate originating office symbol/code and date in the upper right hand corner of the page. The date is the day of dispatch from the originating agency."
+- **[SP-IP3]** Page 3-2: "They do not require an address or signature block. Place the appropriate originating office symbol/code and date in the upper right hand corner of the page."
+- **[SP-IP3B]** Pages 3-2 and 3-3, the sentence runs across the page break: "The date is the day of dispatch from the originating agency."
 - **[SP-IP4]** Page 3-3: "The format may be altered to meet specific needs."
 - **[SP-E1]** Appendix E, paragraph 1: "1. Purpose. Why is the information being provided?"
 - **[SP-E2]** Appendix E, paragraph 2: "- Tick and bullet format is preferred. Use key words and phrases."
