@@ -435,6 +435,11 @@ res.append(("coach: the premortem is asked of the user, the tool's own reasons s
 res.append(("coach: the workflow has the user list hazards for each phase before the tool coaches", re.search(r"(?i)the user lists the hazards", sk) is not None))
 res.append(("coach: intake says the tool's idea is a question until the user says it in their own words", re.search(r"(?i)own words", INTAKE) is not None and "A tool proposal the user has not confirmed is a question, not a control. Once confirmed, it is a fact." not in INTAKE and re.search(r"(?i)a question until the user", INTAKE) is not None))
 
+# Coach blind round 1 (21 Dec 26) findings. Written before the fix.
+res.append(("coach round 1: a busy user who says just build it gets the header and facts filled from their notes and the three sharpest questions from their own facts, so they can answer in minutes", re.search(r"(?i)three sharpest questions", who) is not None and re.search(r"(?i)header and the facts", who) is not None))
+res.append(("coach round 1: the reply speaks in the user's terms, never the tool's (no checker, override, or file talk until the sheet is done)", re.search(r"(?i)user's terms", who) is not None and re.search(r"(?i)checker", who) is not None))
+res.append(("coach round 1: coaching checks the user's numbers against each other (Marines in the water for each instructor)", re.search(r"(?i)numbers against each other", who) is not None))
+
 # Marine risk management (MCO 5100.29C Volume 2). Written before the build.
 USMC = os.path.join(SK, "references", "usmc-matrix.md")
 RMREF = read(os.path.join(SK, "references", "usmc-rm.md"))
