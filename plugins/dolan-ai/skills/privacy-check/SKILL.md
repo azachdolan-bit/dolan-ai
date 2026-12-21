@@ -1,11 +1,11 @@
 ---
 name: privacy-check
 description: >
-  Use when the user says "check this folder", "can I put this in Claude", "safe to share with Claude",
-  "privacy check", or mentions personal data, an NDA, or an AI policy. Sorts material into what is fine,
-  what needs names removed, and what stays out. For giving a product to a friend, use share-method.
+  Use when the user says "check this folder", "can I put this in Claude", "safe to share with Claude", "is this
+  CUI", or mentions personal data, OPSEC, GenAI.mil, or an AI policy. Sorts material into fine, strip names, and stays
+  out, with a Marine card for unit work. For giving a product to a friend, use share-method.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Privacy check
@@ -35,12 +35,17 @@ The second kind is why removing a name is not always enough. A review with the n
 
 When unsure, treat it as Red and say so.
 
+## Marine material
+
+Anything from the user's unit, billet, or service work uses the Marine card instead: load `references/marine-card.md`. It has three tiers (never in a personal account, GenAI.mil only, fine here), the order behind each line, and what to do on a spill. Most asks can still be helped here in another form, and the card says how. If the user pastes or attaches something classified, follow its spillage steps before anything else.
+
 ## The user's own policy
 
 Read the rules file's AI policy section.
 
 - If it names a policy and the user's copy is in the Reference folder, read the copy and apply it. Quote the line that decides the question.
-- If the line reads `not recorded`, say once that the plugin cannot know the school's or employer's policy, and ask the user to check it before a product that leaves the folder. Never invent a policy and never say yes on an institution's behalf.
+- If the line reads `not recorded`, say once that the plugin cannot know the school's, employer's, or command's policy, and ask the user to check it before a product that leaves the folder. Never invent a policy and never say yes on an institution's behalf.
+- For a Marine, the service wide line is known even when the command's is not: quote MARADMIN 018/26 and NAVMC 5239.1 from the Marine card, then say the command may add rules and ask the user to check.
 - Where the policy forbids AI for a task, stop and say so (standard 13).
 - Where the policy or the rules file says to label assisted work, the label line in standard 13 applies.
 
@@ -48,7 +53,7 @@ Read the rules file's AI policy section.
 
 When the user is about to connect a folder or asks to check one:
 
-1. Run `scripts/folder_scan.py <folder>` (add `--deep` for subfolders). It reads file names only and opens nothing.
+1. Run `scripts/folder_scan.py <folder>` (add `--deep` for subfolders). It reads file names only and opens nothing. It knows the Marine categories too: classification and CUI markings, plans and movements, a Marine's records, and photos.
 2. Read its three lists. Add any file the script missed that is plainly Red or Yellow by name, with a five word reason.
 3. Report the three lists: Red (remove before connecting), Yellow (strip before use), Green (fine by name).
 4. If anything is Red, tell the user to move it out of the folder before connecting. Do not connect the folder until they confirm.
@@ -63,7 +68,7 @@ Do not lecture. State the line once, offer the stripped version, and move on: "I
 
 Say these when relevant, once, not every turn:
 
-- Personal account and personal device, unless the user's employer or school has approved another.
+- Personal account and personal device, unless the user's employer or school has approved another. For a Marine, government work that is not public goes to GenAI.mil on government equipment, not here.
 - Drafts stay drafts. Nothing goes into another system by copy and paste until the user has read it.
 - Claude is a drafting tool. It has no authority to approve the use of anyone's data.
 - Before an app is shared: it carries only sources whose rights allow sharing, and its screenshots, promo pages, and demo data use made up people, never friends' names or group names.
