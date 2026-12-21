@@ -4,14 +4,17 @@ plugins/dolan-ai/skills/award/*
 plugins/dolan-ai/skills/fitrep/*
 plugins/dolan-ai/skills/counseling/*
 plugins/dolan-ai/skills/naval-letter/*
+plugins/dolan-ai/skills/memo/*
 evals/award/*
 evals/fitrep/*
 evals/counseling/*
 evals/naval-letter/*
+evals/memo/*
 evals/award_check.py
 evals/fitrep_check.py
 evals/counseling_check.py
 evals/naval_letter_check.py
+evals/memo_check.py
 evals/military_check.py
 evals/leak_check.py
 # The files that name the military tools to the user
