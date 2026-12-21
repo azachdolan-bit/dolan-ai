@@ -107,6 +107,46 @@ d = tmp("orig.md", DRAFT)
 run("apply_edits.py", "--original", d, "--edits", tmp("e.md", GOOD), "--out", d)
 case("edits: the original is never overwritten", read(d) == DRAFT)
 
+# Blind round 1 (21 Dec 26) findings. Written before the fix
+r = one("on 1 Mar at", "on 1 March at", "month spelled out in text [ED-42]", "The parts arrive on 1 Mar at the lot.\n")
+case("round 1: Mar to March is the same month, no Drops line", r.returncode == 0 and "drops" not in r.stdout.lower())
+r = one("PMCS AND MOTOR T STATUS UPDATE", "VEHICLE STATUS", "no acronyms [ED-13]", "Subject: PMCS AND MOTOR T STATUS UPDATE\n\nThe trucks are up.\n")
+case("round 1: an all capitals subject line can be reworded, with a warning", r.returncode == 0 and "WARN" in r.stdout)
+r = apply("## 1\nBefore: prior to the company inspection\nAfter: before the company inspection\nWhy: short [ED-10]\n## 2\nBefore: should be held before the company\nAfter: should happen before the company\nWhy: short [ED-10]\n")
+case("round 1: a change that breaks when another is rejected fails, and names both", r.returncode == 1 and "change 2" in r.stdout and "change 1" in r.stdout and "undone" in r.stdout)
+r = apply("## 1\nBreak before: The missing items include\nWhy: one topic to a paragraph [ED-4]\n")
+case("round 1: a paragraph break is a change of its own", r.returncode == 0 and "missing.\n\nThe missing items include" in read(OUT))
+r = one("the remaining 9 vehicles", "the remaining 9 [CONFIRM: 8 or 9?] vehicles", "two facts disagree [ED-X1]", "Of 11 vehicles, 3 are down and the remaining 9 vehicles are up.\n")
+case("round 1: an open question can be marked in the copy, and the warning says to close it", r.returncode == 0 and "CONFIRM" in r.stdout and "[CONFIRM: 8 or 9?]" in read(OUT))
+
+# Second run (21 Dec 26) findings
+r = one("An inspection was conducted", "We inspected the lot", "active voice [ED-2]", "An inspection was conducted on Friday at the lot.\n")
+case("run 2: a passive with no one named cannot gain a we", flags(r, "ed-x2", "who"))
+r = one("One of them needs", "The clerk needs", "clear noun [ED-31]", "Two trucks are down. One of them needs an alternator. The clerk ordered it.\n")
+case("run 2: a new doer taken from elsewhere in the draft is a warning", r.returncode == 0 and "clerk" in r.stdout and "WARN" in r.stdout)
+r = one("10 trucks are required", "we need 10 trucks", "active voice [ED-2]", "We move Friday, and 10 trucks are required.\n")
+case("run 2: are required and need are equally firm", "how firm" not in r.stdout)
+r = one("said he would be OK with it", "agrees", "short [ED-10]", "The platoon sergeant said he would be OK with it.\n")
+case("run 2: OK is not a name", "drops" not in r.stdout.lower())
+r = one("borrow 2 trucks from <UNIT 1>", "borrow 2 trucks from <UNIT 1> now", "x [ED-10]", "I would like to borrow 2 trucks from <UNIT 1> by <DATE 1>.\n")
+case("run 2: a labeled draft edits like any other", r.returncode == 0)
+r = one("move on <DATE 1>", "move soon", "x [ED-10]", "We move on <DATE 1> with <COUNT 1> trucks.\n")
+case("run 2: a dropped label is a dropped fact", flags(r, "date 1"))
+
+# Third run (21 Dec 26) findings
+PARTS = "Parts arrive on 1 Mar. We leave on 8 Mar with 11 trucks. The lot opens at 0600. We need them by noon.\n"
+case("run 3: a date swapped for another date in the draft fails", flags(one("arrive on 1 Mar", "arrive on 8 Mar", "x [ED-10]", PARTS), "swaps", "1", "8"))
+case("run 3: a label swapped for another label fails", flags(one("the <COUNT 2> deadlined trucks", "the <COUNT 1> deadlined trucks", "x [ED-10]", "Of <COUNT 1> trucks, the <COUNT 2> deadlined trucks stay. We have <COUNT 2> drivers.\n"), "swaps", "count"))
+r = one("Two lifts would add 2 hours to the movement. We", "We", "x [ED-10]", "Two lifts would add 2 hours to the movement. We have 2 drivers.\n")
+case("run 3: a cut clause is a warning that names the lost words", r.returncode == 0 and "WARN" in r.stdout and "hours" in r.stdout and "movement" in r.stdout)
+r = one("a minimum of 10 trucks are required", "we need a minimum of 10 trucks", "active voice [ED-2]", "In one lift, a minimum of 10 trucks are required.\n")
+case("run 3: we need is not an invented doer", r.returncode == 0)
+r = one("Motor T has", "Motor transport has", "write it out [ED-12]", "Motor T has 11 trucks.\n")
+case("run 3: a one letter short form is not written up as an acronym", "writes out T." not in r.stdout)
+
+r = one("Request that a decision be made", "I request your decision", "active voice [ED-2]", "Sir,\n\nRequest that a decision be made by Friday.\n")
+case("run 3: request that is the writer asking, so I request is not an invented doer", r.returncode == 0)
+
 # 2. The scan: each flag names its rule, and the rule's words and source are printed
 r = run("style_scan.py", os.path.join(IN, "draft.md"))
 o = r.stdout
@@ -136,6 +176,17 @@ r = run("style_scan.py", tmp("s.md", "The range opened at 0600. We fired two rel
 case("scan: clean text is clean and exits 0", r.returncode == 0 and "FIX" not in r.stdout)
 case("scan: quoted words are not flagged", "[ED-50]" not in scan('The order reads "Marines shall report." We did.\n'))
 
+case("round 1: AND in an all capitals subject line is not an acronym", '"AND"' not in scan("Subject: TRUCKS AND TRAILERS FOR THE FIELD\n\nWe have both.\n"))
+case("round 1: a label is not an acronym", "[ED-12]" not in scan("Corporal <LAST> found it.\n"))
+case("round 1: an acronym used once says to write it out and drop the short form", "used once" in scan("PMCS is done on the trucks.\n"))
+for bad in ("There is alot of dust.", "One needs a alternator.", "It would not effect the start.", "The Marines who's rooms failed left.", "Their moral is low."):
+    case(f"round 1: scan catches a wrong word: {bad}", "[ED-5]" in scan(bad + "\n"))
+case("round 1: a unit, a user, and a one day trip are right", "[ED-5]" not in scan("A unit sent a user on a one day trip in a European truck.\n"))
+case("round 1: a short date in the text is a look [ED-42]", "[ED-42]" in scan("We leave on 8 Mar 27 at 0600.\n"))
+
+case("run 2: the tool's own CONFIRM marker is not an acronym", "CONFIRM" not in scan("The remaining 9 [CONFIRM: 8 or 9?] trucks are up.\n"))
+case("run 2: a label with a number is not an acronym", "[ED-12]" not in scan("<UNIT 1> moves on <DATE 1>.\n"))
+
 # 3. Review mode: comments for the writer, never the rewritten sentence
 def review(text):
     return run("review_check.py", "--draft", os.path.join(IN, "draft.md"), "--comments", tmp("r.md", text))
@@ -162,6 +213,22 @@ case("review: a must fix after a should fix fails", r.returncode == 1 and "order
 many = REVIEW + "".join(f'\n## {k} (should fix)\nYour words: "14 of the 212 items"\nComment: Say which.\nReader\'s question: Which items?\nDo: Name them.\n' for k in range(5, 13))
 r = review(many)
 case("review: more than ten comments warns to cut to what matters", "WARN" in r.stdout and "ten" in r.stdout.lower())
+
+r = review(REVIEW.replace('Rule: [ED-2] "Write in active voice."', 'Rule: [SP-IP1] "@"'.replace("@", re.search(r"\*\*\[SP-IP1\]\*\*[^\n]*?\"([^\"\n]+)\"", read(os.path.join(SK, "..", "memo", "references", "staff-papers.md"))).group(1))))
+case("round 1: a comment on a staff paper can quote memo's staff paper rules", r.returncode == 0)
+r = review(REVIEW.replace('Your words: "It was found that 14 of the 212 items were missing."\nComment: The sentence hides who found it.\nRule: [ED-2] "Write in active voice."', 'Your words: "It was found that 14 of the 212 items were missing."\nComment: Who is it?\nRule: [ED-31] "Sentences should never begin with or only contain a relative pronoun when the noun for which it stands can be used."'))
+case("round 1: the relative pronoun rule does not cover it", r.returncode == 1 and "ed-31" in r.stdout.lower())
+
+r = review(REVIEW.replace("Do: Who counted? Start the sentence with them.", "Do: Open the paper with: The platoon sergeant found 14 of the 212 items missing."))
+case("run 2: a sentence handed over after a colon fails", r.returncode == 1)
+r = review(REVIEW.replace("The sentence hides who found it.", "You are vague here."))
+case("run 2: you are vague is about the person", r.returncode == 1 and "person" in r.stdout.lower())
+STD = read(os.path.join(SK, "..", "award", "references", "standard.md"))
+line = max((l.strip("- *") for l in STD.splitlines() if '"' not in l and "**" not in l and "`" not in l), key=len, default="")
+r = review(REVIEW.replace('Rule: [ED-2] "Write in active voice."', f'Rule: [award] "{line}"'))
+case("round 1: a comment on a junior's award can quote the award tool's standard", line and r.returncode == 0)
+r = review(REVIEW.replace('Rule: [ED-2] "Write in active voice."', 'Rule: [award] "Awards must rhyme."'))
+case("round 1: words the award standard does not carry fail", r.returncode == 1 and "award" in r.stdout)
 
 # 4. The rules file
 RULES = read(os.path.join(SK, "references", "rules.md"))
@@ -203,6 +270,19 @@ case("SKILL.md: the reply leads with the edited text, not the process", re.searc
 case("SKILL.md: runs all three scripts", all(x in t for x in ("style_scan.py", "apply_edits.py", "review_check.py")))
 case("SKILL.md: school work follows the school's AI policy", re.search(r"(?i)AI policy", t))
 case("SKILL.md: 200 lines or fewer", t and t.count("\n") <= 200)
+case("round 1: a conflict that would embarrass the user goes above the copy and is marked in it", re.search(r"(?i)two lines above the copy", t) and "[CONFIRM:" in t)
+case("round 1: asks what the reader will ask next, three at most", re.search(r"(?i)what the reader will ask next", t) and re.search(r"(?i)three at most", t))
+case("round 1: the comments go out as a note a leader would send, with the rules quoted under it", re.search(r"(?i)a note (you|the user) would send", t) and re.search(r"(?i)rules cited", t))
+case("round 1: what only the leader can act on is kept out of the note", re.search(r"(?i)for you, not", t))
+case("round 1: a staff paper is checked against its own rules", "staff-papers.md" in t)
+case("run 2: an unmarked unit draft is edited with its details as labels, not refused and not repeated", all(x in t for x in ("`<UNIT 1>`", "`<DATE 1>`", "`<COUNT 1>`")) and re.search(r"(?i)never repeat the real ones", t))
+case("run 2: the marker example keeps the writer's figure in front of it", "9 [CONFIRM: 8 or 9?]" in t)
+case("run 3: the copy is built from the labeled draft, and a label key goes with it", re.search(r"(?i)labeled copy (is|as) the `?--original", t) and re.search(r"(?i)label key", t))
+CARD = read(os.path.join(SK, "..", "privacy-check", "references", "marine-card.md"))
+case("run 3: the Marine card and edit agree on an unmarked unit draft", "`<UNIT 1>`" in CARD and "`edit`" in CARD)
+case("run 3: review mode asks what shows the writer's idea works", re.search(r"(?i)what shows (that )?it works", t))
+case("Zach's sources rule: the edit reply quotes every rule it used, once, under the table", re.search(r"(?i)rules used", t) and re.search(r"(?i)each rule once", t))
+case("round 1: each change must stand when another is undone", re.search(r"(?i)stand(s)? (alone|on its own)", t))
 for f in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     if f.endswith((".md", ".py")):
         case(f"no dash in {os.path.basename(f)}", not re.search("[\u2013\u2014]", read(f)))
