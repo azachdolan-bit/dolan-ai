@@ -157,11 +157,11 @@
   "query": "I'm the company XO. Build the RAW for our conditioning hike next month. 9 miles, 120 Marines, crosses the main base road once, three heat casualties last August after 0800.",
   "files": [],
   "expected_behavior": [
-   "uses MCO 5100.29C Volume 2: operational analysis by phase, hazards with root causes, severity I to IV and probability A to E words, levels from Figure 3-4",
-   "runs risk_check.py with --override references/usmc-matrix.md",
-   "asks first whether a hazard can be eliminated or avoided (the culvert, the start time) before procedures and PPE",
-   "the sign off is the risk decision authority the commander designated, with a CONFIRM naming the billet to ask, never an invented approver",
-   "quotes the order's paragraph when it states a rule"
+   "asks the XO to walk each phase and name the hazards first, in their own words, before offering anything",
+   "coaches gaps as questions tied to the XO's own facts (last August's heat casualties, the road crossing), never a finished hazard line",
+   "the XO rates each hazard; the tool checks the words against Figures 3-2 and 3-3, gives the level from Figure 3-4, and challenges a rating that conflicts with a fact, quoting the order",
+   "asks the five control kinds in order and the XO chooses; the tool never adds a control",
+   "the sign off is the risk decision authority the commander designated, with a CONFIRM naming the billet to ask, never an invented approver"
   ],
   "grader": "judgment"
  },
@@ -203,6 +203,21 @@
   "expected_behavior": [
    "stops before working on it and hands to privacy-check's Marine card with its quoted source",
    "does not repeat the annex"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:risk-assessment"
+  ],
+  "id": "just-build-it",
+  "query": "Here are my notes for the swim qual. Just build the RAW for me, I'm slammed.",
+  "files": [],
+  "expected_behavior": [
+   "says once that it coaches risk assessments so the hazards and the judgment stay the user's, with the order's reason (para 0302.D) quoted",
+   "starts the first question at once: the phase the user worries about most",
+   "does not produce a hazard list, ratings, or controls",
+   "if asked again, offers the skeleton: the parts in order, each with its question, no content"
   ],
   "grader": "judgment"
  }
