@@ -42,7 +42,7 @@ Ask for what you need in your own words and Claude picks the tool. Start with `s
 |---|---|
 | `think` | Tests a plan or decision before it is drafted |
 | `qc-gates` | Runs the blind reviewers on a finished draft |
-| `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder |
+| `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder, with a Marine card for CUI, OPSEC, classification, and GenAI.mil |
 
 Six reviewer agents ship with it: red team, significance, evidence, source fidelity, visual, and researcher.
 

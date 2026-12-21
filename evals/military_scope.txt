@@ -24,3 +24,7 @@ plugins/dolan-ai/skills/rules-file/*
 evals/trigger/owners.json
 evals/standards_check.py
 evals/README.md
+# privacy-check carries the Marine card (gap fix, 21 Dec 26)
+plugins/dolan-ai/skills/privacy-check/*
+evals/privacy-check/*
+evals/privacy_check.py
