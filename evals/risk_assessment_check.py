@@ -385,7 +385,7 @@ res.append(("checker output carries no semicolons", lines and not any(";" in l f
 sk = read(os.path.join(SK, "SKILL.md"))
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 meta = (fm or {}).get("metadata", {}) or {}
-res.append(("frontmatter: name risk-assessment, version 0.2.0, signed tier", (fm or {}).get("name") == "risk-assessment" and str(meta.get("version")) == "0.2.0" and meta.get("tier") == "signed"))
+res.append(("frontmatter: name risk-assessment, signed tier", (fm or {}).get("name") == "risk-assessment" and meta.get("tier") == "signed"))
 res.append(("SKILL.md under 500 lines", 0 < len(sk.splitlines()) < 500))
 for h in ("## Standards", "## Your own material", "## What the method stands on", "## Before you draft", "## Workflow", "## Rules", "## Scripts", "## Sources"):
     res.append((f"SKILL.md has {h}", h in sk))
@@ -415,6 +415,80 @@ hse = read(os.path.join(SK, "references", "hse-extract.md"))
 res.append(("HSE extract ships verbatim with HSE's acknowledgment", "can I get rid of the hazard altogether?" in hse and "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence." in hse))
 osha = read(os.path.join(SK, "references", "osha-extract.md"))
 res.append(("OSHA extract ships verbatim with its public domain basis", "Select controls according to a hierarchy that emphasizes engineering solutions (including elimination or substitution) first, followed by safe work practices, administrative controls, and finally PPE." in osha and "17 U.S.C. 105" in osha))
+# Marine risk management (MCO 5100.29C Volume 2). Written before the build.
+USMC = os.path.join(SK, "references", "usmc-matrix.md")
+RMREF = read(os.path.join(SK, "references", "usmc-rm.md"))
+RM_IDS = set(re.findall(r"^- \*\*\[(RM-[A-Z0-9]+)\]\*\*", RMREF, re.M))
+RAW = read(os.path.join(IN, "raw_good.md"))
+r = run(os.path.join(IN, "raw_good.md"), "--override", USMC)
+res.append(("Marine sheet: raw_good passes with the Marine matrix (naval dates, Figure 3-4 levels)", r.returncode == 0))
+r = run(os.path.join(IN, "raw_good.md"))
+res.append(("Marine sheet without the Marine matrix fails on level words the default matrix does not give", r.returncode == 1))
+mx = read(USMC)
+FIG = {"catastrophic": ["extremely high", "extremely high", "high", "high", "medium"],
+       "critical": ["extremely high", "high", "high", "medium", "low"],
+       "moderate": ["high", "medium", "medium", "low", "low"],
+       "negligible": ["medium", "low", "low", "low", "low"]}
+rows = {}
+for ln in mx.split("## Matrix", 1)[-1].split("\n## ", 1)[0].splitlines():
+    c = [x.strip().lower() for x in ln.strip().strip("|").split("|")]
+    if c and c[0] in FIG:
+        rows[c[0]] = c[1:]
+res.append(("usmc-matrix.md matches Figure 3-4 cell for cell, columns Frequent to Unlikely", rows == FIG and "| severity | frequent | likely | occasional | seldom | unlikely |" in mx.lower()))
+res.append(("usmc-matrix.md levels least first: low, medium, high, extremely high", re.search(r"1\. low\s+2\. medium\s+3\. high\s+4\. extremely high", mx.lower()) is not None))
+res.append(("usmc-matrix.md lists the high-risk training cells IA, IB, IIA, IIB", all(x in mx.lower() for x in ("catastrophic frequent", "catastrophic likely", "critical frequent", "critical likely")) and "## High risk cells" in mx))
+res.append(("usmc-matrix.md: the high-risk sign off is the first O-5 commander, in writing", re.search(r"(?i)first O-5 commander.*in writing", mx) is not None))
+
+HRT = (RAW.replace("| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Occasional | High | C1, C2 | Critical | Seldom | Medium |",
+                   "| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Likely | High | C1, C2 | Critical | Likely | High |")
+       .replace("Likelihood occasional (C): 3 Marines", "Likelihood likely (B): 3 Marines")
+       .replace("Residual critical seldom (IID): C1 finishes the hike before 0900, and C2 adjusts the pace and stops the hike when the flag condition rises [N1] [N5].", "Residual critical likely (IIB): C1 and C2 do not move the rating [N1] [N5].")
+       .replace("## Highest residual: Medium", "## Highest residual: High"))
+r = body(HRT, "--override", USMC)
+res.append(("a residual in IIB (High, not Extremely High) is high-risk training and fails without the O-5 sign off", r.returncode == 1 and has(r, "high-risk training", "o-5")))
+res.append(("high-risk training fails without its part: the EAP minimums, cease training, two ways to stop, the final brief checklist", has(r, "emergency action plan", "cease training", "secondary", "final brief")))
+res.append(("the high-risk training flags cite the order's paragraph IDs", all(re.search(r"\[RM-5\d\]", l) for l in r.stdout.splitlines() if "high-risk" in l.lower() and ("FAIL" in l or "WARN" in l)) and re.search(r"\[RM-5\d\]", r.stdout) is not None))
+HRT_OK = HRT.replace("## Sign off: the risk decision authority the commander designated [CONFIRM: the billet the battalion's risk decision guidance names for a Medium residual]",
+                     "## Sign off: the risk decision authority the commander designated, and the first O-5 commander in the training unit's chain of command, in writing") + """
+## High-risk training
+
+- Emergency Action Plan: primary communications by radio on the company net, alternate by cell phone. Telephone numbers for the base emergency line and the battalion duty officer. Radio channel and call signs from the company comm card. The corpsmen ride in the safety vehicle at the rear with the emergency equipment. Equipment shutdown: not applicable, no running equipment. Muster site at the trailhead gate, where the first sergeant holds the Marines not affected. Immediate emergency procedures: halt, shade, cool, call.
+- Cease training: any Marine calls cease training. Training time out holds the formation in place, and training will not reconvene until the identified issue is resolved.
+- Stopping training: primary by voice down the formation, secondary by radio from the safety vehicle.
+- Final brief checklist before step off confirms any changes since the sheet was signed.
+"""
+r = body(HRT_OK, "--override", USMC)
+res.append(("high-risk training with the O-5 sign off and its part passes", r.returncode == 0))
+r = body(RAW.replace("| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Occasional | High |",
+                     "| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Occasional | Medium |"), "--override", USMC)
+res.append(("a level Figure 3-4 does not give (Critical Occasional is High) fails", r.returncode == 1))
+r = body(RAW.replace("Review by: Dec 2027", "Review by: Mar 2028"), "--override", USMC)
+res.append(("naval dates: a review past 12 months fails", r.returncode == 1 and has(r, "review by")))
+r = body(RAW.replace("Date: 14 Jan 27", "Date: 14 January 2027"), "--override", USMC)
+res.append(("naval dates: 14 January 2027 is read", r.returncode == 0))
+
+# Wiring
+res.append(("description owns a Marine phrase: RAW or risk assessment worksheet", re.search(r'"(?:RAW|risk assessment worksheet)"', (fm or {}).get("description", "")) is not None))
+res.append(("SKILL.md has a Marine risk management section that loads usmc-rm.md and runs --override with usmc-matrix.md", "## Marine risk management" in sk and "references/usmc-rm.md" in sk and "references/usmc-matrix.md" in sk))
+mar = sk.split("## Marine risk management", 1)[-1].split("\n## ", 1)[0]
+res.append(("the section names MCO 5100.29C Volume 2 and the five steps", "MCO 5100.29C" in mar and all(w in mar for w in ("Identify Hazards", "Assess Hazards", "Make Risk Decisions", "Implement Controls", "Supervise"))))
+res.append(("the section: the commander designates the risk decision authority, and the user's guidance replaces the placeholder", re.search(r"(?i)designat", mar) is not None and "Overrides/risk-assessment.md" in mar))
+res.append(("the section: high-risk training is a residual IA, IB, IIA, or IIB and needs the first O-5 commander in writing", all(x in mar for x in ("IA", "IB", "IIA", "IIB")) and "O-5" in mar))
+res.append(("the section: a rule told to the user names its paragraph and quotes it", re.search(r"(?i)quote", mar) is not None and re.search(r"(?i)paragraph", mar) is not None))
+res.append(("the section maps the order's control options onto the five kinds", all(w in mar.lower() for w in ("engineering", "administrative", "ppe"))))
+res.append(("the section: unclassified only, a classified or CUI plan goes to privacy-check", "privacy-check" in mar))
+res.append(("frontmatter version 0.3.0", str(meta.get("version")) == "0.3.0"))
+res.append(("usmc-rm.md cites MCO 5100.29C Volume 2 and was checked word for word", "MCO 5100.29C" in RMREF and "15 OCT 2020" in RMREF and re.search(r"(?i)checked word for word", RMREF) is not None))
+for q in ("Risk analysis prepares for the worst credible outcome.",
+          "High-Risk Training is further defined as any training event that maintains a residual Risk Assessment Level of IA, IB, IIA or IIB even after safety controls have been implemented.",
+          "All High-Risk Training events should be approved in writing by the first O-5 Commander in the training unit's chain of command.",
+          "Designation of Risk Management Authority is determined by the Unit Commander.",
+          "if a hazard is not identified, it cannot be assessed or controlled."):
+    res.append((f"usmc-rm.md quotes: {q[:50]}...", q in RMREF))
+res.append(("usmc-rm.md: at least 30 IDs, each sourced ID with a quotation, each RM-X rule says why",
+            len(RM_IDS) >= 30 and all(re.search(r"\*\*\[" + re.escape(i) + r"\]\*\*[^\n]*\"", RMREF) for i in RM_IDS if not i.startswith("RM-X"))
+            and all(re.search(r"\*\*\[" + re.escape(i) + r"\]\*\*[^\n]*\bbecause\b", RMREF) for i in RM_IDS if i.startswith("RM-X"))))
+res.append(("usmc-rm.md prints Figure 3-4 the same as usmc-matrix.md", all(("| " + k.capitalize() + " | " + " | ".join(w.title() for w in v) + " |") in RMREF for k, v in FIG.items())))
 for p in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     t = read(p)
     rel = os.path.relpath(p, SK)
