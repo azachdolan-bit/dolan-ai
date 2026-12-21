@@ -120,6 +120,8 @@ res.append(("marine card: spillage goes to the security manager, never repeated"
 res.append(("marine card: on a spill, delete nothing until the security manager directs containment",
             "Do not delete the chat or the file" in ctxt and "directs containment" in ctxt))
 res.append(("marine card: the command's stricter policy wins", "stricter" in ctxt))
+res.append(("marine card: CUI already pasted goes to the security manager, quoting CUI-6", "CUI already pasted" in ctxt and "[CUI-6]" in ctxt))
+res.append(("marine card: never claims pasted material was not read", "do not claim it was not read" in ctxt))
 
 sk = os.path.join(S, "SKILL.md")
 txt = open(sk, encoding="utf-8").read() if os.path.exists(sk) else ""

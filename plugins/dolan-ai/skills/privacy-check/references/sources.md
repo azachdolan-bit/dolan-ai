@@ -21,6 +21,9 @@ Each entry has an ID that the Marine card, the civilian card, and `scripts/folde
 **[CUI-5]** DoDI 5200.48, 6 Mar 20, para 3.2. Read in parts. Use it for an old FOUO marking: the document is still under the CUI program.
 > "The CUI Program does not require the redacting or re-marking of documents bearing legacy markings."
 
+**[CUI-6]** DoDI 5200.48, 6 Mar 20, para 3.9.e. Read in parts. Use it when CUI has already gone into a commercial tool: an unauthorized disclosure (UD) is reported, and the user's security manager is where that starts.
+> "Reporting or accounting for UD of CUI shall be done in accordance with Paragraph 3.5.a(4), and the appropriate Military Department Counterintelligence Organization shall be notified of all incidents."
+
 ## Classified information and a spill
 
 **[CLASS-1]** 32 CFR 2002.4(e) (2024 edition). https://www.govinfo.gov/app/details/CFR-2024-title32-vol6/CFR-2024-title32-vol6-sec2002-4
