@@ -7,7 +7,7 @@ with the residual levels. --final is the gate before the sheet goes to the signe
 unanswered permit questions fail.
 
 Header and advice line: every header line, a count of people, the advice line above the first part.
-Hazards: a numeric ID, a phase, a mechanism, who is harmed and how, a fact (N) or a proposed hazard mark,
+Hazards: a numeric ID, a phase, a mechanism, who is harmed and how, a fact from the user (N), never a tool proposal,
 ratings on the scales, initial and residual levels the matrix gives, a residual no worse than its initial, no
 improvement without a control, no severity drop held only by a procedure, and gear alone never lowers the worst
 severity. Ratings: a line per hazard with a reason for each rating and, when the residual moved, a residual
@@ -71,7 +71,6 @@ Megan Michael Mike Nicole Omar Paul Peter Priya Rachel Robert Ryan Sam Sara Sara
 """.split())
 TAG = re.compile(r"\[?\b([NS]\d+)\b\]?")
 CONFIRM = re.compile(r"\[CONFIRM:[^\]]*\]")
-PROPOSED_HAZARD = re.compile(r"\[CONFIRM:\s*proposed hazard", re.I)
 PROPOSED = re.compile(r"\[CONFIRM:\s*proposed", re.I)
 
 
@@ -323,8 +322,10 @@ def main():
             fails.append(f"{tag}: no one named under who might be harmed and how (HSE step 2)")
         elif who.strip().lower() in VAGUE_WHO or len(who.split()) < 3:
             warns.append(f"{tag}: '{who}' under who might be harmed. Name the group and how they are hurt")
-        if not any(t.startswith("N") for t in cited(hazard + " " + who)) and not PROPOSED_HAZARD.search(hazard):
-            fails.append(f"{tag}: cites no fact from the user (N). A hazard the notes do not carry is marked [CONFIRM: proposed hazard] until the user confirms it")
+        if PROPOSED.search(hazard + " " + who):
+            fails.append(f"{tag}: a hazard the tool proposed. The user builds the sheet: ask the user a question that points at the gap, and only their answer, as a fact (N), goes on the sheet")
+        elif not any(t.startswith("N") for t in cited(hazard + " " + who)):
+            fails.append(f"{tag}: cites no fact from the user (N). Every hazard is the user's: ask the user, and their answer becomes a fact")
         resolve(tag, hazard + " " + who)
         trace_numbers(tag, phase + " " + hazard + " " + who, cite_from=rowtext)
         prob_words(tag, hazard + " " + who, cite_from=rowtext)
@@ -413,15 +414,16 @@ def main():
         if not who:
             fails.append(f"{cid}: no who. Name the role that does it")
         if not when or re.fullmatch(r"(?i)tbd|tba|later|as needed|asap|n/?a", when.strip()):
-            fails.append(f"{cid}: by when is '{when}'. Give a date and time, or mark a proposed one [CONFIRM: proposed]")
+            fails.append(f"{cid}: by when is '{when}'. Ask the user for a date and time, or mark the open question [CONFIRM: ...]")
         if done.lower() not in ("yes", "no"):
             fails.append(f"{cid}: Done is '{done}'. Write yes or no")
-        if not TAG.search(basis) and not PROPOSED.search(rowtext):
-            fails.append(f"{cid}: no basis. Cite the fact or source the control comes from, or mark it [CONFIRM: proposed]")
+        if PROPOSED.search(rowtext):
+            fails.append(f"{cid}: a control the tool proposed. The user chooses the controls: ask the user the control questions in order, and only their answer goes on the sheet")
+        elif not TAG.search(basis):
+            fails.append(f"{cid}: no basis. Cite the user's fact or the source the control comes from")
         resolve(cid, basis + " " + what)
         trace_numbers(cid, what + " " + who, cite_from=rowtext)
-        if not PROPOSED.search(rowtext):
-            trace_numbers(f"{cid} by when", when, pool=all_nums)
+        trace_numbers(f"{cid} by when", CONFIRM.sub("", when), pool=all_nums)
         prob_words(cid, what, cite_from=rowtext)
     for n, r in rows.items():
         c = r["c"]
