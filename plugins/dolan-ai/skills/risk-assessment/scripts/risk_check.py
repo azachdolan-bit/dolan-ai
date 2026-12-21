@@ -463,6 +463,8 @@ def main():
         need_h = HIGH_RISK["sign"] or ""
         if need_h and (not s or need_h.lower() not in s.group(1).lower()):
             fails.append(f"hazard {', '.join(map(str, hrt_rows))}: a residual of {cell[8]} {cell[9]} is high-risk training (residual IA, IB, IIA, or IIB). The sign off must name '{need_h}' [RM-51]")
+        if re.search(r"(?i)\bbattalion commander\b", text) and need_h:
+            warns.append(f"high-risk training: the sheet says 'battalion commander'. Write '{need_h}' in the order's words; that commander may sit at another echelon [RM-51]")
         hp = section(text, "High-risk training")
         if hp is None or len(hp.strip()) < 40:
             fails.append("high-risk training needs a ## High-risk training part with the Emergency Action Plan minimums, the cease training and training time out procedure, a primary and secondary communications plan for stopping training, and a pre-execution final brief checklist [RM-52]")

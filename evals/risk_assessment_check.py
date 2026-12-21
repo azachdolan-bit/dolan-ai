@@ -459,6 +459,10 @@ HRT_OK = HRT.replace("## Sign off: the risk decision authority the commander des
 """
 r = body(HRT_OK, "--override", USMC)
 res.append(("high-risk training with the O-5 sign off and its part passes", r.returncode == 0))
+r = body(HRT_OK.replace("## Highest residual: High", "## Highest residual: High\n\nThe battalion commander signs this one in writing."), "--override", USMC)
+res.append(("blind round 1: 'battalion commander' on a high-risk sheet warns with the order's words [RM-51]", any("battalion commander" in l and "[RM-51]" in l for l in r.stdout.splitlines() if "WARN" in l)))
+res.append(("blind round 1: SKILL.md says the order's words for the high-risk signer, never 'the battalion commander'", 'never "the battalion commander"' in sk))
+res.append(("blind round 1: SKILL.md matches severity to the Figure 3-2 personnel line (a fracture is not Moderate)", "a fracture" in sk and "[RM-22]" in sk))
 r = body(RAW.replace("| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Occasional | High |",
                      "| 1 | Hike | A Marine overheats under a pack as the day warms after 0800 [N1] [N3] | Marines in the formation, heat exhaustion or heat stroke | Critical | Occasional | Medium |"), "--override", USMC)
 res.append(("a level Figure 3-4 does not give (Critical Occasional is High) fails", r.returncode == 1))
