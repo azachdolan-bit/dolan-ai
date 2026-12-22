@@ -6,7 +6,7 @@ required heading elements, reference integrity, citation resolution both ways,
 enclosure naming, signature block spacing, prohibited characters, paragraph
 sequence, and placeholders left from an incomplete identity block.
 
-Usage:  python3 qc_letter.py "<letter>.docx" [--encl-title "exact title of enclosure 1"] ... [--kind letter|mfr|endorsement] [--label]
+Usage:  python3 qc_letter.py "<letter>.docx" [--encl-title "exact title of enclosure 1"] ... [--kind letter|mfr|endorsement|order|bulletin] [--label]
 
 --label: the rules file says to label assisted work, and the footer must carry the standard 13 line.
 Exit 0 = clean (warnings allowed), 1 = defects found.
@@ -50,7 +50,7 @@ def main():
             encl_titles.append(a[1])
             a = a[2:]
         elif a[0] == "--kind" and len(a) > 1:
-            kind = a[1].lower()                       # letter | mfr | endorsement
+            kind = a[1].lower()                       # letter | mfr | endorsement | order | bulletin
             a = a[2:]
         else:
             a = a[1:]
@@ -179,9 +179,10 @@ def main():
     else:
         prev = max((i for i in range(sig_i) if P[i].strip()), default=None)
         gap = sig_i - prev - 1
-        if gap != 3:
-            fail(f"signature block sits {gap + 1} lines below the text; the standard is the fourth line "
-                 f"(three blank lines). Cut body text to fit a page, never the signature spacing.")
+        want = 4 if kind in ("order", "bulletin") else 3   # fifth line on a directive, MCO 5215.1K encl (1) ch 1 para 37.a
+        if gap != want:
+            fail(f"signature block sits {gap + 1} lines below the text; the standard is the {'fifth' if want == 4 else 'fourth'} line "
+                 f"({'four' if want == 4 else 'three'} blank lines). Cut body text to fit a page, never the signature spacing.")
 
     # ---- 6. prohibited characters and typography ----------------------------
     for i, p in enumerate(P):

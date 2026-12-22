@@ -54,5 +54,9 @@
  {"request": "break down this MARADMIN for my platoon", "owner": "read-order"},
  {"request": "what does this message want from us", "owner": "read-order"},
  {"request": "does this apply to me or just the reserves", "owner": "read-order"},
- {"request": "what do I have to do for this tasker", "owner": "read-order"}
+ {"request": "what do I have to do for this tasker", "owner": "read-order"},
+ {"request": "write an LOI for the company field meet", "owner": "loi"},
+ {"request": "I need a letter of instruction for family day", "owner": "loi"},
+ {"request": "send my squad leaders a warning order", "owner": "loi"},
+ {"request": "write a battalion order on key control", "owner": "loi"}
 ]
