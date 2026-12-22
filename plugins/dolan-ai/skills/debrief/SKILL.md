@@ -6,169 +6,95 @@ description: >
   then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
   user approves.
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # Debrief (end of chat or project)
 
-A correction made in a chat dies in that chat unless it is written where the next session reads it. `capture-lesson` writes one lesson when the user asks for it. `debrief` sweeps the whole chat once, at the end, while the evidence is still on the screen, and suggests where each thing learned should live: the rules file, memory, a personal skill, or a lesson for a Dolan AI tool. It follows the four questions of an after action review: what was supposed to happen, what happened, why, and what to keep or change. It never edits a tool.
+A correction dies with its chat unless it is written where the next chat reads it. Go through this chat once, find what is worth keeping, and suggest the exact words and the place for each. Write only what the user approves.
 
-The user says one word, or says yes to the offer every tool makes at the finish (the debrief offer in `STANDARDS.md`). Start the sweep at once. Ask nothing before the suggestions are on the screen. The suggestions are not a product. Where the rules file has no current disclaimer acknowledgment, show the disclaimer after the user approves rows and before anything is written.
+The user says one word, or says yes to the debrief offer. Start the sweep at once, with no question first.
 
 ## Standards
 
 Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
 
-## Read first, every time
+## Read first
 
-1. `Overrides/debrief.md` in the working folder, if it exists. The user's way wins. Say in one line what it changed.
-2. `Reference/Exemplars/debrief/`, if it has files. The user's own approved debriefs come before the example below. Read them for form, never for content.
-3. The rules file (CLAUDE.md), from disk. Take the queue path from its `Lessons queue` line. The default is `LEARNINGS.md` at the top of the working folder. If the file does not exist, create it with the header below when the first queue row is approved.
-4. The rules file's AI policy line, before any school or employer material from the chat goes into the queue, a memory, or a skill (standard 13). Evidence quotes the user's words. Where the policy forbids putting that material into an AI service, describe the correction in general terms and quote none of the material.
-5. The memory this session can read, and the user's own skills: the skills this session lists and the `02 Projects/My skills` folder.
+- `Overrides/debrief.md`, if it is there. Say in one line what it changed. A debrief the user approved before, in `Reference/Exemplars/debrief/`, shows the form they like.
+- The rules file from disk, with its AI policy line (standard 13) and its `Lessons queue` line. The queue's default is `LEARNINGS.md` at the top of the working folder.
+- What is already recorded: memory, the queue, `Overrides/<tool>.md`, and the user's own skills in `02 Projects/My skills`.
 
-A practice chat run from a `drill-builder` file ends with that drill's own scoring, not this tool. A write up of an event goes to `after-action`.
+## What counts
 
-With no working folder connected, run the sweep anyway and show the suggestions. The rules file, queue, and skill rows then carry "NOT SAVED to your computer" with the text to keep (standard 1).
+- A correction, a redo, or an edit the user made to a draft.
+- An instruction given a second time. It is the most important signal. When it was already in the rules file or an override and did not fire, a second copy will not help: add a check that would catch it, at high.
+- A mistake Claude made and the user caught. It becomes a check inside the format or rule where it would happen again ("match each line to the notes: day, time, place").
+- A preference that reaches past this task, a decision, or a lasting fact the user stated.
+- A task the user repeats: they said so, or the chat or the folder shows it done twice.
+- Something the user said worked, when they mean to use it again.
 
-## Workflow
+Not worth keeping: a choice that belongs to this task only, Claude's own ideas, and anything inferred about the user. A lesson that would skip a check or cut sourcing is not suggested. The Security block is never softened.
 
-```
-Debrief:
-- [ ] 1. Sweep the chat from the first message to the last for the signals below. Quote the user's words. Never paraphrase them. When the project ran over more than one chat, say in one line that this sweep sees only this chat, and read the project's pending entries in the queue.
-- [ ] 2. For each signal, work out what was supposed to happen, what happened, and why. This is working thought, not part of the reply.
-- [ ] 3. Check whether it is already recorded: the rules file, memory, the queue, Overrides/<tool>.md, the tool's own SKILL.md, and the user's own skills. Recorded and broken again is a Repeat (see Repeats).
-- [ ] 4. Sort each one to a bin and a destination (table below).
-- [ ] 5. Show the suggestions: the table, then the exact wording of every change, in one reply. The user approves by number, edits, or strikes each row. Nothing is written before that reply.
-- [ ] 6. Queue rows: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
-- [ ] 7. Rules file rows: python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>, then write exactly the approved diff, and change the Updated line (and the Canary line, if the file has one).
-- [ ] 8. Memory rows, then skill rows, as their sections below say.
-- [ ] 9. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
-- [ ] 10. Report: one line per approved row with where it was saved, then the files and the queue status below.
-```
+## Where each one goes
 
-**Files.** In the suggestions reply, list every file this chat created or changed with its path on disk. Search INDEX.md first for each one (standard 11), and the folder only on no hit. Anything that exists only in the chat is listed as "NOT SAVED to your computer: <file>" (standard 1).
+One thing goes to one place.
 
-**Queue status.** In the report, or under the files when there is nothing to suggest. With no queue file, leave it out. One line: the pending count and the oldest pending date from lesson_check. If five or more are pending or the oldest is more than seven days old, say: run inspect. When an `-> overrides` row was just approved, offer to run `inspect` now, because the tool does not change until it runs.
+| What it is | Where |
+|---|---|
+| How the user wants any task done | The rules file. Change the line already there. Never add a second line that disagrees with it |
+| A task the user repeats | A saved format, below |
+| One Dolan AI tool, for this user's reader or team | The queue, `-> overrides`. `inspect` applies it |
+| A product to copy next time | The queue, `-> exemplar` |
+| True for anyone using the tool | The queue, `-> plugin`. Never edit a plugin file. `inspect` writes it up in `Proposals/` |
+| A lasting fact or decision, not an instruction | Memory, when this session can write to it. With none, say "NOT SAVED to memory" and give one line to paste that starts "Remember that" |
 
-## Signals
+**Never written anywhere:** a password, an ID number, health, family, money, legal or disciplinary matters, or another person's name or story. People are named by role or the working label. Say in one line that it was left out, without repeating it. When a file from this chat still holds it, say which file.
 
-Count as a signal:
+**A saved format** is the whole task in one file a later chat can follow, written now from this chat, not a stub or a plan. Save it as `02 Projects/My skills/<name>/SKILL.md`:
 
-- A direct correction: "no," "that is wrong," "not what I asked," a fact the user fixed.
-- A product or section the user rejected, struck, or asked to redo.
-- An instruction the user had to give a second time. This is the most important signal: the rule existed and did not fire.
-- An edit the user made to a draft. Compare what they changed.
-- A reviewer or gate catch that would otherwise have shipped.
-- A question that exposed a gap ("where did that number come from?").
-- A stated preference about format or process that applies beyond this task.
-- A lasting fact the user stated or a decision they made that a later chat will need.
-- A rule or a memory the user said is out of date.
-- A task the user said they repeat, or explained from the beginning as they have before.
+- Front matter with `name` and a `description` of 330 characters at most that opens with the user's own words for the task. Then 400 words at most.
+- What to ask for, each step the user gave with its limits, the exact layout with every column or part, the checks before it goes out, and the reader.
+- Everything needed to use it. Every part the user named has a place in the layout. Test it in your head on next week's version: where a column or a fact is missing, fill what the chat shows, mark the rest `[ASK: ...]`, and raise it as a question. No names, no private details, no old dates or counts.
+- It works with Dolan AI turned off. When a Dolan AI tool already makes the same thing, write an `-> overrides` line for that tool in its place, and say why.
+- Add one line to the rules file that points to it: "For <the request>, follow 02 Projects/My skills/<name>/SKILL.md." It works from this folder at once. `build-a-skill` tests it and installs it everywhere, when the user wants that.
+- A skill the user already built gets a change to that file, old and new shown. Copy the old file to `_archive` beside it first.
 
-Not a signal: a requirement that belongs to this task only, or the user choosing between options they were offered.
+## First reply: the suggestions
 
-Keeps: at most three things the user said worked, one row each. A keep goes in the Pattern bin, `-> exemplar`, naming the product that worked. A bare "good" or "great" that closes a correction is not a keep. It is written only when the user approves the row.
+A numbered list, most useful first, seven at most. Each has:
 
-## Bins and destinations
+- **The user's words,** quoted exactly, and what was wrong.
+- **The change,** word for word: old line and new line, or the queue entry. For a new format, show its layout and its checks, and say the rest of the file only says when to use it and what to ask for.
+- **Where** it goes.
 
-| Bin | Test | Destination |
-|---|---|---|
-| Personal | How this user wants Claude to work on any task | The rules file, under "How I want drafts written" or "Never", shown as a diff |
-| Memory | A fact about the user's work that stays true after this chat, not an instruction | The memory this session can write to |
-| Skill | A task the user repeats, or a fix to a skill the user built | The user's own skill library, through `build-a-skill` |
-| Yours | True for this user's reader, team, school, or employer, in one Dolan AI tool | Queue entry `-> overrides`, which `inspect` applies to Overrides/<tool>.md |
-| Pattern | An approved product to copy, or a keep | Queue entry `-> exemplar` |
-| Plugin | True for anyone using this tool | Queue entry `-> plugin`, which `inspect` turns into a file in Proposals/ for the user to send on |
-| This task only | Will not recur | Nothing written. Say so under the table |
+Then, in a line or two each: what was left out, any question a format still needs answered, and any slip still live in something already sent or saved, such as a wrong date. List each file this chat made with its path, from INDEX.md first (standard 11). One that exists only in the chat is "NOT SAVED to your computer" (standard 1).
 
-An instruction goes to the rules file. A fact goes to memory. A sequence of steps goes to a skill. One thing learned goes to one place.
+Nothing is written before the user answers. End with: "Which of these would you like me to make? Reply with the numbers, 'all', or the change you want." No working folder: show the list with the text to keep, marked "NOT SAVED to your computer".
 
-The tool name in a queue heading is the skill folder name of the Dolan AI tool the lesson would change. A rule for every tool uses the tool name `standards`. A lesson for a tool this install does not carry goes under `standards`, `-> plugin`, and its Lesson line names the tool that should exist.
+Nothing worth keeping: say so in one line, list the files, and stop.
 
-## Rules file rows
+## After the yes
 
-- The row carries the exact diff, the old line when there is one and the new line. One yes covers the row exactly as shown. An edit by the user is shown again before it is written.
-- A rule the chat proved out of date is changed in place. Never add a second line that contradicts the first.
-- The Security block is never softened. The file stays under 150 lines.
-- With no rules file in the folder, offer `rules-file` and carry the approved lines into it.
+One yes covers each item exactly as shown. A change the user makes goes in as they said it.
 
-## Memory rows
-
-- At most three. Only a fact the user stated or a decision the user made, never one inferred about the user.
-- Never a password, an account or ID number, health, money, or legal details, any other person's name or details, or material the AI policy line keeps out. Never a fact the rules file or a saved product already carries.
-- A fact memory already holds gets no row. When the chat proved a memory wrong, the row shows the old line and the new line, and the old one is replaced.
-- Write it where this session keeps memory: the memory folder this session's instructions name, in the format they give, or the memory tool this session carries. Confirm it was written before calling it saved.
-- With neither, say "NOT SAVED to memory" and give one line for the user to paste into a new message, starting with "Remember that".
-
-## Skill rows
-
-- At most two. The chat has to show the task repeats: the user said so, the chat did it twice, INDEX.md lists earlier ones, or the user pasted standing instructions for it. One time through is not a skill, however many steps it took.
-- Check what exists first. Compare the task with each Dolan AI tool and each of the user's own skills by what it makes, not only by its words. Then sort it, and say which it is in the row:
-  - **Dolan AI already does the task.** No skill. Two skills for one task make Claude guess. The user's way becomes an `-> overrides` row for that tool.
-  - **A skill the user already built does it.** A change to that skill, with the old line and the new line of its SKILL.md.
-  - **Only adds to a Dolan AI tool.** Never a skill of its own. It would be half a skill, and it would break when Dolan AI is turned off. It becomes an `-> overrides` row, or a `-> plugin` row when others would want it. Add one line: the user can ask for a complete skill instead, one that does the whole task without Dolan AI.
-  - **A different task.** A new skill, complete on its own. It carries every step and works with Dolan AI turned off.
-- When one of the user's own skills and a Dolan AI tool both answered the same request in this chat, say so in a row. Offer new trigger words for the user's skill, or retiring it. The user decides.
-- A new skill's row says: its name, what it makes, the words that start it (the user's own phrases from the chat), the steps the user gave with their limits and numbers, and the evidence that it repeats. Plan it to fit: a description of 330 characters that opens with those words, and instructions of 400 words.
-- On yes, run `build-a-skill` with the row as its hand over. It asks only what the chat did not answer, tests the skill, and saves it.
-- On "later", run python3 <this skill's folder>/../build-a-skill/scripts/new_skill.py evals <skill-name> "<what it makes>" --out "00 Inbox", write this chat in as the first case, and tell the user to say "build the <skill-name> skill" in a new chat.
-- The skill is the user's. It lives in `02 Projects/My skills` and in their own Claude, beside the plugin. A plugin update never touches it.
-
-## Repeats
-
-A lesson already in Overrides/<tool>.md, the rules file, or the queue that the chat broke again is a Repeat, not a new lesson. A Repeat goes in the Plugin bin, `-> plugin`, at confidence high. Its Lesson line names the mechanism that would make it fire (a checker line, a gate, a reviewer question, or a line in the tool's Before you draft block). The table's Already recorded column names where it was recorded.
-
-An instruction the user gave twice that was never recorded is not a Repeat. It goes to its own bin at confidence high, and the column says it was never saved.
-
-## The suggestions
-
-| # | Your words | Suggested change | Bin and destination | Already recorded? | Confidence |
-|---|---|---|---|---|---|
-
-Order the rows: rules file, memory, skills, then queue rows. Number them once, across the whole table.
-
-Confidence: high for a direct correction and for every Repeat, medium for a pattern that worked, a skill to build, or a step the user asked to make permanent, low for an observation to watch.
-
-Under the table, in this order:
-
-1. **Exact wording**, by row number: the rules file diff, the memory as it will read, the skill as described above, the queue entry. For a skill idea that became a preference, add one line on why it is not a skill, and one saying the tool starts doing it after `inspect` runs.
-2. **This task only**, one line naming what was left out. Leave out any mention of a private matter or another person, and any guess of Claude's own.
-3. **Files**, with paths.
-4. The ask, last: "Which of these would you like me to make? Reply with the numbers, 'all', or the change you want to a row."
-
-## Example
-
-One row, on a subject outside this tool, for form only:
-
-| # | Your words | Suggested change | Bin and destination | Already recorded? | Confidence |
-|---|---|---|---|---|---|
-| 1 | "And again, nothing that is not in my notes." | Fail any card step with no match in the source notes | Plugin, `-> plugin` for print-card (a Repeat) | Yes, Overrides/print-card.md | high |
-
-## Queue entry format
+1. **Rules file:** `python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>` first, then the approved lines, the Updated line, and the Canary line if there is one. With no rules file, offer `rules-file` and carry the lines into it.
+2. **Queue:** `python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue>` when it exists, add the entries, then `python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue>` until it exits 0. A lesson already pending there gets this chat's evidence added to its Evidence line, not a second entry. The queue carries no `Label assisted work` line.
+3. **Formats and memory.** Read each back before calling it saved.
 
 ```
-## YYYY-MM-DD  <tool>  <high | medium | low>  -> <plugin | overrides | exemplar>
-Evidence: <the user's words, short, and what they corrected>
-Lesson: <imperative, one or two lines>
+## YYYY-MM-DD  <tool, or standards for every tool>  <high | medium | low>  -> <overrides | exemplar | plugin>
+Evidence: <the user's words, and what they corrected>
+Lesson: <an instruction, one or two lines>
 Status: pending
 ```
 
-Header for a new queue file:
+A new queue file starts with `# Learnings queue`, a blank line, and "Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it."
 
-```
-# Learnings queue
+**Reply:** what was saved and where, one line each, and what to type next time to use a new format. When queue entries were added, say those tools change only after `inspect` runs, and offer to run it now. Say so too when five or more are pending or the oldest is over a week old. An item the user skips is dropped for good.
 
-Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it.
-```
+## Example
 
-## Rules
+One item, for form only:
 
-- Only the user's corrections, confirmations, and stated facts become rows. Claude's own improvement ideas are not lessons unless the user adopts them in the chat. A skill row is the one suggestion Claude may raise, and only on the evidence above.
-- Evidence quotes the user. No other person's name or identifier. Refer to people by role or by the working label. The checker scans.
-- One lesson per row and per entry.
-- A lesson that would soften a gate, reduce sourcing, or suppress a reviewer is recorded at confidence low. `inspect` rejects it on sight.
-- Never edit a plugin file. Plugin lessons wait in the queue. `inspect` turns approved ones into a file in Proposals/ that the user sends on.
-- The queue is working state. It carries no assisted work label, whatever the `Label assisted work` line says.
-- A row the user skips is dropped. Do not raise it again in this chat.
-- A chat with no signals: say so in one line, list the files, give the queue status, done.
+> **2. Check the oven temperature against the recipe card.** You said "that says 350, the card says 325." I copied it wrong. **Add to** `02 Projects/My skills/bake-sale-label/SKILL.md`, under Checks: "Read each temperature and time back against the recipe card before the label prints."
