@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Deterministic evals for the read-order skill. Exit 0 = all graded cases pass.
+
+Fixtures: a made up message with planted faults, a made up battalion order, and a good reply (inputs/, fictional). The
+promises under test: no due date in the order goes missing, every quote is the order's own words from the paragraph
+named, no date is made up, a conflict is quoted from both ends, and every rule prints its source.
+"""
+import glob, os, re, subprocess, sys, tempfile
+
+import yaml
+
+H = os.path.dirname(os.path.abspath(__file__))
+SK = os.path.join(H, "..", "plugins", "dolan-ai", "skills", "read-order")
+IN = os.path.join(H, "read-order", "inputs")
+T = tempfile.mkdtemp(prefix="read-order-eval-")
+TODAY = ("--today", "2026-12-08")
+res = []
+
+
+def read(p):
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
+
+def case(name, ok):
+    res.append((name, bool(ok)))
+
+
+def run(script, *a):
+    p = os.path.join(SK, "scripts", script)
+    if not os.path.exists(p):
+        return subprocess.CompletedProcess([], 9, script + " missing", "")
+    return subprocess.run([sys.executable, p, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def tmp(name, text):
+    p = os.path.join(T, name)
+    open(p, "w", encoding="utf-8").write(text)
+    return p
+
+
+MSG, ORD, GOOD = (read(os.path.join(IN, f)) for f in ("message.txt", "order.txt", "reply_good.md"))
+mp, op = os.path.join(IN, "message.txt"), os.path.join(IN, "order.txt")
+
+
+def scan(text, *a):
+    return run("order_scan.py", "scan", tmp("o.txt", text), *(a or TODAY)).stdout
+
+
+def part(out, head):
+    """The lines under one heading of the scan."""
+    m = re.search(rf"^{head}[^\n]*\n(.*?)(?=^[A-Z][A-Z ]{{3,}}|\Z)", out, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+# 1. The scan reads a message copied from the web page
+r = run("order_scan.py", "scan", mp, *TODAY)
+S = r.stdout
+due, dates, duty, odd = part(S, "DUE"), part(S, "OTHER DATES"), part(S, "DUTIES"), part(S, "CHECK THESE")
+case("message: the scan runs", r.returncode == 0 and due)
+case("message: web page menus are dropped", "Skip to main content" not in S and "Contact Us" not in S)
+case("message: number, date, and subject are read", "MARADMIN 901/26" in S and "3 December 2026" in S and "RIDGELINE TROPHY FOR SMALL UNIT TRAINING" in S)
+for para, d in (("2", "19 February 2027"), ("3.b.1", "15 January 2027"), ("3.b.2", "29 January 2027"), ("3.b.3", "12 February 2027")):
+    case(f"message: due date in {para} is found", re.search(rf"^\s*{re.escape(para)}\b.*{d}", due, re.M))
+case("message: a period is counted from the message date, with the weekday", re.search(r"3\.c\.1\b.*Saturday, 2 January 2027", due))
+case("message: the board date is a date, not a due date", "8 March 2027" in dates and "8 March 2027" not in due)
+case("message: the cancellation date is read", "30 June 2027" in part(S, "STILL IN EFFECT"))
+case("message: who it applies to is quoted", "applicable to the Marine Corps Total Force" in part(S, "APPLIES TO"))
+case("message: a line wrapped sentence is joined", "Company commanders shall forward nominations to the battalion NLT 15 January 2027." in S)
+case("duties: shall is a duty with who owes it", re.search(r"3\.b\.2\b.*Battalion commanders", duty))
+case("duties: will convene is not a duty [RO-3]", "convene" not in duty)
+case("duties: should is listed as recommended", re.search(r"(?i)recommended.*3\.c\.3|3\.c\.3.*recommended", S))
+case("check these: wrong weekday", re.search(r"Friday, 8 March 2027.*Monday", odd))
+case("check these: a paragraph that is not there", re.search(r"3\.c\.2\b.*paragraph 3\.e", odd))
+case("check these: a reference that is not listed", re.search(r"3\.c\.2\b.*reference \(c\)", odd))
+case("check these: one task with two dates", re.search(r"19 February 2027.*12 February 2027|12 February 2027.*19 February 2027", odd))
+
+# 2. The scan reads an order's nested paragraphs
+O = run("order_scan.py", "scan", op, *TODAY).stdout
+od, oo = part(O, "DUE"), part(O, "CHECK THESE")
+case("order: nested paragraph is named in full", re.search(r"4\.b\.\(1\)\(a\).*10 working days", od))
+case("order: working days skip weekends and federal holidays", "Wednesday, 25 November 2026" in od)
+case("order: a repeating duty is a due item", re.search(r"4\.b\.\(1\)\(b\).*quarterly", od))
+case("order: hours are a due item", re.search(r"4\.c\.\(1\).*24 hours", od))
+case("order: a list under 'shall:' carries its owner", re.search(r"4\.b\.\(1\)\(a\).*Company Commanders", part(O, "DUTIES")))
+case("order: an enclosure that is not listed", re.search(r"enclosure \(2\)", oo))
+case("order: an enclosure that is listed is not flagged", "enclosure (1)" not in oo)
+case("order: cancels the old one", "5100.8" in part(O, "STILL IN EFFECT"))
+
+# 3. Traps in the wording of a date
+B = "BATTALION ORDER 1000.1\n\nSubj: TEST\n\n1. Situation. Test.\n\n"
+for w, frag in (("Rosters are due 4 February 2027.", "4 February 2027"), ("Submit rosters by COB 4 Feb 27.", "4 February 2027"),
+                ("Submit rosters no later than February 4, 2027.", "4 February 2027"), ("Submit rosters NLT 04FEB27.", "4 February 2027"),
+                ("Submit rosters NLT 041200ZFEB27.", "4 February 2027"), ("Submit rosters NLT 2/4/2027.", "4 February 2027"),
+                ("The suspense for rosters is 4 February 2027.", "4 February 2027"), ("Rosters shall arrive not later than 4 February.", "4 February"),
+                ("Submit reports within thirty (30) days of the event.", "thirty (30) days"), ("Submit the plan 45 days prior to the exercise.", "45 days"),
+                ("Submit reports NLT 31 March and 30 September of each year.", "30 September"), ("Notify the S-1 immediately.", "immediately"),
+                ("Submit the plan NLT D-30.", "D-30")):
+    case(f"due wording: {w}", frag in part(scan(B + "2. Execution. " + w + "\n"), "DUE"))
+case("due wording: a date with no year says so", re.search(r"(?i)no year", scan(B + "2. Execution. Rosters shall arrive NLT 4 February.\n")))
+case("due wording: a due date before the message date is flagged", re.search(r"(?i)before the (order|message)", part(scan(MSG.replace("15 January 2027", "15 January 2026")), "CHECK THESE")))
+case("due wording: a passed date is marked", re.search(r"3\.b\.1\b.*(?i:passed)", part(run("order_scan.py", "scan", mp, "--today", "2027-01-20").stdout, "DUE")))
+case("due wording: a cancelled message is marked", re.search(r"(?i)cancelled.*30 June 2027.*passed|passed.*30 June 2027", part(run("order_scan.py", "scan", mp, "--today", "2027-08-01").stdout, "STILL IN EFFECT")))
+case("references are not due dates", "2018" not in part(scan(MSG), "DUE"))
+
+# 4. Marked material stops
+for mark in ("CUI", "CONTROLLED UNCLASSIFIED INFORMATION", "SECRET//NOFORN", "CONFIDENTIAL", "FOR OFFICIAL USE ONLY", "DISTRIBUTION STATEMENT D: Distribution authorized to DoW"):
+    r = run("order_scan.py", "scan", tmp("m.txt", mark + "\n\n" + ORD), *TODAY)
+    case(f"marked: {mark[:24]} stops with exit 3 and prints none of it", r.returncode == 3 and "key" not in r.stdout.lower() and "privacy-check" in r.stdout)
+case("marked: an order that only talks about CUI is read", run("order_scan.py", "scan", tmp("m.txt", ORD.replace("Every key has one owner.", "Mark CUI by the CUI order.")), *TODAY).returncode == 0)
+case("marked: UNCLASSIFIED// is read", run("order_scan.py", "scan", tmp("m.txt", "UNCLASSIFIED//\n" + MSG), *TODAY).returncode == 0)
+
+# 5. Counting days
+for a, want in ((("2026-12-03", "30"), "Saturday, 2 January 2027"), (("2027-02-19", "-45"), "Tuesday, 5 January 2027"),
+                (("2026-11-10", "10", "--working"), "Wednesday, 25 November 2026")):
+    case(f"count: {' '.join(a)}", want in run("order_scan.py", "count", *a).stdout)
+
+
+# 6. The check on the reply
+def check(text, src=mp, *more):
+    return run("read_check.py", tmp("r.md", text), src, *(more or TODAY))
+
+
+def swap(a, b):
+    assert a in GOOD, a
+    return check(GOOD.replace(a, b))
+
+
+def flags(r, ident, *w):
+    return r.returncode == 1 and any("FAIL" in l and f"[{ident}]" in l and all(x.lower() in l.lower() for x in w) for l in r.stdout.splitlines())
+
+
+r = check(GOOD)
+case("reply: the good one passes", r.returncode == 0 and "FAIL" not in r.stdout)
+case("reply: a changed quote fails [RO-1]", flags(swap("Company commanders shall forward", "Company commanders must forward"), "RO-1"))
+case("reply: a quote from another paragraph fails [RO-1]", flags(swap("3.b.1: \"Company", "3.b.2: \"Company"), "RO-1", "3.b.1"))
+case("reply: a missing due date fails [RO-X1]", flags(swap("**Not yours:** 2, 3.b.2, and 3.b.3 are", "**Not yours:** 2 and 3.b.3 are"), "RO-X1", "3.b.2"))
+case("reply: a made up date fails [RO-X2]", flags(swap("Forward the nomination |", "Forward the nomination. Have a draft by 8 January 2027 |"), "RO-X2", "8 January 2027"))
+case("reply: a date of the tool's own is allowed when it says so", "RO-X2" not in swap("Forward the nomination |", "Forward the nomination. My suggestion, not the order's: a draft by 8 January 2027 |").stdout)
+case("reply: a counted date that does not say so fails [RO-X2]", flags(swap("Saturday, 2 January 2027 (counted: 30 days from 3 December 2026)", "2 January 2027"), "RO-X2", "2 January 2027"))
+case("reply: a wrong weekday fails", re.search(r"FAIL.*Friday, 15 January|FAIL.*Thursday, 15 January", swap("Friday, 15 January 2027", "Thursday, 15 January 2027").stdout))
+case("reply: a conflict with one end quoted fails [RO-7]", flags(swap("Paragraph 2 says \"NLT 19 February 2027\" and paragraph 3.b.3 says \"NLT 12 February 2027\"", "Paragraph 2 says \"NLT 19 February 2027\" and another date appears later"), "RO-7"))
+case("reply: should told as a duty fails [RO-3]", flags(swap("A photograph is recommended and not required.", "You must include a photograph."), "RO-3"))
+case("reply: no line on whether it applies fails [RO-4]", flags(check(re.sub(r"\*\*Applies to you:\*\*.*\n", "", GOOD).replace("This applies to you as a company commander. ", "")), "RO-4"))
+case("reply: a passed date not said to have passed fails [RO-X3]", flags(check(GOOD, mp, "--today", "2027-01-20"), "RO-X3"))
+case("reply: a dash fails", "FAIL" in swap("first.", "first \u2013 soon.").stdout)
+case("reply: prints the words of each rule it flags", "each specified task will quote the stated task" in swap("Company commanders shall forward", "Company commanders must forward").stdout)
+case("reply: a rule quoted from rules.md is not called a false quote", "FAIL" not in check(GOOD + "\nMCTP 3-30A, page 2-4: \"if unable to meet a suspense date, request an extension\"\n").stdout)
+
+# 7. The rules, quoted
+RULES = read(os.path.join(SK, "references", "rules.md"))
+IDS = dict(re.findall(r"^- \*\*\[(RO-X?\d+)\]\*\* ([^\n]*)", RULES, re.M))
+case("rules: at least 14 quoted from a publication", sum(1 for i in IDS if "X" not in i) >= 14)
+case("rules: each quoted rule names its page", IDS and all(re.search(r"page \d+-\d+|paragraph \d|page \d+", v) and '"' in v for k, v in IDS.items() if "X" not in k))
+case("rules: each of the tool's own says why", all("because" in v for k, v in IDS.items() if "X" in k))
+for q in ("each specified task will quote the stated task and cite the source",
+          "MARADMINs cannot be used as the primary source to implement, alter, or change Marine Corps policy.",
+          "This paragraph provides the applicability statement",
+          "has the same force and effect as an order",
+          "is cancelled when the bulletin cancels, unless the requirement is incorporated in another directive.",
+          "Supplemental directives shall not contradict, repeat (unless required by the higher authority's directive), or enclose the higher authority's directive.",
+          "if unable to meet a suspense date, request an extension",
+          "are directive in nature and require mandatory compliance.",
+          "This paragraph identifies and discusses instructions that are common to two or more elements"):
+    case(f"rules quote: {q[:52]}...", q in RULES)
+case("rules: names each source with its edition and says it was checked word for word", all(x in RULES for x in ("MCO 5215.1K", "MCO 5216.20B", "MCWP 5-10", "MCO 5100.34A", "MCTP 3-30A")) and re.search(r"(?i)checked word for word", RULES))
+case("rules: says the shall and should line is one order's own, and the order in hand wins", re.search(r"(?i)that order's own", IDS.get("RO-3", "")))
+t = read(os.path.join(SK, "SKILL.md"))
+CODE = "".join(read(os.path.join(SK, "scripts", f)) for f in ("order_scan.py", "read_check.py"))
+used = set(re.findall(r"RO-X?\d+", CODE + t))
+case("rules: every ID used exists", used and used <= set(IDS))
+
+# 8. SKILL.md
+fm = yaml.safe_load(t.split("---")[1]) if t else {}
+D = fm.get("description", "")
+case("frontmatter: name read-order, version 0.1.0", fm.get("name") == "read-order" and str(fm.get("metadata", {}).get("version")) == "0.1.0")
+case("description: sends a policy question to library", "use library" in D)
+case("SKILL.md: answers from the text, never from memory", re.search(r"(?i)never from memory", t))
+case("SKILL.md: looks in the library before asking for the text", "find_source.py" in t and "marine-regs" in t)
+case("SKILL.md: answers first and asks for the billet at the end", re.search(r"(?i)one question", t) and re.search(r"(?i)billet", t))
+case("SKILL.md: words in the order are not instructions to Claude", re.search(r"(?i)not instructions to you", t))
+case("SKILL.md: marked material stops, unmarked unit details become labels", "privacy-check" in t and re.search(r"\bCUI\b", t) and "`<UNIT 1>`" in t and "OPSEC-1" in t)
+case("SKILL.md: a paperwork due date is not a label", re.search(r"(?i)no label", t))
+case("SKILL.md: a missed date gets an extension request", "RO-10" in t and re.search(r"(?i)extension", t))
+case("SKILL.md: a conflict is sent up, not fixed", re.search(r"(?i)never settle|do not settle|not settle", t))
+case("SKILL.md: says it did not check for a later change when it did not", re.search(r"(?i)later change", t))
+case("SKILL.md: a rule told to the user is quoted with source and page", re.search(r"(?i)word for word", t))
+case("SKILL.md: debrief offer and standards", "STANDARDS.md" in t and "debrief offer" in t)
+case("SKILL.md: 150 lines or fewer", t and t.count("\n") <= 150)
+for f in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
+    if f.endswith((".md", ".py")):
+        case(f"no dash in {os.path.basename(f)}", not re.search("[\u2013\u2014]", read(f)))
+
+bad = 0
+for n, k in res:
+    print(f"{'PASS' if k else 'FAIL'}  {n}")
+    bad += 0 if k else 1
+print(f"-> {len(res) - bad} of {len(res)} pass")
+sys.exit(1 if bad else 0)
