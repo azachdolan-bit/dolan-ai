@@ -74,6 +74,7 @@ The award, fitrep, and counseling tools coach: they ask the questions, explain w
 | `fitrep` | Walks a reporting senior through Sections B, C, and I, or a Marine through their own MROW input, then checks it against MCO 1610.7B |
 | `counseling` | Walks a leader through a counseling record to MCO 1500.61: dated incidents, the cost to the unit, and a plan with a mentor and a date |
 | `naval-letter` | Drafts, builds, and checks a naval letter, an endorsement, or a memorandum for the record to SECNAV M-5216.5 |
+| `loi` | Drafts a letter of instruction, a warning order, a unit order, or a bulletin from your facts, with every gap marked and range safety items folded in |
 
 ### Build trainers and models
 

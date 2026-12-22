@@ -29,9 +29,18 @@ qc_letter.py will refuse to pass, so nothing ships half filled):
   "kind": "mfr",                                    optional; memorandum for the record (no From/To, centered caption)
   "letterhead": ["UNITED STATES MARINE CORPS", "..."],   optional; centered lines above the heading block
   "signature_lines": ["Billet", "Grade USMC"],      optional; lines under the signature name (MFR)
+  "distribution": ["Platoon commanders"],           optional; DISTRIBUTION: block under the signature
   "endorsement": {"ordinal": "FIRST", "on": "CO ltr 1500 S-3 of 4 Sep 26"}   optional; identification line
   "label": true                                     optional; the rules file says Label assisted work: yes
 }
+A paragraph or sub may carry a "title", underlined ahead of its text: {"title": "Situation", "text": "..."}.
+
+A unit order or bulletin, to MCO 5215.1K enclosure (1) chapters 1 to 3, takes "kind": "order" or "bulletin" and:
+  "ident": "BnO 4400.2" or "BnBul 4400"       in place of ssic
+  "designation": "BATTALION ORDER 4400.2"     the line under the date
+  "canc": "Canc:  Sep 2027"                   bulletin only; "Canc frp:  Sep 2027" with a contingency
+  "distribution_statement": "DISTRIBUTION STATEMENT A:  ..."   foot of the first page
+A blank date renders as (Date Signed). The type is Courier New and the signature is on the fifth line below the text.
 
 Layout rules encoded here (see references/standard.md):
 - Times New Roman 12, 1 inch margins. Letterhead lines only when the spec gives them.
@@ -57,7 +66,6 @@ except ImportError:
 
 LINE = Pt(13.8)
 AI_LINE = "Drafted with AI assistance (Dolan AI). The author owns the words."   # standard 13
-TAB = 0.5
 SSIC_INDENT = 5.5          # 6.5 inches from the left edge of the paper inside a 1 inch margin
 LEVELS = ["{n}.", "{a}.", "({n})", "({a})"]
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -83,11 +91,15 @@ def main():
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
     out = sys.argv[2]
 
+    kind = (spec.get("kind") or "letter").lower()      # letter | mfr | order | bulletin
+    directive = kind in ("order", "bulletin")
+    face = "Courier New" if directive else "Times New Roman"   # MCO 5215.1K encl (1) ch 1 para 18.b
+    TAB = 0.8 if directive else 0.5   # "From:" in Courier New fills half an inch
     d = Document()
     st = d.styles["Normal"]
-    st.font.name = "Times New Roman"
+    st.font.name = face
     st.font.size = Pt(12)
-    st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), face)
     st.paragraph_format.space_after = Pt(0)
     st.paragraph_format.space_before = Pt(0)
     st.paragraph_format.line_spacing = LINE
@@ -131,7 +143,6 @@ def main():
         return p
 
     # ---- heading block ----------------------------------------------------
-    kind = (spec.get("kind") or "letter").lower()      # letter | mfr
     for line in spec.get("letterhead") or []:          # optional; centered above the heading block
         para(line, align=WD_ALIGN_PARAGRAPH.CENTER)
     if spec.get("letterhead"):
@@ -143,6 +154,18 @@ def main():
             para(t, left=SSIC_INDENT)
         blank()
         para("MEMORANDUM FOR THE RECORD", align=WD_ALIGN_PARAGRAPH.CENTER)
+    elif directive:
+        when = fmt_date(spec["date"]) if spec.get("date") else "(Date Signed)"
+        if spec.get("canc"):                           # second line above the identification
+            para(spec["canc"], left=4.5)
+            blank()
+        for t in (spec.get("ident") or placeholder("ident"), spec.get("originator_code") or placeholder("originator code"), when):
+            para(t, left=4.5)
+        blank()
+        para().add_run((spec.get("designation") or placeholder("designation")).upper()).underline = True
+        blank()
+        labeled("From:", spec.get("from") or placeholder("from line"))
+        labeled("To:", spec.get("to") or "Distribution List")
     else:
         for t in (spec.get("ssic") or placeholder("ssic"),
                   spec.get("originator_code") or placeholder("originator code"),
@@ -183,7 +206,12 @@ def main():
             n = idx + 1
             marker = LEVELS[level].format(n=n, a=LETTERS[idx])
             p = para(first=0.25 * level)
-            p.add_run(f"{marker}  {it['text']}")
+            p.add_run(f"{marker}  ")
+            if it.get("title"):                        # no punctuation after a title that stands alone
+                p.add_run(it["title"]).underline = True
+                p.add_run(f".  {it['text']}" if it.get("text") else "")
+            else:
+                p.add_run(it.get("text") or "")
             blank()
             if it.get("subs"):
                 emit(it["subs"], level + 1, counters)
@@ -195,22 +223,29 @@ def main():
         paragraphs = [{"text": placeholder("body")}]
     emit(paragraphs, 0, {})
 
-    # ---- signature: fourth line below the text ----------------------------
+    # ---- signature: fourth line below the text, fifth on an order or bulletin ----
     # emit() already left one blank line after the last paragraph; two more make three.
-    blank(2)
+    blank(3 if directive else 2)
     para(spec.get("signature") or placeholder("signature"), left=3.25)
     for line in spec.get("signature_lines") or []:     # MFR: billet and grade under the name (MCTP 3-30A App D)
         para(line, left=3.25)
+    if spec.get("distribution"):
+        blank()
+        para("DISTRIBUTION:  " + "; ".join(spec["distribution"]))
 
     # ---- continuation page furniture --------------------------------------
     h = sec.header.paragraphs[0]
     h.paragraph_format.tab_stops.add_tab_stop(Inches(TAB), WD_TAB_ALIGNMENT.LEFT)
     h.paragraph_format.space_before = Pt(46.2)         # Subj on the sixth line: 6 x 13.8 from the top
     h.paragraph_format.space_after = Pt(13.8)          # text resumes on the second line below
-    r = h.add_run("Subj:\t" + subj)
-    r.font.name = "Times New Roman"
+    if directive:                                      # every page carries the identification block instead
+        h.paragraph_format.space_before = Pt(0)
+        h.paragraph_format.left_indent = Inches(4.5)
+        h.add_run(spec.get("ident") or placeholder("ident")).add_break()
+    r = h.add_run(when if directive else "Subj:\t" + subj)
+    r.font.name = face
     r.font.size = Pt(12)
-    r._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+    r._element.rPr.rFonts.set(qn("w:eastAsia"), face)
     f = sec.footer.paragraphs[0]
     f.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = f.add_run()
@@ -219,20 +254,23 @@ def main():
     e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = "PAGE"; run._r.append(e)
     e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), "end"); run._r.append(e)
     for rr in f.runs:
-        rr.font.name = "Times New Roman"
+        rr.font.name = face
         rr.font.size = Pt(12)
+
+    if directive and spec.get("distribution_statement"):
+        sec.first_page_footer.paragraphs[0].add_run(spec["distribution_statement"])
 
     if spec.get("author"):
         d.core_properties.author = spec["author"]
         d.core_properties.last_modified_by = spec["author"]
     d.core_properties.title = subj.title()
     for ft in ((sec.footer, sec.first_page_footer) if spec.get("label") else ()):   # visible label, standard 13
-        lp = ft.add_paragraph() if ft is sec.footer else ft.paragraphs[0]
+        lp = ft.add_paragraph() if ft is sec.footer or directive else ft.paragraphs[0]
         lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         lr = lp.add_run(AI_LINE)
-        lr.font.name = "Times New Roman"
+        lr.font.name = face
         lr.font.size = Pt(8)
-        lr._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+        lr._element.rPr.rFonts.set(qn("w:eastAsia"), face)
     d.save(out)
 
     missing = re.findall(r"\[[A-Z ]+\]", "\n".join(p.text for p in d.paragraphs))
