@@ -1,0 +1,37 @@
+{
+  "letterhead": ["UNITED STATES MARINE CORPS", "HEADQUARTERS COMPANY"],
+  "ssic": "1700", "originator_code": "CO", "date": "2027-03-22",
+  "from": "Commanding Officer", "to": "Distribution List",
+  "subj": "LETTER OF INSTRUCTION FOR COMPANY FAMILY DAY",
+  "encls": ["Pavilion Layout"],
+  "paragraphs": [
+    {"title": "Situation", "text": "The company will hold a family day at the lakeside pavilion on Saturday, 17 April 2027, from 1100 to 1500."},
+    {"title": "Mission", "text": "On 17 April 2027 the company hosts a family day at the lakeside pavilion in order to bring Marines and their families together."},
+    {"title": "Execution", "subs": [
+      {"title": "Commander's Intent and Concept of Operations", "subs": [
+        {"title": "Commander's Intent", "text": "A relaxed day where every Marine feels welcome to bring family or a friend. Attendance is voluntary."},
+        {"title": "Concept of Operations", "text": "The day runs in three parts: setup, the event, and cleanup. The first sergeant runs the day. Enclosure (1) shows the layout."}
+      ]},
+      {"title": "Subordinate Element Missions", "subs": [
+        {"title": "1st Platoon", "text": "Set up tables and grills. Be on site at 0800 on 17 April."},
+        {"title": "2nd Platoon", "text": "Cook and serve the food from 1100 on 17 April."},
+        {"title": "3rd Platoon", "text": "Clean the pavilion and finish no later than 1630 on 17 April."},
+        {"title": "Company Gunnery Sergeant", "text": "Draw 3 grills and 12 tables from the family readiness office no later than 15 April."}
+      ]},
+      {"title": "Coordinating Instructions", "subs": [
+        {"text": "Platoon sergeants give a head count to the company gunnery sergeant no later than 2 April."},
+        {"text": "The commander decides on the rain plan, which is the gym, no later than 1200 on 16 April."}
+      ]}
+    ]},
+    {"title": "Administration and Logistics", "subs": [
+      {"text": "Attire is civilian. No alcohol is allowed."},
+      {"text": "The company gunnery sergeant confirms parking for [fill in: number of cars] cars."}
+    ]},
+    {"title": "Command and Signal", "subs": [
+      {"title": "Command", "text": "The first sergeant is in charge of the event."},
+      {"title": "Signal", "text": "The point of contact is the first sergeant at <PHONE 1>."}
+    ]}
+  ],
+  "signature": "I. M. MARINE",
+  "distribution": ["Platoon commanders", "Platoon sergeants"]
+}

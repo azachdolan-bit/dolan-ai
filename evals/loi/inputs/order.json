@@ -1,0 +1,27 @@
+{
+  "kind": "order", "letterhead": ["UNITED STATES MARINE CORPS", "HEADQUARTERS BATTALION"],
+  "ident": "BnO 4400.2", "originator_code": "S-4", "date": "",
+  "designation": "BATTALION ORDER 4400.2",
+  "from": "Commanding Officer", "to": "Distribution List", "subj": "KEY CONTROL PROCEDURES",
+  "refs": ["MCO 5530.14A"],
+  "paragraphs": [
+    {"title": "Situation", "text": "This Order sets the procedure for issuing, storing, and counting keys, per reference (a)."},
+    {"title": "Mission", "text": "Company commanders and the S-4 control and count every key in order to keep unit spaces and gear secure."},
+    {"title": "Execution", "subs": [
+      {"title": "Commander's Intent and Concept of Operations", "subs": [
+        {"title": "Commander's Intent", "text": "Every key has one owner and one place."},
+        {"title": "Concept of Operations", "text": "Each company runs its own key box. The S-4 checks them each quarter."}]},
+      {"title": "Subordinate Element Missions", "subs": [
+        {"title": "Company Commanders", "text": "Appoint a key custodian in writing within 10 days of taking command."},
+        {"title": "S-4", "text": "Inspect each key box by the last working day of each quarter."}]},
+      {"title": "Coordinating Instructions", "subs": [
+        {"text": "Report a lost key to the S-4 the same day."},
+        {"text": "Sign for a key each time it leaves the box."}]}]},
+    {"title": "Administration and Logistics", "text": "Key logs stay on file for 2 years."},
+    {"title": "Command and Signal", "subs": [
+      {"title": "Command", "text": "This Order is applicable to all Marines and Sailors assigned or attached to the battalion."},
+      {"title": "Signal", "text": "This Order is effective the date signed."}]}
+  ],
+  "signature": "I. M. MARINE", "distribution_statement": "DISTRIBUTION STATEMENT A:  Approved for public release; distribution is unlimited.",
+  "distribution": ["Company commanders", "S-4"]
+}

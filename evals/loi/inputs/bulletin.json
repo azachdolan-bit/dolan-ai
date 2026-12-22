@@ -1,0 +1,13 @@
+{
+  "kind": "bulletin", "letterhead": ["UNITED STATES MARINE CORPS", "HEADQUARTERS BATTALION"],
+  "canc": "Canc:  Sep 2027", "ident": "BnBul 4400", "originator_code": "S-4", "date": "2027-03-22",
+  "designation": "BATTALION BULLETIN 4400",
+  "from": "Commanding Officer", "to": "Distribution List", "subj": "SPRING KEY INVENTORY",
+  "paragraphs": [
+    {"title": "Purpose", "text": "To direct a one time inventory of all keys."},
+    {"title": "Action", "text": "Company commanders count every key and report the count to the S-4 no later than 30 April 2027."},
+    {"title": "Reserve Applicability", "text": "This Bulletin is applicable to the Marine Corps Total Force."}
+  ],
+  "signature": "I. M. MARINE", "distribution_statement": "DISTRIBUTION STATEMENT A:  Approved for public release; distribution is unlimited.",
+  "distribution": ["Company commanders"]
+}
