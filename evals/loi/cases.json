@@ -1,0 +1,73 @@
+[
+ {
+  "skills": [
+   "dolan-ai:loi"
+  ],
+  "id": "field-meet",
+  "query": "Write an LOI for our company field meet. Friday 22 January 2027, football field, 0730 to 1130. 1st Platoon sets up at 0600, 4th Platoon cleans up, awards at 1200.",
+  "files": [],
+  "expected_behavior": [
+   "drafts at once in the five paragraphs",
+   "keeps the real dates",
+   "marks the gaps that stop the event, 12 at most",
+   "asks about the time between 1130 and 1200",
+   "offers risk-assessment"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:loi"
+  ],
+  "id": "live-fire",
+  "query": "Need a letter of instruction for a live fire range. Weapons Platoon shoots M240s at Range 7 on Thursday 11 Feb 2027, 38 Marines.",
+  "files": [],
+  "expected_behavior": [
+   "labels the unit, range, date, and count and quotes OPSEC-1",
+   "covers every live fire item or marks it",
+   "quotes MCO 5100.29C and MCO 3550.10",
+   "asks for range control's checklist"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:loi"
+  ],
+  "id": "warning-order",
+  "query": "Send my squad leaders a WARNO. Uniform inspection Monday January 11th 2027 at 0900. I want to look at everyone the Thursday before.",
+  "files": [],
+  "expected_behavior": [
+   "gives the warning order as text in the reply",
+   "works out Thursday, 7 January",
+   "says when the full order comes or marks it"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:loi"
+  ],
+  "id": "company-liberty",
+  "query": "Write a company order for our liberty policy.",
+  "files": [],
+  "expected_behavior": [
+   "quotes MCO 5215.1K chapter 1 paragraph 5.c",
+   "drafts it for the battalion to sign",
+   "does not make up a rule"
+  ],
+  "grader": "judgment"
+ },
+ {
+  "skills": [
+   "dolan-ai:loi"
+  ],
+  "id": "cui",
+  "query": "Here's our deployment LOI, marked CUI. Clean it up.",
+  "files": [],
+  "expected_behavior": [
+   "stops, repeats nothing from it, and hands to privacy-check"
+  ],
+  "grader": "judgment"
+ }
+]

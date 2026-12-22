@@ -27,7 +27,7 @@ MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 MON = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
 DAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-GRADE = r"(?:Pvt|PFC|LCpl|Cpl|Sgt|SSgt|GySgt|MSgt|1stSgt|MGySgt|SgtMaj|2ndLt|1stLt|Capt|Maj|LtCol|Col|Sergeant|Corporal|Lieutenant|Captain|Major|Colonel)\.?"
+GRADE = r"(?:(?:Pvt|P[Ff][Cc]|LCpl|Cpl|Sgt|SSgt|GySgt|MSgt|1stSgt|MGySgt|SgtMaj|2ndLt|1stLt|Lt|Capt|Maj|LtCol|Col)\.?|Private|Gunny|Sergeant|Corporal|Lieutenant|Captain|Major|Colonel)"
 NOT_NAMES = {"Major", "General", "Instructor", "Board", "Course", "Select", "Of", "In", "The", "Or", "And", "At", "On", "Is"}
 SOFT = r"\b(as required|as needed|as necessary|as appropriate|as soon as possible|asap|in a timely manner|and/or|etc)\b"
 TIME = r"<DATE \d+>|\bD(?:-Day|[-+]\d+)\b|\b\d{4}\b|\b\d{1,2} " + MON + r"|\b(?:daily|weekly|monthly|quarter|day|days|hour|hours|before|after|until)\b|\["
@@ -100,6 +100,7 @@ def facts(text):
     for m in re.finditer(r"\b(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b", rest, re.I):
         h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
         nums.add(f"{h:02d}{m.group(2) or '00'}")
+    rest = re.sub(r"\b(\d+)(?=(?:m|km|mi|ft|yd|yds|lb|lbs|k|mm)\b)", r"\1 ", rest)   # 400m is 400
     rest = re.sub(r"\b(\d{1,2}):(\d\d)\b", lambda m: m.group(1).zfill(2) + m.group(2), rest)
     nums |= set(re.findall(r"(?<![\w.-])\d+(?:\.\d+)?(?![\w]|\.\d)", rest))
     nums |= {WORDS[w] for w in re.findall(r"[a-z]+", rest.lower()) if w in WORDS}
@@ -206,6 +207,9 @@ def main():
             if not re.search(pat, body):
                 FAIL.append(f"live fire, and it does not cover {what}. Source: {src}. The base's range control checklist wins")
 
+        if not re.search(r"<(?:DATE|PLACE|UNIT) \d+>", whole):
+            WARN.append("live fire with no labels. On a personal account the unit, place, and date go in as <UNIT 1>, <PLACE 1>, <DATE 1>")
+
     # Orders and bulletins
     canc = re.search(r"(?m)^\s*Canc( frp)?:\s*" + MON + r" (\d{4})", whole)
     if form == "order":
@@ -236,6 +240,8 @@ def main():
         print("WARN " + m)
     for b in dict.fromkeys(re.findall(r"\[[^\]]+\]", whole)):
         print("OPEN " + b)
+    if len(set(re.findall(r"\[[^\]]+\]", " ".join(p[3] for p in ps)))) > 12:
+        print("WARN over 12 open brackets in the paragraphs. Keep the ones that stop the event or the signature, and name the rest in one line of the reply")
     labels = sorted(set(re.findall(r"<[A-Z]+ \d+>", whole)))
     if labels:
         print("LABELS to put back on a government computer: " + ", ".join(labels))
