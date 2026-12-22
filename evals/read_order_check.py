@@ -176,6 +176,45 @@ case("reply: a dash fails", "FAIL" in swap("is due 2 January.", "is due 2 Januar
 case("reply: prints the words of each rule it flags", "each specified task will quote the stated task" in swap("Company commanders shall forward", "Company commanders must forward").stdout)
 case("reply: a rule quoted from rules.md is not called a false quote", "FAIL" not in check(GOOD + "\nMCTP 3-30A, page 2-4: \"if unable to meet a suspense date, request an extension\"\n").stdout)
 
+# 6b. A situation, and several orders at once
+ST = os.path.join(IN, "stack")
+B0, C1, C2 = (os.path.join(ST, f) for f in ("base.txt", "change1.txt", "change2.txt"))
+SG = read(os.path.join(ST, "reply_good.md"))
+SN = tmp("sn.md", "He drew the gear on 3 December 2026.")
+
+
+def situ(text, *more):
+    return run("read_check.py", tmp("s.md", text), B0, C1, C2, "--situation", "--notes", SN, "--today", "2026-12-21", *more)
+
+
+o = run("order_scan.py", "stack", C2, B0, C1).stdout
+case("stack: newest first, each with its date", -1 < o.find("MARADMIN 930/26") < o.find("MARADMIN 905/26") < o.find("MCO 1799.5B"))
+case("stack: says which order each one names", re.search(r"MARADMIN 930/26[^\n]*names[^\n]*MCO 1799\.5B[^\n]*MARADMIN 905/26|MARADMIN 930/26[^\n]*names[^\n]*MARADMIN 905/26[^\n]*MCO 1799\.5B", o))
+case("stack: lists every line that changes another order", all(x in o for x in ("is replaced with 20 days", "are suspended until further notice", "is rescinded")))
+case("stack: ties a change to the paragraph it changes", re.search(r"MCO 1799\.5B 3\.b\.\(1\)[^\n]*MARADMIN 905/26 2\.a", o) and re.search(r"MARADMIN 905/26 2\.b[^\n]*MARADMIN 930/26 2\.a", o))
+case("stack: lists what stays in effect", "remains in effect" in o)
+case("stack: a marked order in the stack stops it", run("order_scan.py", "stack", B0, tmp("mk.txt", "CUI\n" + read(C1))).returncode == 3)
+f = run("order_scan.py", "find", "extension|45 days", B0, C1, C2)
+case("find: gives each paragraph with its order", all(x in f.stdout for x in ("MCO 1799.5B  3.b.(2)", "MARADMIN 905/26  2.b", "MARADMIN 930/26  2.c")) and "3.c" not in f.stdout)
+case("find: nothing found says so", run("order_scan.py", "find", "helicopter", B0).returncode == 1)
+r = situ(SG)
+case("situation: the good one passes", r.returncode == 0 and "FAIL" not in r.stdout)
+case("situation: due dates that are not part of the question are not demanded", "RO-X1" not in r.stdout)
+case("situation: a changed quote fails [RO-1]", flags(situ(SG.replace("may not be delegated", "can not be delegated")), "RO-1"))
+case("situation: a quote credited to the wrong order fails [RO-1]", flags(situ(SG.replace('is due" (MARADMIN 930/26, 2.c)', 'is due" (MARADMIN 905/26, 2.c)')), "RO-1", "MARADMIN 930/26"))
+case("situation: a changed paragraph given as the rule fails [RO-X8]", flags(situ(SG + '\n4. He has 30 days: "within 30 days of issue" (MCO 1799.5B, 3.b.(1)).\n'), "RO-X8", "905/26"))
+case("situation: a date nobody gave fails [RO-X2]", flags(situ(SG + "\nTurn it in by 9 January 2027.\n"), "RO-X2"))
+case("situation: the user's own date is not made up", "3 December" not in "".join(l for l in r.stdout.splitlines() if "RO-X2" in l))
+SC = read(os.path.join(SK, "references", "scenarios.md")) if os.path.exists(os.path.join(SK, "references", "scenarios.md")) else ""
+for what, rx in (("the newest word controls only what it changes", r"only what it names"), ("a special rule governs its own case", r"special"),
+                 ("measure and round the way the order says first", r"(?i)round"), ("check the exception, and the exception's own condition", r"(?i)exception's own"),
+                 ("names the weak point of the case", r"(?i)weak point"), ("each step has who and by when", r"(?i)who does it"),
+                 ("a danger to life comes first", r"(?i)danger to life"), ("says what would change the answer", r"(?i)what would change"),
+                 ("allowed is not automatic", r"(?i)not automatic"), ("says what is no longer the rule", r"(?i)no longer the rule")):
+    case(f"scenarios.md: {what}", re.search(rx, SC))
+T0 = read(os.path.join(SK, "SKILL.md"))
+case("SKILL.md: sends a situation and a stack of orders to scenarios.md", "references/scenarios.md" in T0 and "order_scan.py stack" in T0 + SC and "order_scan.py find" in T0 + SC)
+
 # 7. The rules, quoted
 RULES = read(os.path.join(SK, "references", "rules.md"))
 IDS = dict(re.findall(r"^- \*\*\[(RO-X?\d+)\]\*\* ([^\n]*)", RULES, re.M))

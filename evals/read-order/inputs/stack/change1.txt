@@ -1,0 +1,12 @@
+R 141300Z JUL 26
+MARADMIN 905/26
+MSGID/GENADMIN/CMC L WASHINGTON DC//
+SUBJ/CHANGE TO THE LOANED FIELD GEAR PROGRAM//
+REF/A/DOC/CMC/05MAR2024//
+NARR/REF A IS MCO 1799.5B LOANED FIELD GEAR PROGRAM.//
+GENTEXT/REMARKS/1. Purpose. This message changes the reference.
+2. Changes. Except for the changes below, all guidance in reference (a) remains in effect.
+2.a. The 30 day limit in paragraph 3.b.(1) of reference (a) is replaced with 20 days from issue.
+2.b. Loan extensions under paragraph 3.b.(2) of reference (a) are suspended until further notice.
+3. This MARADMIN is applicable to the Marine Corps Total Force.
+4. Release authorized by the program director.//
