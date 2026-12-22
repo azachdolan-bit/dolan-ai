@@ -155,7 +155,7 @@ CARRY = re.compile(r"(?i)(?:\b(?:references?|refs?|paras?\.?|paragraphs?|enclosu
 def paragraphs(lines):
     """[(name, text)]. MARADMIN names (3.b.1) are taken as written. Naval order names are built from the outline."""
     out, path, name, prefix = [], [], "header", ""
-    message = any("MSGID/" in l for l in lines[:12]) or bool(re.search(r"(?m)^\d+\.[a-z]\.\d*", "\n".join(lines)))
+    message = any("MSGID/" in l for l in lines[:12]) or not re.search(r"(?m)^\s*Subj:", "\n".join(lines)) and bool(re.search(r"(?m)^\d+\.[a-z]\.\d*", "\n".join(lines)))
     out.append(["header", ""])
     for l in lines:
         ch = re.match(r"^\s*(?:Chapter|CHAPTER|Enclosure|ENCLOSURE|Appendix|APPENDIX|Annex|ANNEX) (?:\(?(\d+|[A-Z])\)?)\s*$", l)
@@ -411,8 +411,8 @@ def scan(path, today):
     return 0
 
 
-ID = r"(?:MARADMIN|ALMAR|MCO|MCBul|NAVMC|SECNAVINST|MCTP|MCWP|MCRP|BnO|RegtO)S?\s+P?\d[\d.]*[A-Z]?(?:[-/]\d\d)?(?![\d.]*\d)"
-CHANGES = re.compile(r"(?i)\b(?:replaced? (?:with|by)|replaces|superseded?s?|supersedes|rescind(?:s|ed)?|suspend(?:s|ed|ing)?|suspension|cancel(?:s|ed|led)?|will read as follows|is changed|are changed|(?:changes?|updates?) to reference|no longer|in lieu of|except for the changes|remains? (?:unchanged|in effect)|will not be restarted|incorporated into)\b")
+ID = r"(?:(?:MARADMIN|ALMAR)S?\s+\d+[-/]\d\d|(?:MCO|MCBul|NAVMC|SECNAVINST|MCTP|MCWP|MCRP|BnO|RegtO)S?\s+P?\d[\d.]*[A-Z]?(?:-\d\d)?(?![\d.]*\d))"
+CHANGES = re.compile(r"(?i)\b(?:replaced? (?:with|by)|replaces|superseded?s?|supersedes|rescind(?:s|ed)?|suspend(?:s|ed|ing)?|suspension|cancel(?:s|ed|led)?|will read as follows|is changed|are changed|(?:changes?|updates?) to reference|no longer|in lieu of|except for the changes|remains? (?:unchanged|in effect)|will not be restarted|incorporated into|in addition to the|(?:is|are) now eligible|effective immediately)\b")
 
 
 def name(s):
@@ -433,7 +433,7 @@ def read_doc(path):
         top = re.findall(rf"(?m)^\s*({ID})(?: CH-?\d+)?\s*$", text)
         num = max(set(top), key=top.count) if top else name(os.path.basename(path).replace("_", " ")) or num
     own = list(re.finditer(rf"MARINE CORPS (?:ORDER|BULLETIN) {re.escape((name(num) or num).split(' ')[-1])}[^\n]*\n.*?\bSubj:\s*(.*?)\n\s*(?:\n|1\.)", text, re.S))
-    if len(own) > 1:  # change pages come first, and the order's own title is on its own letterhead
+    if own and "Subj:" in text[:own[-1].start()]:  # change pages come first, and the order's own title is on its own letterhead
         subj = re.sub(r"\s+", " ", own[-1].group(1)).strip()
     return {"num": name(num) or num, "date": start, "subj": subj, "paras": paras, "refs": refs, "marked": marked(text), "text": text, "h": h}
 
@@ -496,11 +496,17 @@ def stack(paths):
     return 0
 
 
-def page(text, s):
+def page(text, s, para=""):
     """The page number printed at the foot of the page that a sentence or a line starts on, or nothing."""
-    m = re.search(r"\s+".join(map(re.escape, s.split()[:7])), text)
-    if not m:
+    ms = list(re.finditer(r"\s+".join(map(re.escape, s.split()[:7])), text))
+    if not ms:
         return ""
+    ch = re.match(r"chapter (\d+)", para)
+    pages = [_foot(text, m) for m in ms]
+    return next((p for p in pages if ch and p.startswith(ch.group(1) + "-")), pages[0])
+
+
+def _foot(text, m):
     end = text.find("\f", m.start())
     foot = [l for l in text[m.start():end if end > 0 else len(text)].splitlines() if l.strip()][-2:]
     n = [x.group(1) for l in foot for x in [re.match(r"\s*(\d+-\d+|\d{1,3})(?:\s+Enclosure \(\d+\))?\s*$", l)] if x]
@@ -521,7 +527,7 @@ def find(what, paths):
                     rows = [l for l in d["text"].splitlines() if re.search(what, l, re.I) and " ".join(l.split()) in x]
                     hit = [s for s in hit if len(s) <= 600] + list(dict.fromkeys(" ".join(l.split()) for l in rows))
                 for s in hit:
-                    at = page(d["text"], s)
+                    at = page(d["text"], s, n)
                     print(f"{d['num']}  {n}{', page ' + at if at else ''}  |  {s[:600]}")
     if not n_hit:
         print("NOTHING FOUND. Try the word the order would use")

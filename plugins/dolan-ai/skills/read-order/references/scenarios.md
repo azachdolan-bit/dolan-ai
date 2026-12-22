@@ -16,6 +16,7 @@ python3 <this skill's folder>/scripts/order_scan.py find "extension|45 days" <or
 `stack` puts them newest first and lists each line that changes, suspends, restores, or keeps something. `find` pulls every line on the point out of a long order, with its page. Then read those paragraphs in full, with the ones above and below.
 
 - **The newest order controls only what it names** [RO-X8]. "Except for the changes below" means the rest of the older one stands, so a rule can come half from each. A change can itself be changed: follow the chain to the end.
+- **An order can change without saying so.** The script finds words such as "changed" and "rescinded". It cannot see a new number for an old rule (60 days where the order says 90). Run `find` on the deciding word or number in every order, and compare.
 - **A suspended rule that was later restored** is back on the newer order's terms, not the old ones. Look for a new approver, a new form, and a new limit.
 - **A special rule governs its own case** over the general one in the same order. When the two name different approvers, quote both and tell the user to use the higher one until someone confirms.
 - A message that changes an order before the order is reissued: follow it, and say in one line that the order's text has not caught up. Quote [RO-11] only when the user has to pick between them.
@@ -28,6 +29,7 @@ Take each test in the order's own sequence and write three things: the test, wha
 
 - **Measure and round the way the order says before you compare.** Then show the numbers. Dates and days go through `order_scan.py count`. Add `--inclusive` when the first day counts, as with leave.
 - **Check the limit, then the exception, then the exception's own condition.** An extra allowance often needs a score, a grade, or a period of its own.
+- **Look for what excuses a duty, and the time allowed after.** Light duty, deployment, leave, or an exemption often stops the clock, and a set period starts when it ends.
 - **"May" is allowed, not automatic.** Say who decides, whether they can hand it down, and what they look at.
 - **Find the weak point.** One fact usually sinks the case or saves it. Name it early, and say what proof would settle it.
 - **A fact the user did not give is asked, never filled in** [RO-X9]. Answer now, with a line for each way it could go.
@@ -38,6 +40,8 @@ Take each test in the order's own sequence and write three things: the test, wha
 Each step has who does it, by when, and the paragraph that says so. Put them in the order they have to happen.
 
 - **A danger to life comes first,** before any paperwork, and even where the order lists it later.
+- **Protect people and evidence early,** before leave or a holiday scatters them: who is separated from whom, who is told not to retaliate or ask questions, what is saved.
+- **Walk the course you recommend to its end,** not only its first step: reviews, reports up, notices to each person, appeals, and what an extension takes. Give the other course a line or two.
 - **Talk to the person who knows the most right away** (the roommate, the clerk who returned the package), before the steps that depend on what they say.
 - Start the step that waits on someone else (a doctor, a general officer, a class) on day one.
 - Give the exact words, code, or number when the order says what to write or enter, and the common wrong entry to avoid.
@@ -59,7 +63,7 @@ About 450 words, and 550 at most, words to send included. When it runs long, cut
 6. **No longer the rule:** one line, only when the user may still be going by an older order.
 7. **What you did not see:** one line, and whether you looked for a later change. When the list you searched is old, give the date it stops.
 
-For several people, give each one a short block: the answer in bold, the rule, who signs, and the next step. No table.
+For several people, give each one a short block: the answer in bold, the rule, who signs, and the next step. No table. The numbered steps then hold only what covers more than one of them.
 
 In an emergency, skip parts 2, 6, and the debrief offer.
 

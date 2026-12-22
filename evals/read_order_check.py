@@ -205,6 +205,15 @@ case("find: gives the printed page", "page 3-2" in run("order_scan.py", "find", 
 case("stack: the title is the order's, not the cover sheet's", "GEAR LOAN PROGRAM" in run("order_scan.py", "stack", longo, C1).stdout)
 o1 = run("order_scan.py", "count", "2027-01-08", "20", "--inclusive").stdout
 case("count: a period that includes its first day", "27 January 2027" in o1 and "last day" in o1)
+cover = tmp("cover.txt", "MCO 1799.8\nSubj:    CHANGES UNDER A NEW DIRECTIVE\n\n1. Purpose. Change pages.\n\f" + " " * 40 + "MCO 1799.8\nMARINE CORPS ORDER 1799.8\nFrom: Commandant of the Marine Corps\nTo: Distribution List\nSubj:  GEAR CARE\n       PROGRAM\n\n1. Situation. This order sets care rules, per\n3.b. of this Order.\n2. Mission. Marines care for gear.\n3. Execution. The commander shall:\n    a. Keep the gear dry at all times.\n    b. Report damage to the S-4 each month.\n" + " " * 30 + "1\n\fChapter 1\n\n1. Duties. The unit will store each item on a rack.\n" + " " * 30 + "1-1" + " " * 20 + "Enclosure (1)\n\fChapter 2\n\n1. Duties. The unit will store each item on a rack. The rack is locked.\n" + " " * 30 + "2-1" + " " * 20 + "Enclosure (1)\n")
+case("stack: the title skips a cover memo", "GEAR CARE PROGRAM" in run("order_scan.py", "stack", cover, C1).stdout)
+c = run("order_scan.py", "find", "Report damage|rack", cover).stdout
+case("find: a wrapped 3.b. does not hide the lettered paragraphs of an order", re.search(r"MCO 1799.8  3\.b[^\n]*Report damage", c))
+case("find: the same words in two chapters each get their own page", re.search(r"chapter 1, 1, page 1-1", c) and re.search(r"chapter 2, 1, page 2-1", c))
+dated = tmp("dated.txt", read(C2).replace("930/26", "932/26").replace("REF/B/", "REF/D/DOC/MCO 1799.8/11APR25//\nREF/B/", 1))
+case("stack: an order number does not swallow the date after it", "1799.8/11" not in run("order_scan.py", "stack", dated, C1).stdout)
+adds = tmp("adds.txt", read(C2).replace("930/26", "933/26").replace("1. Purpose. This message resumes loan extensions.", "1. In addition to the units outlined in paragraph 2 of reference (b), the band is now eligible. "))
+case("stack: a message that adds to a paragraph is tied to it", re.search(r"MARADMIN 905/26 2 [^\n]*MARADMIN 933/26 1", run("order_scan.py", "stack", adds, C1).stdout))
 f = run("order_scan.py", "find", "extension|45 days", B0, C1, C2)
 case("find: gives each paragraph with its order", all(x in f.stdout for x in ("MCO 1799.5B  3.b.(2)", "MARADMIN 905/26  2.b", "MARADMIN 930/26  2.c")) and "3.c" not in f.stdout)
 case("find: nothing found says so", run("order_scan.py", "find", "helicopter", B0).returncode == 1)
@@ -216,6 +225,11 @@ case("situation: a quote credited to the wrong order fails [RO-1]", flags(situ(S
 case("situation: a changed paragraph given as the rule fails [RO-X8]", flags(situ(SG + '\n4. He has 30 days: "within 30 days of issue" (MCO 1799.5B, 3.b.(1)).\n'), "RO-X8", "905/26"))
 case("situation: a date nobody gave fails [RO-X2]", flags(situ(SG + "\nTurn it in by 9 January 2027.\n"), "RO-X2"))
 case("situation: the user's own date is not made up", "3 December" not in "".join(l for l in r.stdout.splitlines() if "RO-X2" in l))
+case("situation: the date a searched list stops is not a made up date", not flags(situ(SG + "\nThe message list I could open stops at 14 September 2026.\n"), "RO-X2"))
+two = 'Extensions are back (MARADMIN 930/26, 2.b). The order still says "shall be counseled in writing" (MCO 1799.5B, chapter 9, 3.b.(3)).'
+case("situation: a quote is checked against the paragraph beside its own order", not flags(situ(SG + "\n" + two + "\n"), "RO-1"))
+for what, rx in (("walks the chosen course to its end", r"(?i)to its end"), ("lists what excuses a duty and the time allowed after", r"(?i)excuse"), ("protects people and proof before a holiday", r"(?i)evidence"), ("an order can change without the word change", r"(?i)without saying so")):
+    case(f"scenarios.md: {what}", re.search(rx, read(os.path.join(SK, "references", "scenarios.md"))))
 case("situation: a reply with nothing ready to send is warned", "ready to send" in situ(re.sub(r"(?m)^>.*\n?", "", SG)).stdout and "ready to send" not in situ(SG).stdout)
 case("situation: length is judged by its own limit", "about 400" not in situ(SG + "\nHe turns it in. " * 60).stdout and "600" in situ(SG + "\nHe turns it in. " * 100).stdout)
 for what, rx in (("gives the words to send or say, every time", r"(?i)words to (?:send|say)"), ("lists every route the orders give", r"(?i)every (?:other )?route"), ("gives a way ahead when the answer is no", r"(?i)way ahead"), ("the person who knows the most is talked to first", r"(?i)knows the most"), ("a rule from outside the orders in hand is marked", r"(?i)outside the orders")):

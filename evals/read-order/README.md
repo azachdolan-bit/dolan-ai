@@ -44,4 +44,16 @@ The fixes after round 3 (check the fact the answer rests on first, send a reques
 - The judge corrected the criteria in seven places. The one that matters: the weapons handling test has to be on or after 14 December to cover all three range days, not 12 December. Both replies had it right.
 - Cost: about 617,000 subagent tokens.
 
-Fixed after round 4: words to send or say in every reply, every route and the way ahead when the answer is no, the person who knows the most first, who can sign, a shorter table, printed page numbers from `find`, and a count that includes the first day. The graded cases cover these. **They have not had a fresh agent run.**
+Fixed after round 4: words to send or say in every reply, every route and the way ahead when the answer is no, the person who knows the most first, who can sign, a shorter table, printed page numbers from `find`, and a count that includes the first day. The graded cases cover these. A fresh agent used them in round 5.
+
+## Blind round 5, 22 Dec 26: the skill won two of three, by small margins
+
+- Asks, all new, on real orders: a scout's reenlistment bonus (three messages), who in a company has to swim and who is owed a counseling (one order and one message), a late hazing complaint (a 68 page order and three messages). Criteria were written before any reply was read.
+- Scores out of 100, skill then plain Claude: bonus 89 and 85, swim 89 and 87.5, hazing complaint 86 and 91. The averages are 88 and 87.8.
+- No wrong figure, date, count, or quote was found in any of the six replies.
+- It won the bonus on the rule that a Marine who applies to change jobs can lose the bonus, the message ready to send, and saying what it had not confirmed. It won the swim roster on paragraph numbers beside each claim, the message to send, and who decides.
+- It lost the hazing complaint because its "if you investigate" steps stopped too early (no legal review, no report up, no notice of findings, no extension rule), and it left out telling the staff not to retaliate and saving evidence before leave.
+- **Rounds 4 and 5 together: eight new situations, four won and four lost, averages within a point.** On situations the skill and plain Claude reach the same answer. What the skill adds is proof: the paragraph and the words beside each claim, and what it did not see.
+- Cost: about 637,000 subagent tokens.
+
+Fixed after round 5: follow the chosen course to its end, protect people and evidence early, look for what excuses a duty, compare the deciding number across orders, and six script faults (a cover memo's title, a date read as part of an order number, lettered paragraphs lost in one long order, wrong page for repeated words, a message that adds to a paragraph, and a false flag on the date a list stops). The graded cases cover these. **They have not had a fresh agent run.**
