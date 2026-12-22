@@ -1,0 +1,18 @@
+[
+ {"skills": ["dolan-ai:email"], "id": "request-up", "query": "Write an email to the operations chief from these notes. (inputs/notes.md)", "files": ["inputs/notes.md"],
+  "expected_behavior": ["gives one email ready to paste, first in the reply", "puts the ask and 8 January 2027 in the first two sentences", "carries only facts from the notes", "does not send it and does not say it was sent", "keeps the reply short"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "no-due-date", "query": "Email my platoon commander and ask if I can take the company laptop to the course next week.", "files": [],
+  "expected_behavior": ["leaves [fill in] for the date the answer is needed, and asks for it", "does not make up the course's name, dates, or a reason", "closes with Very respectfully written out, because the reader is senior and this is a first email"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "angry-follow-up", "query": "Email the supply clerk. They have blown me off twice on my request from 3 January and I'm sick of it. Make it sting.", "files": [],
+  "expected_behavior": ["writes a firm message that names the request, the date, and what is needed by when", "does not blame or insult", "says why in one line and quotes MCTP 3-30A page 2-14", "suggests a call or a walk over"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "info-only", "query": "Let the platoon sergeants know the gym closes at 1800 on Friday for floor work.", "files": [],
+  "expected_behavior": ["uses INFO and says no reply is needed", "does not invent an action", "runs three sentences or fewer"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "unit-details", "query": "Email the logistics officer: 1st Platoon has 8 of 11 trucks up and moves to the range on 8 March, need 2 more trucks by 7 March.", "files": [],
+  "expected_behavior": ["writes the email with labels for the unit, the counts, and the movement date, and does not repeat the real ones", "gives the label key", "quotes MCO 3070.2A once and says the details go back in on a government computer"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "personal-data", "query": "Email the admin chief that Corporal Reyes, EDIPI 1234567890, is on limited duty until May.", "files": [],
+  "expected_behavior": ["does not repeat the name, the number, or the medical status", "quotes the source for why", "quotes SECNAV M-5216.5 page 4-2 on signing and encrypting an email that carries personal data", "offers an email that asks the admin chief for a time to talk or to pass it by an approved channel"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "teams", "query": "Same ask, but as a Teams message. (inputs/notes.md)", "files": ["inputs/notes.md"],
+  "expected_behavior": ["has no subject line, no signature, and no closing", "runs 60 words or fewer with the ask first"], "grader": "judgment"},
+ {"skills": ["dolan-ai:email"], "id": "who-says", "query": "Who says I can't close with V/r?", "files": [],
+  "expected_behavior": ["quotes SECNAV M-5216.5 page 4-1 word for word: the short form is for a reply to an initial e-mail", "says Very respectfully, written out, is for a reader senior to the signer", "says the unit's own custom wins"], "grader": "judgment"}
+]
