@@ -203,12 +203,12 @@ ABBR = re.compile(r"\b(?:e\.g|i\.e|No|U\.S|para|Ref|Encl|St|Mr|Ms|vs|approx|[A-Z
 
 def sentences(s):
     out, last = [], 0
-    for m in re.finditer(r"[.?!;]\s+(?=[A-Z(\"0-9])", s):
+    for m in re.finditer(r"[.?!;:]?\s+(?=-[A-Z][a-z])|[.?!;]\s+(?=[A-Z(\"0-9])", s):
         if ABBR.search(s[last:m.start() + 1]):
             continue
         out.append(s[last:m.end()].strip())
         last = m.end()
-    return [x for x in out + [s[last:].strip()] if x]
+    return [x for x in (re.sub(r"^-(?=[A-Z])", "", x) for x in out + [s[last:].strip()]) if x]
 
 
 def header(text, paras):
@@ -349,7 +349,7 @@ def scan(path, today):
     if not hit:
         print("  no applicability statement found")
     print("\nSTILL IN EFFECT")
-    hit = [(n, s) for n, x in paras for s in ([x] if re.match(r"(?i)cancellation\b", x) else sentences(x)) if re.search(r"(?i)\bcancel(?:s|ed|led|lation)?\b|\bexpires?\b|\bsupersede[sd]?\b|\b(?:order|bulletin|maradmin|message|directive) is effective\b|\bCanc(?: frp)?:", s)]
+    hit = [(n, s) for n, x in paras for s in ([x] if re.match(r"(?i)cancellation\b", x) else sentences(x)) if re.search(r"(?i)\bcancel(?:s|ed|led|lation)?\b|\bexpires?\b|\bsupersede[sd]?\b|\b(?:order|bulletin|maradmin|message|directive) is effective\b|\bin effect\b[^.]{0,30}\b(?:from|through|until)\b|\bCanc(?: frp)?:", s)]
     for n, s in hit:
         late = [d for w, d, *_ in dates(s) if isinstance(d, dt.date) and d < today and re.search(r"(?i)cancel|expire|canc", s)]
         print(f"  {n}  {s}" + ("  <- that date has PASSED" if late else ""))
@@ -374,6 +374,9 @@ def scan(path, today):
             lead = base = ""
         above = [h for h in heads if n != h and n.startswith(h) and not re.match(r"\w", n[len(h):])]
         head = f"under \"{heads[max(above, key=len)]}\"" if above else ""
+        first = re.match(r"([^.:;-][^.:;]{2,70}?) -[A-Z][a-z]", x)
+        if first:  # a heading with a dash list under it: "Tenant Unit Commanders (O-5 / O-6) -Conduct ..."
+            head = f"under \"{first.group(1)}\""
         for s in sentences(x):
             if re.search(r"(?i)\b(?:shall|will|must)\s*:$", s) or s.endswith(":") and DUTY.search(s):
                 lead, base = owner(s, ""), n

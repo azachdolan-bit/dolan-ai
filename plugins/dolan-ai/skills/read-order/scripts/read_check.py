@@ -27,6 +27,8 @@ import order_scan as O  # noqa: E402
 
 RULES = os.path.join(HERE, "..", "references", "rules.md")
 REF = r"\d+(?:\.\(?[a-z0-9]+\)?|\([a-z0-9]+\))*"
+# A paragraph as a reply names it. A bare number counts only as "paragraph 2", "(2)", "| 2 |", or "- 2:"
+NAMED = rf"(?<![\w/.])(?:{REF[:-1]}+|(?<=aragraph )\d+|(?<=para )\d+|(?<=\()\d+(?=\))|(?<=\| )\d+(?= \|)|(?<=^- )\d+(?=:))(?![\w%/])"
 OWN = re.compile(r"(?i)\b(?:my suggestion|suggested|i suggest|counted|counting|count(?:s)? from|not the (?:order|message)'s)\b")
 
 
@@ -69,9 +71,9 @@ def main():
 
     # The quotes
     for line in raw.splitlines():
-        for m in re.finditer(r'"([^"\n]{12,})"', line):
+        for m in re.finditer(r'"([^"\n]*)"', line):
             q = m.group(1)
-            if q.rstrip().endswith("?"):
+            if len(q) < 12 or q.rstrip().endswith("?"):
                 continue
             bits = [squeeze(b) for b in re.split(r"\s*(?:\.\.\.|\[[^\]]*\])\s*", q) if len(b.split()) > 1]
             if len(q.split()) < 3 or all(b in squeeze(known) for b in bits):
@@ -79,9 +81,8 @@ def main():
             if not all(b in whole for b in bits):
                 flag("FAIL", f"not the order's words: \"{q[:90]}\"", "RO-1")
                 continue
-            find = rf"(?<![\w/(.]){REF}(?![\w%/])(?! (?:{O.M})\b)"
-            before = [r for r in re.findall(find, line[max(0, m.start() - 45):m.start()]) if key(r) in by][-1:]
-            after = [r for r in re.findall(find.replace("/(.", "/."), line[m.end():].split('"')[0]) if key(r) in by][:1]
+            before = [r for r in re.findall(NAMED, line[max(0, m.start() - 45):m.start()]) if key(r) in by][-1:]
+            after = [r for r in re.findall(NAMED, line[m.end():].split('"')[0]) if key(r) in by][:1]
             near = before + after
             if near and not any(all(b in t for b in bits) for r in near for t in by[key(r)]):
                 where = [n for n, x in paras if bits and bits[0] in squeeze(x)]
@@ -89,7 +90,7 @@ def main():
                     flag("FAIL", f"\"{q[:60]}\" is given as {near[0]} and is in {where[0] if where else 'another paragraph'}", "RO-1")
 
     # Every due date in the order is accounted for
-    said = {key(r) for r in re.findall(rf"(?<![\w/]){REF}(?![\w/])", raw)}
+    said = {key(r) for r in re.findall(NAMED, raw, re.M)}
     here = [d for d in O.dates(raw)]
     for n, s, ds, pr, rate in due:
         k = key(n.split(", ")[-1])
@@ -108,6 +109,7 @@ def main():
     part = {(day, mon) for n, x in paras for w, d, wd, day, mon in O.dates(x) if d is None}
     ok = have | ({(start.day, start.month, start.year)} if start else set()) | {(a.today.day, a.today.month, a.today.year)}
     if a.notes:
+        part |= {(day, mon) for w, d, wd, day, mon in O.dates(O.flat(open(a.notes, encoding="utf-8").read())) if d is None}
         ok |= {(d.day, d.month, d.year) for w, d, *_ in O.dates(O.flat(open(a.notes, encoding="utf-8").read())) if isinstance(d, dt.date)}
     odd = " ".join(O.oddities(paras, due, other, start, h))
     owned = set()
@@ -159,7 +161,7 @@ def main():
         flag("WARN", f"quoted twice: \"{q[:60]}\". Quote once, where it is used")
     for n, s, ds, *_ in due:
         for w, d, *_x in ds:
-            if d is None and "year" not in raw.lower():
+            if d is None and "year" not in raw.lower() and key(n.split(", ")[-1]) not in theirs:
                 flag("WARN", f"{n} gives \"{w}\" with no year. Say which year you took", "RO-X2")
 
     R = dict(re.findall(r"^- \*\*\[(RO-X?\d+)\]\*\* ([^\n]*)", open(RULES, encoding="utf-8").read(), re.M))
