@@ -79,14 +79,14 @@ def main():
             if not all(b in whole for b in bits):
                 flag("FAIL", f"not the order's words: \"{q[:90]}\"", "RO-1")
                 continue
-            near = re.findall(rf"(?<![\w/(.]){REF}(?![\w%/])", line[max(0, m.start() - 45):m.start()])
-            near = [r for r in near if key(r) in by]
-            if near:
-                kids = [t for k, v in by.items() if k == key(near[-1]) for t in v]
-                if not any(all(b in t for b in bits) for t in kids):
-                    where = [n for n, x in paras if bits and bits[0] in squeeze(x)]
-                    if where or len(bits) > 1:
-                        flag("FAIL", f"\"{q[:60]}\" is given as {near[-1]} and is in {where[0] if where else 'another paragraph'}", "RO-1")
+            find = rf"(?<![\w/(.]){REF}(?![\w%/])(?! (?:{O.M})\b)"
+            before = [r for r in re.findall(find, line[max(0, m.start() - 45):m.start()]) if key(r) in by][-1:]
+            after = [r for r in re.findall(find.replace("/(.", "/."), line[m.end():].split('"')[0]) if key(r) in by][:1]
+            near = before + after
+            if near and not any(all(b in t for b in bits) for r in near for t in by[key(r)]):
+                where = [n for n, x in paras if bits and bits[0] in squeeze(x)]
+                if where or len(bits) > 1:
+                    flag("FAIL", f"\"{q[:60]}\" is given as {near[0]} and is in {where[0] if where else 'another paragraph'}", "RO-1")
 
     # Every due date in the order is accounted for
     said = {key(r) for r in re.findall(rf"(?<![\w/]){REF}(?![\w/])", raw)}
@@ -96,7 +96,7 @@ def main():
         if k in theirs:
             continue
         if k in said and not any(squeeze(b) in t for q in re.findall(r'"([^"\n]{8,})"', raw) for b in [re.split(r"\s*(?:\.\.\.|\[)", q)[0]] for t in by[k]):
-            flag("FAIL", f"{n} is named and none of its words are quoted. Add a short quote under The order's words", "RO-1")
+            flag("FAIL", f"{n} is named and none of its words are quoted. Use the order's own words for it, or put it in --not-mine if it is someone else's", "RO-1")
         if k not in said and not ds and not pr and all(re.match(r"(?i)prior|before", x) for x in rate):
             flag("WARN", f"{n} has a step tied to an event ({rate[0]}). Name it if it is the user's", "RO-X1")
         elif k not in said:
@@ -123,7 +123,7 @@ def main():
             if wd and d.strftime("%A").lower() != wd.lower() and w not in odd:
                 flag("FAIL", f"\"{w}\" is a {d.strftime('%A')}", "RO-X2")
     for unit in re.split(r"\n+", raw):
-        if re.match(r"\s*(?:\||[-*]\s|\d+\.)", unit) and not re.search(r"(?i)\b(?:passed|past|missed|late|overdue|already)\b", unit):
+        if re.match(r"\s*(?:\||[-*]\s|\d+\.)", unit) and not re.match(r'\s*[-*]\s+[\w.()]+: "', unit) and not re.search(r"(?i)\b(?:passed|past|missed|late|overdue|already)\b", unit):
             for n, s, ds, *_ in due:
                 for w, d, *_x in ds:
                     if isinstance(d, dt.date) and d < a.today and any(e == d for _, e, *_y in O.dates(unit)):
@@ -151,9 +151,12 @@ def main():
         flag("FAIL", "nothing says whether it applies to the user", "RO-4")
     if re.search("[\u2013\u2014]", open(a.reply, encoding="utf-8").read()):
         flag("FAIL", "a dash. Use a period, a comma, or two sentences")
-    n = len(re.split(r"(?im)^\W*(?:the )?(?:order|message|maradmin|bulletin|loi|tasker)'s words\b", raw)[0].split())
-    if n > 450:
-        flag("WARN", f"{n} words before The order's words, and 400 is the aim. Cut what the user does not need to act")
+    n = len(raw.split())
+    if n > 480:
+        flag("WARN", f"{n} words, and about 400 is the aim. Cut what the user does not need to act")
+    seen = [squeeze(q) for q in re.findall(r'"([^"\n]{25,})"', raw)]
+    for q in sorted({q for q in seen if sum(q in x for x in seen) > 1}):
+        flag("WARN", f"quoted twice: \"{q[:60]}\". Quote once, where it is used")
     for n, s, ds, *_ in due:
         for w, d, *_x in ds:
             if d is None and "year" not in raw.lower():
