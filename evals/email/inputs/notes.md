@@ -1,0 +1,1 @@
+Need the big classroom from the operations chief for our records class. 14 January 2027, 0800 to 1100. 32 Marines. The instructor has to confirm travel, so I need an answer by 8 January 2027. If it's taken, the library room only seats 20, so I would have to run the class twice.
