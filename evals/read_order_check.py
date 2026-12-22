@@ -200,6 +200,11 @@ case("stack: a marked order in the stack stops it", run("order_scan.py", "stack"
 cv = tmp("MCO_1799.6.txt", "From: Commandant of the Marine Corps\nTo: Distribution List\nSubj: ADMINISTRATIVE CHANGE\n\n1. Situation. This publishes a change.\n\n                 MCO 1799.6\n\n2. Mission. Marines shall return gear.\n")
 case("stack: a change cover sheet takes its number from the page headers", "MCO 1799.6" in run("order_scan.py", "stack", cv, C1).stdout and "no order number" not in run("order_scan.py", "stack", cv, C1).stdout)
 case("stack: a message that updates a paragraph is tied to it", re.search(r"MARADMIN 905/26 2 [^\n]*MARADMIN 931/26 1", run("order_scan.py", "stack", C1, tmp("c3.txt", read(C2).replace("930/26", "931/26").replace("1. Purpose. This message resumes loan extensions.", "1. This message announces updates to reference (b), MARADMIN 905/26, paragraph 2."))).stdout))
+longo = tmp("long.txt", "MCO 1799.7\nMARINE CORPS ORDER 1799.7 CHANGE-1\nSubj: ADMINISTRATIVE COVER SHEET\n1. Purpose. Change pages.\n\f" + " " * 40 + "MCO 1799.7\nMARINE CORPS ORDER 1799.7\nFrom: Commandant of the Marine Corps\nTo: Distribution List\nSubj: GEAR LOAN PROGRAM\n\n1. Situation. This order sets the loan rules.\n" + " " * 30 + "2\n\fChapter 3\n\n1. Loans. A Marine may hold gear for 45 days.\n\n" + " " * 30 + "3-2" + " " * 20 + "Enclosure (1)\n")
+case("find: gives the printed page", "page 3-2" in run("order_scan.py", "find", "45 days", longo).stdout)
+case("stack: the title is the order's, not the cover sheet's", "GEAR LOAN PROGRAM" in run("order_scan.py", "stack", longo, C1).stdout)
+o1 = run("order_scan.py", "count", "2027-01-08", "20", "--inclusive").stdout
+case("count: a period that includes its first day", "27 January 2027" in o1 and "last day" in o1)
 f = run("order_scan.py", "find", "extension|45 days", B0, C1, C2)
 case("find: gives each paragraph with its order", all(x in f.stdout for x in ("MCO 1799.5B  3.b.(2)", "MARADMIN 905/26  2.b", "MARADMIN 930/26  2.c")) and "3.c" not in f.stdout)
 case("find: nothing found says so", run("order_scan.py", "find", "helicopter", B0).returncode == 1)
@@ -211,6 +216,10 @@ case("situation: a quote credited to the wrong order fails [RO-1]", flags(situ(S
 case("situation: a changed paragraph given as the rule fails [RO-X8]", flags(situ(SG + '\n4. He has 30 days: "within 30 days of issue" (MCO 1799.5B, 3.b.(1)).\n'), "RO-X8", "905/26"))
 case("situation: a date nobody gave fails [RO-X2]", flags(situ(SG + "\nTurn it in by 9 January 2027.\n"), "RO-X2"))
 case("situation: the user's own date is not made up", "3 December" not in "".join(l for l in r.stdout.splitlines() if "RO-X2" in l))
+case("situation: a reply with nothing ready to send is warned", "ready to send" in situ(re.sub(r"(?m)^>.*\n?", "", SG)).stdout and "ready to send" not in situ(SG).stdout)
+case("situation: length is judged by its own limit", "about 400" not in situ(SG + "\nHe turns it in. " * 60).stdout and "600" in situ(SG + "\nHe turns it in. " * 100).stdout)
+for what, rx in (("gives the words to send or say, every time", r"(?i)words to (?:send|say)"), ("lists every route the orders give", r"(?i)every (?:other )?route"), ("gives a way ahead when the answer is no", r"(?i)way ahead"), ("the person who knows the most is talked to first", r"(?i)knows the most"), ("a rule from outside the orders in hand is marked", r"(?i)outside the orders")):
+    case(f"scenarios.md: {what}", re.search(rx, read(os.path.join(SK, "references", "scenarios.md"))))
 SC = read(os.path.join(SK, "references", "scenarios.md")) if os.path.exists(os.path.join(SK, "references", "scenarios.md")) else ""
 for what, rx in (("the newest word controls only what it changes", r"only what it names"), ("a special rule governs its own case", r"special"),
                  ("measure and round the way the order says first", r"(?i)round"), ("check the exception, and the exception's own condition", r"(?i)exception's own"),

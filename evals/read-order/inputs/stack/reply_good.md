@@ -14,6 +14,10 @@
 2. **Today, you:** walk it to the company commander, then the battalion S-4.
 3. **If it is not approved by 23 December:** he turns the gear in. A Marine who misses the date "shall be counseled in writing" (MCO 1799.5B, 3.b.(3)).
 
+**Send this to the battalion S-4 today:**
+
+> Request the battalion commander's decision on an extension of <LAST>'s gear loan, issued 3 December 2026 and due 23 December 2026. His written request is attached.
+
 **No longer the rule:** 30 days, and the company commander's 45 day extension (MCO 1799.5B, 3.b.(1) and 3.b.(2), changed by MARADMIN 905/26 and MARADMIN 930/26).
 
 **What would change this:** the issue date on his loan card. The messages do not say how long an extension can now run, so ask battalion whether 45 days still holds.

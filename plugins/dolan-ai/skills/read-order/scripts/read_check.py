@@ -146,6 +146,8 @@ def main():
     for unit in re.split(r"\n+", raw):
         if OWN.search(unit) or "http" in unit or any(key(x) not in [key(d["num"]) for d in docs] for x in re.findall(r"\b(?:MARADMIN|ALMAR) \d+/\d\d\b|\bMCO \d+\.\d+[A-Z]?", unit)):
             owned |= {(d.day, d.month, d.year) for w, d, *_ in O.dates(unit) if isinstance(d, dt.date)}
+            if a.situation:  # counted once with no year, then written in full in the words to send
+                owned |= {(day, mon, y) for w, d, wd, day, mon in O.dates(unit) if d is None for y in (a.today.year, a.today.year + (mon < a.today.month))}
     for unit in re.split(r"\n+", raw):
         for w, d, wd, day, mon in O.dates(unit):
             if not isinstance(d, dt.date):
@@ -184,8 +186,11 @@ def main():
     if re.search("[\u2013\u2014]", open(a.reply, encoding="utf-8").read()):
         flag("FAIL", "a dash. Use a period, a comma, or two sentences")
     n = len(raw.split())
-    if n > 480:
-        flag("WARN", f"{n} words, and about 400 is the aim. Cut what the user does not need to act")
+    most, aim = (600, "550 is the limit for a situation") if a.situation else (480, "about 400 is the aim")
+    if n > most:
+        flag("WARN", f"{n} words, and {aim}. Cut what the user does not need to act" + (". 600 is the most" if a.situation else ""))
+    if a.situation and not re.search(r"(?m)^\s*>", raw):
+        flag("WARN", "nothing is ready to send or say. Give the words for the first step in a > block")
     seen = [squeeze(q) for q in re.findall(r'"([^"\n]{25,})"', raw)]
     for q in sorted({q for q in seen if sum(q in x for x in seen) > 1}):
         flag("WARN", f"quoted twice: \"{q[:60]}\". Quote once, where it is used")

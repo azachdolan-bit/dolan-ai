@@ -432,6 +432,9 @@ def read_doc(path):
     if not name(num):  # a change cover sheet has no number of its own. The page headers or the file name do
         top = re.findall(rf"(?m)^\s*({ID})(?: CH-?\d+)?\s*$", text)
         num = max(set(top), key=top.count) if top else name(os.path.basename(path).replace("_", " ")) or num
+    own = list(re.finditer(rf"MARINE CORPS (?:ORDER|BULLETIN) {re.escape((name(num) or num).split(' ')[-1])}[^\n]*\n.*?\bSubj:\s*(.*?)\n\s*(?:\n|1\.)", text, re.S))
+    if len(own) > 1:  # change pages come first, and the order's own title is on its own letterhead
+        subj = re.sub(r"\s+", " ", own[-1].group(1)).strip()
     return {"num": name(num) or num, "date": start, "subj": subj, "paras": paras, "refs": refs, "marked": marked(text), "text": text, "h": h}
 
 
@@ -493,6 +496,17 @@ def stack(paths):
     return 0
 
 
+def page(text, s):
+    """The page number printed at the foot of the page that a sentence or a line starts on, or nothing."""
+    m = re.search(r"\s+".join(map(re.escape, s.split()[:7])), text)
+    if not m:
+        return ""
+    end = text.find("\f", m.start())
+    foot = [l for l in text[m.start():end if end > 0 else len(text)].splitlines() if l.strip()][-2:]
+    n = [x.group(1) for l in foot for x in [re.match(r"\s*(\d+-\d+|\d{1,3})(?:\s+Enclosure \(\d+\))?\s*$", l)] if x]
+    return n[-1] if n else ""
+
+
 def find(what, paths):
     n_hit = 0
     for p in paths:
@@ -503,7 +517,12 @@ def find(what, paths):
             if n != "header" and re.search(what, x, re.I) and not re.search(r"\.{6}", x):
                 n_hit += 1
                 hit = [s for s in sentences(x) if re.search(what, s, re.I)]
-                print(f"{d['num']}  {n}  |  {' '.join(hit)[:600]}")
+                if any(len(s) > 600 for s in hit):  # a table or a flowchart read as one long line. Show its rows instead
+                    rows = [l for l in d["text"].splitlines() if re.search(what, l, re.I) and " ".join(l.split()) in x]
+                    hit = [s for s in hit if len(s) <= 600] + list(dict.fromkeys(" ".join(l.split()) for l in rows))
+                for s in hit:
+                    at = page(d["text"], s)
+                    print(f"{d['num']}  {n}{', page ' + at if at else ''}  |  {s[:600]}")
     if not n_hit:
         print("NOTHING FOUND. Try the word the order would use")
         return 1
@@ -521,6 +540,7 @@ def main():
     p.add_argument("start", type=dt.date.fromisoformat)
     p.add_argument("days", type=int)
     p.add_argument("--working", action="store_true")
+    p.add_argument("--inclusive", action="store_true")
     p = sub.add_parser("stack")
     p.add_argument("orders", nargs="+")
     p = sub.add_parser("find")
@@ -533,6 +553,10 @@ def main():
             print(f"NOT FOUND: {', '.join(gone)}")
             return 2
         return stack(a.orders) if a.cmd == "stack" else find(a.what, a.orders)
+    if a.cmd == "count" and a.inclusive:
+        d = count(a.start, a.days - 1, a.working)
+        print(f"{show(d, True)}: the last day of {a.days} {'working ' if a.working else ''}days that begin on {show(a.start, True)}, both days counted")
+        return 0
     if a.cmd == "count":
         d = count(a.start, a.days, a.working)
         print(f"{show(d, True)}: {abs(a.days)} {'working ' if a.working else ''}days {'after' if a.days >= 0 else 'before'} {show(a.start, True)}"
