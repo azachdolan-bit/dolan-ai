@@ -40,6 +40,7 @@ A unit order or bulletin, to MCO 5215.1K enclosure (1) chapters 1 to 3, takes "k
   "designation": "BATTALION ORDER 4400.2"     the line under the date
   "canc": "Canc:  Sep 2027"                   bulletin only; "Canc frp:  Sep 2027" with a contingency
   "distribution_statement": "DISTRIBUTION STATEMENT A:  ..."   foot of the first page
+An open [fill in: ...], [confirm: ...], or [proposed ...] is highlighted yellow.
 A blank date renders as (Date Signed). The type is Courier New and the signature is on the fifth line below the text.
 
 Layout rules encoded here (see references/standard.md):
@@ -52,15 +53,16 @@ Layout rules encoded here (see references/standard.md):
 - Signature on the fourth line below the last line of text, starting at page center.
 - Continuation pages repeat the Subj line on the sixth line; page number centered in the foot.
 """
-import json, re, sys
+import copy, json, re, sys
 from datetime import datetime
 
 try:
     from docx import Document
     from docx.shared import Pt, Inches
-    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX, WD_TAB_ALIGNMENT
     from docx.oxml.ns import qn
     from docx.oxml import OxmlElement
+    from docx.text.run import Run
 except ImportError:
     sys.exit("python-docx is required: pip install python-docx")
 
@@ -264,6 +266,23 @@ def main():
 
     if directive and spec.get("distribution_statement"):
         sec.first_page_footer.paragraphs[0].add_run(spec["distribution_statement"])
+
+    # An open [fill in: ...], [confirm: ...], or [proposed ...] is highlighted so the signer sees it.
+    for p in d.paragraphs:
+        for run in list(p.runs):
+            parts = re.split(r"(\[(?:fill in|confirm|proposed)\b[^\]]*\])", run.text)
+            if len(parts) < 3:
+                continue
+            at = run._element
+            for x in (x for x in parts if x):
+                new = copy.deepcopy(run._element)
+                at.addnext(new)
+                at = new
+                piece = Run(new, p)
+                piece.text = x
+                if x.startswith("["):
+                    piece.font.highlight_color = WD_COLOR_INDEX.YELLOW
+            run._element.getparent().remove(run._element)
 
     if spec.get("author"):
         d.core_properties.author = spec["author"]

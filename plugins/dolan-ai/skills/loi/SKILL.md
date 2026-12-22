@@ -10,7 +10,7 @@ metadata:
 
 # Letter of instruction, warning order, unit order, or bulletin
 
-Tells a unit who does what, by when. It fails when a task has no owner or time, a date was made up, or nobody planned for something.
+Tells a unit who does what, by when.
 
 ## Standards
 
@@ -34,7 +34,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 Orders and bulletins follow MCO 5215.1K, enclosure (1), chapters 2 and 3. The warning order follows MCRP 3-10A.4, appendix C. A company, unless separately detached, may not issue an order on leave and liberty, assumption of command, alcohol, mail, or command security (chapter 1, paragraph 5.c). Quote that, and draft it for the battalion to sign.
 
-No order sets a letter of instruction's format. MCO 5215.1K lists it as exempt (chapter 1, paragraph 4.i), so the unit's way wins.
+No order sets a letter of instruction's format (chapter 1, paragraph 4.i exempts it), so the unit's way wins.
 
 ## Write it
 
@@ -42,7 +42,7 @@ No order sets a letter of instruction's format. MCO 5215.1K lists it as exempt (
 2. **Mission:** one sentence. Who, what, when, where, and "in order to" why.
 3. **Commander's Intent** is the commander's own. Use their words. With none, offer two sentences marked `[proposed, for the commander to change: ...]`.
 4. **Each task:** one owner, a verb, a time. "1st Platoon. Set up tables. Be on site at 0800 on 17 April." Never "water will be provided."
-5. **Where the user's facts disagree,** or a time cannot work, say so and ask.
+5. **Schedule:** an event with four or more times lists them in order in Coordinating Instructions, "0600. 1st Platoon sets up." Where facts disagree or cannot work, ask.
 6. **Walk the day** from first Marine to last. Find what nobody owns: setup, transport, accountability, food, water, heads, medical, weather call, cleanup, turn in, and who to call. Mark the ones that stop the event or the signature, 12 brackets at most, and name the rest in one line of the reply.
 7. **Live fire** also needs the OIC, the RSO, a corpsman or medic, the evacuation route, range control and radio, cease fire, ammunition draw and turn in, and the risk assessment worksheet. Range control's checklist wins: ask for it.
 8. **Anything that could hurt someone** needs a worksheet: offer `risk-assessment`. High-risk training goes to the first O-5 commander for approval in writing (MCO 5100.29C, Volume 2, paragraph 040304).
@@ -50,7 +50,7 @@ No order sets a letter of instruction's format. MCO 5215.1K lists it as exempt (
 
 ## Build and check
 
-A warning order goes in the reply as text. For the others, write the spec shown atop `../naval-letter/scripts/build_letter.py`. The SSIC, office code, date, and signature are `[fill in: ...]` unless the user gave them. Save the user's words as "notes.md", then:
+A warning order goes in the reply as text. For the others, write the spec shown atop `../naval-letter/scripts/build_letter.py`. Give it a letterhead: UNITED STATES MARINE CORPS, the unit, its address. The heading and signature are `[fill in: ...]` where the user gave nothing. Blanks print highlighted: say so. Save the user's words as "notes.md", then:
 
 ```
 python3 <this skill's folder>/../naval-letter/scripts/build_letter.py spec.json "<name>.docx"
