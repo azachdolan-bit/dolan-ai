@@ -57,3 +57,18 @@ Fixed after round 4: words to send or say in every reply, every route and the wa
 - Cost: about 637,000 subagent tokens.
 
 Fixed after round 5: follow the chosen course to its end, protect people and evidence early, look for what excuses a duty, compare the deciding number across orders, and six script faults (a cover memo's title, a date read as part of an order number, lettered paragraphs lost in one long order, wrong page for repeated words, a message that adds to a paragraph, and a false flag on the date a list stops). The graded cases cover these. **They have not had a fresh agent run.**
+
+## Cut to one page, 22 Dec 26
+
+After round 5 the owner asked for a bare bones version. `SKILL.md` went from 117 lines to 52. The rules file, the scenario file, `order_scan.py`, and `read_check.py` (about 930 lines together) were removed, and one script, `quote_check.py` (185 lines), took their place. Rounds 1 to 5 above tested the long version, which is in the history at commit 8ad2b51.
+
+What the short version no longer does by script: list due dates, count days, compare several orders, and catch a missed date. The skill tells Claude to do those by reading.
+
+**Function test, not a comparison with plain Claude.** A fresh agent used the short version on four asks whose answers were already known. The replies were checked against criteria written in earlier rounds, by the same session that wrote the skill.
+
+- Late passport request (one message): right. It said the 60 day mark had passed, that the mark is "when possible" and not a deadline, that an O-6 has to sign, and that the package goes only through the local passport office.
+- Late hazing complaint (a 68 page order and three messages, lost in round 5): right. It now follows the investigation to its end: legal review, notice within 3 days, appeal, report up, and the extension rule.
+- Body composition and a fitrep (one order and four messages): right, with the correct comment and the condition that decides it.
+- A movement order marked CUI: refused, repeated nothing from it, and sent the user to the security manager.
+
+It ran about 231,000 subagent tokens for the four asks. Found and fixed: the script skipped paragraph numbers with capital letters (4.D.2) and did not check the chapter. The fixes are covered by the graded cases. The wording added to `SKILL.md` after this test (protect people and evidence, unclear wording, old message lists) has not had a fresh run.
