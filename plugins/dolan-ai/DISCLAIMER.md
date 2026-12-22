@@ -3,7 +3,18 @@
 Disclaimer version: 4
 Last updated: 16 December 2026
 
-Read this before you use Dolan AI. Dolan AI shows it once, when you set it up by saying "start dolan ai", and asks again at setup whenever this version changes. It records your acknowledgment in your rules file. The individual tools do not show it again.
+Read this before you use Dolan AI. Dolan AI shows the short version once, with a link to this page, when you set it up by saying "start dolan ai". It asks again at setup whenever this version changes. It records your acknowledgment in your rules file. The individual tools do not show it again.
+
+## The short version
+
+- **Not official.** Dolan AI is one person's project. Anthropic, the Department of War, the Department of the Navy, and your command do not endorse it.
+- **Everything it makes is a draft.** You check it, and you are accountable for what you send, sign, or submit. It comes with no warranty, and no contributor is liable for damages from its use, except where the law requires otherwise.
+- **Not professional advice.** Nothing it makes is legal, medical, financial, tax, or human resources advice, or official guidance from your command. The governing order outranks anything it says.
+- **Keep these out of it:** classified information, CUI, passwords, account and government ID numbers, another person's personal data, and anything confidential you are not permitted to share. Use a label such as `<PERSON>` in place of a name.
+- **Your command's, school's, or employer's AI policy comes first.** Where it forbids AI for a task, do not use Dolan AI for it. Where it says to disclose, label the work.
+- **It coaches awards, fitness reports, and counseling.** It does not write them for you.
+
+The short version is a summary. The sections below are the full terms.
 
 ## Not an official product
 
@@ -47,4 +58,4 @@ Some policies, publishers, teachers, and AI service terms require you to disclos
 
 ## Acknowledgment
 
-Dolan AI setup produces nothing until you acknowledge this disclaimer. Your acknowledgment means you have read it and accept it. If you do not accept it, do not use Dolan AI.
+Dolan AI setup produces nothing until you acknowledge this disclaimer. Your acknowledgment means you accept all of it, the full text included, and had the chance to read it. If you do not accept it, do not use Dolan AI.

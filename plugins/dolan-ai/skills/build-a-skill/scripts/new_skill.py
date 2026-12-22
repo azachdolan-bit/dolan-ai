@@ -16,7 +16,7 @@ skill  refuses until cases.json holds three or more cases with no TODO and basel
 save   refuses a skill that skill_check.py fails. Then it makes <to>/<skill-name>/ and each subfolder first, then moves every file there through
        _build/save_product.py --move. Without the save script it moves each file itself, and an older file of the
        same name goes to _archive in its folder with "(previous, DD Mon YY)" appended.
-zip    writes <out>/<skill-name>.zip with the skill's folder at the root of the zip, leaving out _archive.
+zip    writes <out>/<skill-name>.zip with the skill's folder at the root of the zip, leaving out _archive and evals.
        Save the zip with save_product.py --move.
 Exit 0 = done, 1 = refused.
 """
@@ -194,7 +194,7 @@ def stage_zip(name, src_root, out):
     z = os.path.join(out, name + ".zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for dp, dn, fn in os.walk(src):
-            dn[:] = [x for x in dn if not x.startswith("_")]
+            dn[:] = [x for x in dn if not x.startswith("_") and not (dp == src and x == "evals")]
             for f in fn:
                 p = os.path.join(dp, f)
                 zf.write(p, (name + "/" + os.path.relpath(p, src).replace(os.sep, "/")))
