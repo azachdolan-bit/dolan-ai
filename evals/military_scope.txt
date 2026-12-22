@@ -8,6 +8,7 @@ plugins/dolan-ai/skills/memo/*
 plugins/dolan-ai/skills/risk-assessment/*
 plugins/dolan-ai/skills/edit/*
 plugins/dolan-ai/skills/email/*
+plugins/dolan-ai/skills/read-order/*
 evals/award/*
 evals/fitrep/*
 evals/counseling/*
@@ -16,6 +17,7 @@ evals/memo/*
 evals/risk-assessment/*
 evals/edit/*
 evals/email/*
+evals/read-order/*
 evals/award_check.py
 evals/fitrep_check.py
 evals/counseling_check.py
@@ -24,6 +26,7 @@ evals/memo_check.py
 evals/risk_assessment_check.py
 evals/edit_check.py
 evals/email_check.py
+evals/read_order_check.py
 evals/military_check.py
 evals/leak_check.py
 # The files that name the military tools to the user

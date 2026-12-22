@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Check a reading of an order against the order before the user acts on it. Each flag names its rule.
+
+Usage:  python3 read_check.py <reply.md> <order.txt or .pdf> [--today 2026-12-08]
+
+FAIL  a quote that is not the order's words, or not in the paragraph named; a due date in the order that the reply
+      never mentions; a date in the reply that the order does not give; a wrong weekday; a passed date not called
+      passed; a conflict quoted from one end; a recommendation told as a duty; no line on whether it applies.
+WARN  a person decides.
+
+Exit 0 = no FAIL. Exit 1 = at least one. Exit 3 = the order is marked: stop.
+"""
+import argparse
+import datetime as dt
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import order_scan as O  # noqa: E402
+
+RULES = os.path.join(HERE, "..", "references", "rules.md")
+REF = r"\d+(?:\.\(?[a-z0-9]+\)?|\([a-z0-9]+\))*"
+OWN = re.compile(r"(?i)\b(?:my suggestion|suggested|i suggest|counted|counting|count(?:s)? from|not the (?:order|message)'s)\b")
+
+
+def squeeze(s):
+    return re.sub(r"[^a-z0-9$%&@/().:;,'-]+", " ", s.lower()).replace("- ", "-").strip(" .,;:")
+
+
+def key(p):
+    return re.sub(r"[^a-z0-9]", "", p.lower())
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Check a reading of an order against the order.")
+    ap.add_argument("reply")
+    ap.add_argument("order")
+    ap.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
+    a = ap.parse_args()
+    text = O.load(a.order)
+    if O.marked(text):
+        print("STOP. The order carries a marking that keeps it out of a personal account. Go to privacy-check.")
+        return 3
+    lines = O.body(text)
+    paras = O.paragraphs(lines)
+    num, start, subj, h = O.header(text, paras)
+    due, other = O.items(paras)
+    whole = squeeze(" ".join(x for _, x in paras))
+    by = {}
+    for n, x in paras:
+        by.setdefault(key(n.split(", ")[-1]), []).append(squeeze(x))
+    raw = O.flat(open(a.reply, encoding="utf-8").read())
+    known = O.flat(open(RULES, encoding="utf-8").read()) + O.flat(open(os.path.join(HERE, "..", "..", "privacy-check", "references", "sources.md"), encoding="utf-8").read())
+    out = []
+
+    def flag(level, what, *ids):
+        if (level, what, ids) not in out:
+            out.append((level, what, ids))
+
+    # The quotes
+    for line in raw.splitlines():
+        for m in re.finditer(r'"([^"\n]{12,})"', line):
+            q = m.group(1)
+            bits = [squeeze(b) for b in re.split(r"\s*(?:\.\.\.|\[[^\]]*\])\s*", q) if len(b.split()) > 1]
+            if len(q.split()) < 3 or all(b in squeeze(known) for b in bits):
+                continue
+            if not all(b in whole for b in bits):
+                flag("FAIL", f"not the order's words: \"{q[:90]}\"", "RO-1")
+                continue
+            near = re.findall(rf"(?<![\w/(.]){REF}(?![\w%/])", line[max(0, m.start() - 45):m.start()])
+            near = [r for r in near if key(r) in by]
+            if near:
+                kids = [t for k, v in by.items() if k == key(near[-1]) for t in v]
+                if not any(all(b in t for b in bits) for t in kids):
+                    where = [n for n, x in paras if bits and bits[0] in squeeze(x)]
+                    if where or len(bits) > 1:
+                        flag("FAIL", f"\"{q[:60]}\" is given as {near[-1]} and is in {where[0] if where else 'another paragraph'}", "RO-1")
+
+    # Every due date in the order is accounted for
+    said = {key(r) for r in re.findall(rf"(?<![\w/]){REF}(?![\w/])", raw)}
+    here = [d for d in O.dates(raw)]
+    for n, s, ds, pr, rate in due:
+        k = key(n.split(", ")[-1])
+        if k not in said:
+            what = "; ".join([w for w, *_ in ds] + pr + rate) or "a due date"
+            flag("FAIL", f"{n} has a due date ({what[:80]}) and the reply does not name it. Give it, or list it under Not yours", "RO-X1")
+
+    # Every date in the reply is the order's, or says where it came from
+    have = {(d.day, d.month, d.year) for n, x in paras for w, d, *_ in O.dates(x) if isinstance(d, dt.date)}
+    part = {(day, mon) for n, x in paras for w, d, wd, day, mon in O.dates(x) if d is None}
+    ok = have | ({(start.day, start.month, start.year)} if start else set()) | {(a.today.day, a.today.month, a.today.year)}
+    odd = " ".join(O.oddities(paras, due, other, start, h))
+    owned = set()
+    for unit in re.split(r"\n+", raw):
+        if OWN.search(unit):
+            owned |= {(d.day, d.month, d.year) for w, d, *_ in O.dates(unit) if isinstance(d, dt.date)}
+    for unit in re.split(r"\n+", raw):
+        for w, d, wd, day, mon in O.dates(unit):
+            if not isinstance(d, dt.date):
+                continue
+            if (d.day, d.month, d.year) not in ok | owned and (day, mon) not in part:
+                flag("FAIL", f"\"{w}\" is not in the order. Say it was counted and from what, or that it is a suggestion", "RO-X2")
+            if wd and d.strftime("%A").lower() != wd.lower() and w not in odd:
+                flag("FAIL", f"\"{w}\" is a {d.strftime('%A')}", "RO-X2")
+    for unit in re.split(r"\n+", raw):
+        if re.match(r"\s*(?:\||[-*]|\d+\.)", unit) and not re.search(r"(?i)\b(?:passed|past|missed|late|overdue|already)\b", unit):
+            for n, s, ds, *_ in due:
+                for w, d, *_x in ds:
+                    if isinstance(d, dt.date) and d < a.today and any(e == d for _, e, *_y in O.dates(unit)):
+                        flag("FAIL", f"{O.show(d)} has passed and the reply does not say so", "RO-X3")
+
+    # Conflicts are quoted from both ends
+    m = re.search(r"(?ims)^\W*(?:problems?|conflicts?|contradictions?)\b[^\n]*\n(.*?)(?=^\s*(?:#+\s|\*\*[A-Z])|\Z)", raw)
+    for item in re.split(r"(?m)^\s*(?:\d+\.|[-*])\s+", m.group(1))[1:] if m else []:
+        two = re.search(r"(?i)\b(?:twice|two (?:dates|times|places|different)|both|conflicts?|contradicts?|disagrees?|does not match paragraph|different (?:date|place|time))\b", item)
+        if two and len(re.findall(r'"[^"\n]{4,}"', item)) < 2:
+            flag("FAIL", f"a conflict without both ends quoted: \"{item.strip()[:70]}\"", "RO-X4")
+
+    # should is not shall
+    for n, x in paras:
+        for s in O.sentences(x):
+            if not O.SOFT.search(s) or O.DUTY.search(s):
+                continue
+            core = O.stems(s[O.SOFT.search(s).end():]) - {"include", "encourag", "recommend"}
+            for line in raw.splitlines():
+                for t in re.split(r"(?<=[.?!|])\s+", re.sub(r'"[^"]*"', " ", line)):
+                    if re.search(r"(?i)\b(?:must|shall|required to|have to|need to)\b", t) and not re.search(r"(?i)\bnot required\b|\bdo(?:es)? not have to\b|recommend", t) and (len(core & O.stems(t)) >= 2 or any(len(w) > 6 for w in core & O.stems(t))):
+                        flag("FAIL", f"{n} says \"{O.SOFT.search(s).group(0)}\" and the reply says it is required: \"{t.strip()[:70]}\"", "RO-3")
+
+    if not re.search(r"(?i)\b(?:appl(?:y|ies)|applicable)\b", raw):
+        flag("FAIL", "nothing says whether it applies to the user", "RO-4")
+    if re.search("[\u2013\u2014]", open(a.reply, encoding="utf-8").read()):
+        flag("FAIL", "a dash. Use a period, a comma, or two sentences")
+    n = len(re.sub(r'"[^"]*"', " ", raw).split())
+    if n > 450:
+        flag("WARN", f"{n} words outside the quotes. Cut what the user does not need to act")
+    for n, s, ds, *_ in due:
+        for w, d, *_x in ds:
+            if d is None and "year" not in raw.lower():
+                flag("WARN", f"{n} gives \"{w}\" with no year. Say which year you took", "RO-X2")
+
+    R = dict(re.findall(r"^- \*\*\[(RO-X?\d+)\]\*\* ([^\n]*)", open(RULES, encoding="utf-8").read(), re.M))
+    print(f"READ CHECK: {num}, {len(due)} due items in the order")
+    for level in ("FAIL", "WARN"):
+        for lv, what, ids in out:
+            if lv == level:
+                print(f"  {lv}  {what} {' '.join(f'[{i}]' for i in ids)}".rstrip())
+    cited = sorted({i for o in out for i in o[2]}, key=lambda x: (len(x), x))
+    if cited:
+        print("\n  The rules, in their own words:")
+        for i in cited:
+            print(f"  {i}: {R[i]}")
+    fails = sum(1 for o in out if o[0] == "FAIL")
+    print(f"  -> {fails} failures, {len(out) - fails} warnings. It checks words and dates, not whether the reading is right")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
