@@ -32,7 +32,7 @@ RULES = os.path.join(HERE, "..", "references", "rules.md")
 REF = r"\d+(?:\.\(?[a-z0-9]+\)?|\([a-z0-9]+\))*"
 # A paragraph as a reply names it. A bare number counts only as "paragraph 2", "(2)", "| 2 |", or "- 2:"
 NAMED = rf"(?<![\w/.])(?:{REF[:-1]}+|(?<=aragraph )\d+|(?<=para )\d+|(?<=\()\d+(?=\))|(?<=\| )\d+(?= \|)|(?<=^- )\d+(?=:))(?![\w%/])"
-OWN = re.compile(r"(?i)\b(?:my suggestion|suggested|i suggest|counted|counting|count(?:s)? from|not the (?:order|message)'s)\b")
+OWN = re.compile(r"(?i)\b(?:my suggestion|suggested|i suggest|counted|counting|count(?:s)? from|not the (?:order|message)'s|(?:stops?|stopped|ends?|goes) (?:at|on|in|to)|searched)\b")
 
 
 def squeeze(s):
