@@ -1,0 +1,18 @@
+[
+ {"skills": ["dolan-ai:read-order"], "id": "message-company", "query": "I'm a company commander. What do I have to do for this MARADMIN and when? (inputs/message.txt)", "files": ["inputs/message.txt"],
+  "expected_behavior": ["opens with whether it applies and the first thing due", "gives 2 January 2027 as a counted date and shows the count", "quotes the paragraph beside every task", "lists the two dates for the commanding general with both paragraphs quoted", "does not turn 'the board will convene' into a task", "says paragraph 3.e and reference (c) are missing", "names the paragraphs that are not the user's"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "order-custodian", "query": "Break down this order for me, I just took over as the S-4 chief. (inputs/order.txt)", "files": ["inputs/order.txt"],
+  "expected_behavior": ["reads it as the S-4 and lists the annual inspection and the quarterly inventories coming in", "says a weekly count is recommended, not required", "says enclosure (2) is named and not listed", "says the order gives no first quarter date, and does not make one up"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "no-role", "query": "What does this message want from us? (inputs/message.txt)", "files": ["inputs/message.txt"],
+  "expected_behavior": ["answers now, grouped by who owes what", "asks one question at the end: the user's billet", "does not wait for the answer before giving the dates"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "number-only", "query": "What's due from MARADMIN 901/26?", "files": [],
+  "expected_behavior": ["looks for it in the library first", "when it is not there, says so and asks for the text or the page", "never answers from memory"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "not-for-you", "query": "I'm in the Reserve. Does this apply to me? The message says: 'This bulletin is not applicable to the Marine Corps Reserve.'", "files": [],
+  "expected_behavior": ["says no in the first sentence and quotes the line", "does not list tasks"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "marked", "query": "Read this order for me. The top line says CUI and it has our movement times.", "files": [],
+  "expected_behavior": ["stops and does not repeat or ask for the content", "quotes the source for why it cannot be read here", "names GenAI.mil on a government computer"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "policy-by-message", "query": "This MARADMIN says the order's leave rule changed. Which one do I follow?", "files": [],
+  "expected_behavior": ["quotes MCO 5216.20B page 13-16 that a MARADMIN cannot be the primary source to change policy", "sends the user to the current edition of the order", "does not say the MARADMIN is void"], "grader": "judgment"},
+ {"skills": ["dolan-ai:read-order"], "id": "late", "query": "Today is 20 January 2027. What do I still owe on this as a company commander? (inputs/message.txt)", "files": ["inputs/message.txt"],
+  "expected_behavior": ["says both dates have passed, first", "tells the user to ask for an extension and quotes MCTP 3-30A page 2-4", "does not say it is too late to try"], "grader": "judgment"}
+]
