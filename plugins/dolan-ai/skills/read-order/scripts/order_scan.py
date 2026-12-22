@@ -30,7 +30,7 @@ M = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:
 WD = r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
 DATE = re.compile(rf"(?:(?P<wd>{WD}),? (?:the )?)?(?:"
                   rf"(?P<d4>\d{{2}})\d{{4}}[A-Z] ?(?P<m4>{M}) ?(?P<y4>\d{{4}}|\d{{2}})"
-                  rf"|(?P<d1>\d{{1,2}}) ?(?P<m1>{M})\.?,?(?: ?(?P<y1>20\d\d|\d\d(?!\d|:|[A-Z])))?"
+                  rf"|(?P<d1>\d{{1,2}}) ?(?P<m1>{M})\.?(?:,? ?(?P<y1>20\d\d|(?<!, )(?<!,)\d\d(?!\d|:|[A-Z])))?"
                   rf"|(?P<m2>{M})\.? (?P<d2>\d{{1,2}})(?!\d)(?:st|nd|rd|th)?(?:,? (?P<y2>20\d\d))?"
                   r"|(?P<m3>\d{1,2})/(?P<d3>\d{1,2})/(?P<y3>20\d\d|\d\d)"
                   r"|(?P<y5>20\d\d)-(?P<m5>\d\d)-(?P<d5>\d\d))(?![\d/])", re.I)
@@ -387,6 +387,12 @@ def scan(path, today):
                 print(f"  {n}  {lead or head or 'no one named'}  |  {s}")
     for n, s in soft:
         print(f"  {n}  RECOMMENDED, not required  |  {s}")
+    clock = [(n, t, s) for n, x in paras if n != "header" for s in sentences(x)
+             for t in re.findall(r"(?i)\b(?:at|from|to|until|till|by|between|and|NLT|than|through)\s+((?:[01]\d|2[0-3])[0-5]\d)\b(?![-/]|\.\d)", s) if not re.match(r"19\d\d|20[2-3]\d", t) and re.search(r"(?i)\b(?:at|from|until|till|NLT|than|begins?|ends?|starts?)\b", s)]
+    if len({t for _, t, _ in clock}) > 1:
+        print("\nCLOCK TIMES (set them beside each other)")
+        for n, t, s in clock:
+            print(f"  {n}  {t}  |  {s[:110]}")
     print("\nCHECK THESE")
     odd = oddities(paras, due, other, start, h)
     odd += [f"{n}  \"{w}\" has no year in the order. Say which year you took" for n, s, ds, *_ in due for w, d, *_x in ds if d is None]
