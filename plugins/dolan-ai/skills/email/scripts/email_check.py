@@ -25,13 +25,13 @@ from apply_edits import names, numbers, stem, words  # noqa: E402  one reading o
 RULES = os.path.join(HERE, "..", "references", "rules.md")
 KEYWORDS = ("ACTION", "REQUEST", "INFO")
 VAGUE = r"\b(?:asap|as soon as possible|at your (?:earliest )?convenience|when you (?:get|have) (?:a chance|time|a minute)|in the near future|sometime (?:soon|this|next)|soonest)\b"
-ASK = r"\b(?:please|request|recommend|approve|can you|could you|would you|will you|may i|need (?:you|your|a|an|the)|ask(?:ing)? (?:for|you|that|if)|your (?:decision|approval|answer)|send me|let me know|tell me)\b"
+ASK = r"\b(?:please|request|recommend|approve|can you|could you|would you|will you|may i|need (?:you|your|a|an|the|\d+|<|[a-z]+ (?:more )?by)|ask(?:ing)? (?:for|you|that|if)|your (?:decision|approval|answer)|send me|let me know|tell me)\b"
 DAY = r"(?:\d|<|\[fill in|noon|midnight|today|tomorrow|tonight|close of business|(?:mon|tues|wednes|thurs|fri|satur|sun)day|end of)"
 WHEN = r"\b(?:by|before|no later than|nlt|until|on|at)\s+(?:the\s+|this\s+|next\s+)?" + DAY
 DEMAND = r"\b(?:you (?:must|will|need to|have to|are required to|are to)|i (?:expect|demand|need) you to|make sure you)\b"
-BLAME = r"\b(?:you (?:failed|never|ignored|neglected|forgot)|you still ha(?:ve|s)n'?t|you still have not|per my last|as i (?:already|have already|previously)|once again|for the (?:second|third|last) time|i(?:'m| am) (?:tired|sick) of|unacceptable|bl(?:ew|own) (?:me|us) off|lazy|incompetent|useless)\b"
-THREAT = r"\b(?:or else|i(?:'ll| will) (?:take|bring|go|raise|report)\b[^.?!\n]{0,40}\b(?:chain of command|first sergeant|sergeant major|commander|co|xo|boss|supervisor|inspector general))\b"
-UNIT = r"\b(?:\d+(?:st|nd|rd|th|d) (?:platoon|battalion|bn|regiment|marines|squad|division)|\d+ of (?:our |the |my )?\d+ [a-z]+ (?:are |is )?(?:up|down|deadlined|mission|ready)|(?:roll out|step off|depart|deploy|embark|convoy)\w*)\b"
+BLAME = r"\b(?:you (?:failed|never|ignored|neglected|forgot)|you still ha(?:ve|s)n'?t|you still have not|per my last|as i (?:already|have already|previously)|once again|for the (?:second|third|last) time|i(?:'m| am) (?:tired|sick) of|unacceptable|unprofessional|embarrassing|disrespectful|bl(?:ew|own) (?:me |us |my \w+ |it )?off|lazy|incompetent|useless)\b"
+THREAT = r"\b(?:or else|i(?:'ll| will) (?:take|bring|go|raise|report)\b[^.?!\n]{0,40}\b(?:chain of command|first sergeant|sergeant major|commander|co|xo|boss|supervisor|inspector general)|(?:commander|first sergeant|sergeant major|boss|supervisor) will (?:hear|know|find out))\b"
+UNIT = r"\b(?:\d+(?:st|nd|rd|th|d) (?:platoon|battalion|bn|regiment|marines|squad|division)|\d+ of (?:our |the |my )?\d+ [a-z]+ (?:are |is )?(?:up|down|deadlined|mission|ready)|\d+ [a-z]+ out of (?:our )?\d+|leav(?:e|es|ing) for the (?:range|field)|(?:roll out|step off|depart|deploy|embark|convoy)\w*)\b"
 CLOSE = {"v/r": "Very respectfully", "very respectfully": "Very respectfully", "r/": "Respectfully", "r": "Respectfully", "respectfully": "Respectfully",
          "sincerely yours": "Sincerely yours", "with great respect": "With great respect", "sincerely": "Sincerely yours"}
 FITS = {"senior": ("Very respectfully",), "junior": ("Respectfully",), "peer": ("Respectfully", "Very respectfully"),
@@ -114,6 +114,8 @@ def main():
             flag("FAIL", "nothing says by when", "EM-2")
         elif not v and not re.search(WHEN, " ".join(sents[:3]), re.I):
             flag("WARN", "the date the reader has to meet is not near the ask", "EM-2")
+        if not v and re.search(WHEN, body, re.I) and not re.search(r"\b(?:by|before|no later than|nlt|until|due|today)\b", body, re.I):
+            flag("WARN", "the only date is the event's. Say when the answer is needed", "EM-2")
         if len([s for s in sents if s.strip().endswith("?") or re.match(r"(?:please|request)\b", s.strip(), re.I)]) > 2:
             flag("WARN", "more than two asks. Number them, or send two messages", "EM-X6")
 
@@ -122,7 +124,7 @@ def main():
         given = re.sub(r"<[^>]*>", " ", flat(open(a.notes, encoding="utf-8").read()))
         plain = re.sub(r"\[fill in:[^\]]*\]|<[^>]*>", " ", topic + ".\n" + re.sub(r"(?m)^\s*\d+[.)]\s", " ", body))
         new = sorted(numbers(plain) - numbers(given))
-        for x in [x for x in new if re.fullmatch(r"20\d\d", x) or x == "2" and re.search(r"\btwice\b", plain, re.I)]:
+        for x in [x for x in new if re.fullmatch(r"20\d\d", x) or x == "2" and re.search(r"\b(?:twice|two times)\b", plain, re.I)]:
             new.remove(x)
             flag("WARN", f"{'the year ' + x if len(x) == 4 else 'twice'} is added and not in the notes. Confirm it", "EM-X3")
         if new:
@@ -131,7 +133,7 @@ def main():
         who = [w for w in names(re.sub(r"^\s*\w+", "", plain), known) if not re.fullmatch(r"(?i)marines?|sir|ma'am|good|teams|(?:mon|tues|wednes|thurs|fri|satur|sun)day", w)]
         if who:
             flag("FAIL", f"{', '.join(who)} is not in the notes. A name comes from the user", "EM-X3")
-        out_ = sorted(numbers(given) - numbers(plain))
+        out_ = sorted(numbers(re.sub(r"\b\d+(?:st|nd|rd|th|d)\b", " ", given)) - numbers(plain))
         if out_:
             flag("WARN", f"in the notes and not in the message: {', '.join(x if len(x) < 9 else 'an ID number' for x in out_)}. Tell the user what was left out", "EM-X3")
 

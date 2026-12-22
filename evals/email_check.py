@@ -125,6 +125,21 @@ r = check(GOOD.replace("REQUEST: Large classroom for the records class", "REQUES
 case("round 1: digits inside a label are not counts", not any("not in the message" in l for l in r.stdout.splitlines()))
 r = check(GOOD.replace("The class has 32 Marines.", "1st Platoon has 8 of 11 trucks up."), "peer", NOTES + " 1st Platoon has 8 of 11 trucks up")
 case("round 1: real unit details with no label are a warning [EM-X5]", warns(r, "EM-X5", "1st platoon"))
+PLUS = lambda x: swap("The class has 32 Marines.", "The class has 32 Marines. " + x)
+for x in ("My platoon has 8 trucks out of 11 working.", "We leave for the range on Friday."):
+    case(f"round 2: unit detail said another way is a warning: {x}", warns(PLUS(x), "EM-X5"))
+for x in ("You have blown off my request.", "This is unprofessional."):
+    case(f"round 2: {x} fails [EM-9]", flags(PLUS(x), "EM-9"))
+case("round 2: your commander will hear about it is a warning", warns(PLUS("Your company commander will hear about it."), "EM-9"))
+KITS = "To: Supply chief\nSubject: REQUEST: Tool kits by 20 January\n\nGood morning,\n\nI need 6 tool kits by 20 January. I asked two times.\n\nRespectfully,\n<GRADE> <LAST>\n"
+r = check(KITS, "peer", "need 6 tool kits by 20 January, asked twice")
+case("round 2: I need 6 kits is an ask", r.returncode == 0)
+r = check(KITS, "peer", "need 6 tool kits by 20 January, asked 3 January and 9 January")
+case("round 2: two times is a warning like twice", r.returncode == 0 and warns(r, "EM-X3", "twice"))
+r = check(GOOD.replace("Can you let me know by 8 January 2027? The instructor has to confirm travel after that.", ""), "peer", NOTES)
+case("round 2: an event date alone is a warning that no answer date is given [EM-2]", warns(r, "EM-2", "event"))
+r = check(GOOD, "peer", NOTES + " I run 1st Platoon.")
+case("round 2: a unit's number left out is not a dropped fact", not any("not in the message" in l for l in r.stdout.splitlines()))
 case("round 1: an ordinary message gets no unit detail warning", "EM-X5" not in check(GOOD).stdout)
 for bad in ("You failed to answer me.", "As I already told you, I need the room.", "You still haven't replied."):
     case(f"tone: \"{bad}\" fails [EM-9]", flags(swap("The class has 32 Marines.", "The class has 32 Marines. " + bad), "EM-9"))
@@ -185,6 +200,11 @@ case("SKILL.md: a rule told to the user is quoted with source and page", re.sear
 case("SKILL.md: formal correspondence goes to naval-letter", "naval-letter" in t)
 case("SKILL.md: the unit's custom wins", "Overrides/email.md" in t)
 case("round 1: no file, no path, and no notes file in the reply unless asked", re.search(r"(?i)no file path", t))
+case("round 2: the notes under a message stay shorter than the message", re.search(r"(?i)shorter than the message", t))
+case("round 2: one thing the reader will ask next, one at most", re.search(r"(?i)reader will ask next", t) and re.search(r"(?i)one at most", t))
+case("round 2: a unit detail the reader does not need is left out, not labeled", re.search(r"(?i)leave out", t) and re.search(r"(?i)fewest labels", t))
+case("round 2: warm, with a greeting", re.search(r"(?i)\bwarm", t) and PAT.count("Good morning, Sir,") + PAT.count("Good afternoon, Sir,") >= 2)
+case("round 2: a late answer goes to the person, not a group channel", re.search(r"(?i)group channel", t + PAT))
 case("round 1: an open blank holds the debrief offer", re.search(r"(?i)no debrief offer", t))
 case("round 1: reading more into the user's words is flagged", re.search(r"(?i)read more into", t))
 case("round 1: asks whether an event date is the day the thing is needed", re.search(r"(?i)event date", t))
