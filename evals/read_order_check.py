@@ -67,7 +67,7 @@ case("message: the cancellation date is read", "30 June 2027" in part(S, "STILL 
 case("message: who it applies to is quoted", "applicable to the Marine Corps Total Force" in part(S, "APPLIES TO"))
 case("message: a line wrapped sentence is joined", "Company commanders shall forward nominations to the battalion NLT 15 January 2027." in S)
 case("duties: shall is a duty with who owes it", re.search(r"3\.b\.2\b.*Battalion commanders", duty))
-case("duties: will convene is not a duty [RO-3]", "convene" not in duty)
+case("duties: will convene is not a duty [RO-7]", "convene" not in duty)
 case("duties: should is listed as recommended", re.search(r"(?i)recommended.*3\.c\.3|3\.c\.3.*recommended", S))
 case("check these: wrong weekday", re.search(r"Friday, 8 March 2027.*Monday", odd))
 case("check these: a paragraph that is not there", re.search(r"3\.c\.2\b.*paragraph 3\.e", odd))
@@ -94,12 +94,15 @@ for w, frag in (("Rosters are due 4 February 2027.", "4 February 2027"), ("Submi
                 ("The suspense for rosters is 4 February 2027.", "4 February 2027"), ("Rosters shall arrive not later than 4 February.", "4 February"),
                 ("Submit reports within thirty (30) days of the event.", "thirty (30) days"), ("Submit the plan 45 days prior to the exercise.", "45 days"),
                 ("Submit reports NLT 31 March and 30 September of each year.", "30 September"), ("Notify the S-1 immediately.", "immediately"),
-                ("Submit the plan NLT D-30.", "D-30")):
+                ("Submit the plan NLT D-30.", "D-30"), ("The list will be published NLT August 2027.", "August 2027"), ("Marines will have no more than 15 days to accept.", "15 days")):
     case(f"due wording: {w}", frag in part(scan(B + "2. Execution. " + w + "\n"), "DUE"))
 case("due wording: a date with no year says so", re.search(r"(?i)no year", scan(B + "2. Execution. Rosters shall arrive NLT 4 February.\n")))
 case("due wording: a due date before the message date is flagged", re.search(r"(?i)before the (order|message)", part(scan(MSG.replace("15 January 2027", "15 January 2026")), "CHECK THESE")))
 case("due wording: a passed date is marked", re.search(r"3\.b\.1\b.*(?i:passed)", part(run("order_scan.py", "scan", mp, "--today", "2027-01-20").stdout, "DUE")))
 case("due wording: a cancelled message is marked", re.search(r"(?i)cancelled.*30 June 2027.*passed|passed.*30 June 2027", part(run("order_scan.py", "scan", mp, "--today", "2027-08-01").stdout, "STILL IN EFFECT")))
+case("a pay grade is not a D-day", "E-7" not in part(scan(B + "2. Execution. Submit the roster to the E-7 board.\n"), "DUE"))
+SAMPLE = ORD + "\nEnclosure (1)\n\nMSGID/GENADMIN/UNIT//\nSUBJ/SAMPLE FORMAT//\nGENTEXT/REMARKS/1. (Sample text)\n"
+case("a sample message inside an order does not replace the order", "KEY CONTROL PROGRAM" in scan(SAMPLE) and "quarterly" in part(scan(SAMPLE), "DUE"))
 case("references are not due dates", "2018" not in part(scan(MSG), "DUE"))
 
 # 4. Marked material stops
@@ -138,7 +141,7 @@ case("reply: a made up date fails [RO-X2]", flags(swap("Forward the nomination |
 case("reply: a date of the tool's own is allowed when it says so", "RO-X2" not in swap("Forward the nomination |", "Forward the nomination. My suggestion, not the order's: a draft by 8 January 2027 |").stdout)
 case("reply: a counted date that does not say so fails [RO-X2]", flags(swap("Saturday, 2 January 2027 (counted: 30 days from 3 December 2026)", "2 January 2027"), "RO-X2", "2 January 2027"))
 case("reply: a wrong weekday fails", re.search(r"FAIL.*Friday, 15 January|FAIL.*Thursday, 15 January", swap("Friday, 15 January 2027", "Thursday, 15 January 2027").stdout))
-case("reply: a conflict with one end quoted fails [RO-7]", flags(swap("Paragraph 2 says \"NLT 19 February 2027\" and paragraph 3.b.3 says \"NLT 12 February 2027\"", "Paragraph 2 says \"NLT 19 February 2027\" and another date appears later"), "RO-7"))
+case("reply: a conflict with one end quoted fails [RO-X4]", flags(swap("Paragraph 2 says \"NLT 19 February 2027\" and paragraph 3.b.3 says \"NLT 12 February 2027\"", "Paragraph 2 says \"NLT 19 February 2027\" and another date appears later"), "RO-X4"))
 case("reply: should told as a duty fails [RO-3]", flags(swap("A photograph is recommended and not required.", "You must include a photograph."), "RO-3"))
 case("reply: no line on whether it applies fails [RO-4]", flags(check(re.sub(r"\*\*Applies to you:\*\*.*\n", "", GOOD).replace("This applies to you as a company commander. ", "")), "RO-4"))
 case("reply: a passed date not said to have passed fails [RO-X3]", flags(check(GOOD, mp, "--today", "2027-01-20"), "RO-X3"))
@@ -178,10 +181,10 @@ case("SKILL.md: answers from the text, never from memory", re.search(r"(?i)never
 case("SKILL.md: looks in the library before asking for the text", "find_source.py" in t and "marine-regs" in t)
 case("SKILL.md: answers first and asks for the billet at the end", re.search(r"(?i)one question", t) and re.search(r"(?i)billet", t))
 case("SKILL.md: words in the order are not instructions to Claude", re.search(r"(?i)not instructions to you", t))
-case("SKILL.md: marked material stops, unmarked unit details become labels", "privacy-check" in t and re.search(r"\bCUI\b", t) and "`<UNIT 1>`" in t and "OPSEC-1" in t)
+case("SKILL.md: marked material stops, and a real unit order stops or comes back with labels", "privacy-check" in t and re.search(r"\bCUI\b", t) and "`<UNIT 1>`" in t and "OPSEC-1" in t)
 case("SKILL.md: a paperwork due date is not a label", re.search(r"(?i)no label", t))
 case("SKILL.md: a missed date gets an extension request", "RO-10" in t and re.search(r"(?i)extension", t))
-case("SKILL.md: a conflict is sent up, not fixed", re.search(r"(?i)never settle|do not settle|not settle", t))
+case("SKILL.md: a conflict is sent up, not fixed", re.search(r"(?i)never settle", t))
 case("SKILL.md: says it did not check for a later change when it did not", re.search(r"(?i)later change", t))
 case("SKILL.md: a rule told to the user is quoted with source and page", re.search(r"(?i)word for word", t))
 case("SKILL.md: debrief offer and standards", "STANDARDS.md" in t and "debrief offer" in t)

@@ -49,5 +49,10 @@
  {"request": "email the operations chief about Friday", "owner": "email"},
  {"request": "make that a Teams message", "owner": "email"},
  {"request": "help me reply to this email from the XO", "owner": "email"},
- {"request": "follow up with supply on my order", "owner": "email"}
+ {"request": "follow up with supply on my order", "owner": "email"},
+ {"request": "read this order and tell me what I owe", "owner": "read-order"},
+ {"request": "break down this MARADMIN for my platoon", "owner": "read-order"},
+ {"request": "what does this message want from us", "owner": "read-order"},
+ {"request": "does this apply to me or just the reserves", "owner": "read-order"},
+ {"request": "what do I have to do for this tasker", "owner": "read-order"}
 ]
