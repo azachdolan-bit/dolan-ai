@@ -92,6 +92,8 @@ for f in sorted(glob.glob(os.path.join(P, "**", "*.md"), recursive=True) + glob.
         if ln.lstrip().startswith(">"):
             continue   # a block quote reproduces its source verbatim
         ln = re.sub(r"https?://\S+", "", ln)  # a web address is spelled as its owner spells it
+        if os.path.basename(f) == "rules.md":
+            ln = re.sub(r'"[^"]*"', "", ln)  # a rules file quotes its sources word for word, their spelling included
         for w in BRITISH:
             for mm in re.finditer(r"(?<![a-z])" + w + r"[a-z]*", ln):
                 hits.append(f"{os.path.relpath(f, ROOT)}: {mm.group(0)}")

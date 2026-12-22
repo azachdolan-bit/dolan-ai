@@ -1,0 +1,14 @@
+R 101500Z NOV 26
+MARADMIN 930/26
+MSGID/GENADMIN/CMC L WASHINGTON DC//
+SUBJ/RESUMPTION OF LOANED FIELD GEAR EXTENSIONS//
+REF/A/DOC/CMC/05MAR2024//
+REF/B/MSG/CMC/141300ZJUL26//
+NARR/REF A IS MCO 1799.5B LOANED FIELD GEAR PROGRAM. REF B IS MARADMIN 905/26, CHANGE TO THE LOANED FIELD GEAR PROGRAM.//
+GENTEXT/REMARKS/1. Purpose. This message resumes loan extensions.
+2. Execution.
+2.a. The suspension in paragraph 2.b of reference (b) is rescinded.
+2.b. The battalion commander is the approval authority for an extension. This authority may not be delegated.
+2.c. Extension requests shall be submitted in writing before the loan is due.
+3. This MARADMIN remains in effect until canceled.
+4. Release authorized by the program director.//

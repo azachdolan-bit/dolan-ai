@@ -1,7 +1,7 @@
 {
   "name": "dolan-ai",
   "displayName": "Dolan AI",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "Tools for Marines, students, and working professionals: capture a source and study it, check work with blind reviewers, write to a published standard, get coached through awards, fitness reports, and counseling without the tool writing them for you, keep a working folder in order, and build phone apps by describing them. Say \"debrief\" after a project and it suggests changes to your rules, your memory, and your own skills. Method only, never your data.",
   "author": {
     "name": "Zach Dolan"
