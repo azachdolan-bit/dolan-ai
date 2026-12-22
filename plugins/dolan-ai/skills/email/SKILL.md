@@ -34,7 +34,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 ## Before you write
 
 1. **Marked CUI or classified, or a Marine's record, ID number, medical status, or discipline:** stop and hand to `privacy-check`, which quotes its source. Do not repeat the details. Offer a message that carries none of them, such as one that asks the reader for a time to talk. If the user must send personal data from work, quote [EM-11].
-2. **Real unit details with no marking** (readiness counts, movement or training dates, places, named units, the Marine card's OPSEC lines): write the email with `<UNIT 1>`, `<DATE 1>`, `<COUNT 1>` in their place, and never repeat the real ones. Say so once: what was labeled, the source quoted from `../privacy-check/references/sources.md` [OPSEC-1], why it matches, and that the details go back in on a government computer. Put a label key under the message. **Ordinary business gets no label:** a due date for paperwork, a class time, a room, a billet, a meeting.
+2. **Real unit details with no marking** (readiness counts, movement or training dates, places, named units, the Marine card's OPSEC lines): write the email with `<UNIT 1>`, `<DATE 1>`, `<COUNT 1>` in their place, and never repeat the real ones. Say so once: what was labeled, the source quoted from `../privacy-check/references/sources.md` [OPSEC-1], why it matches, and that the details go back in on a government computer. Use the fewest labels that work: leave out a detail the reader does not need, and tell the user you did. Put a label key under the message. **Ordinary business gets no label:** a due date for paperwork, a class time, a room, a billet, a meeting.
 3. **Another person** is a billet or a label (`<LAST>`). The user's own name goes in as the user gives it, or as `<GRADE> <LAST>`.
 4. **The command's way:** `Overrides/email.md`, then the rules file. It wins over every rule here [EM-X7].
 
@@ -60,7 +60,7 @@ Read `references/patterns.md` for the shape that fits. `references/rules.md` hol
 - **Closing** by who reads it [EM-4]: "Very respectfully," to a senior, "Respectfully," to a junior, either to a peer, "Sincerely yours," to a civilian. Written out on a first email. "V/r," is for a reply [EM-5].
 - **Sender:** grade and last name, and the billet when the reader may not know the user. Add `<PHONE>` when a call back would be faster.
 - **Copy** only who needs it, and no one over the reader's head as pressure [EM-7]. When the ask skips a level of the user's chain, say so to the user [EM-X9].
-- **It sounds like the user.** Plain words, "I" and "you", no "I hope this finds you well", no "please be advised". Match any email of theirs they showed you.
+- **It sounds like the user,** and it is warm: a greeting ("Good morning, Sir,"), whole sentences, and a thank you when it asks for help. Short is not curt. Plain words, "I" and "you", no "I hope this finds you well", no "please be advised". Match any email of theirs they showed you.
 
 **When the user is angry:** write the firm version, not the sharp one. Say why in one line and quote [EM-9]. Never write an insult or a threat into it.
 
@@ -78,13 +78,13 @@ Fix every FAIL. Read every WARN. Then read the message once as the reader: what 
 
 ## The reply
 
-Keep it short. An email should not come with a page of notes.
+Keep it short. The notes under a message stay shorter than the message, so give only the lines that change what the user does.
 
 1. **The message first,** in one block, ready to paste. A label notice or a stop may go ahead of it, in two lines.
-2. **Fill in or confirm:** each marked gap, and any fact from the notes you left out. Skip this part when there is none.
-3. **Before you send:** only what applies to this message. An attachment needs a digital signature [EM-12]. A call may work better [EM-10]. A level of the chain was skipped [EM-X9]. Each sourced one quotes its rule word for word, with the publication and page. One line each, and no file path, work file, or check result.
+2. **Fill in or confirm:** each marked gap, and any fact from the notes you left out. Skip this part when there is none. Name, unit, and phone blanks speak for themselves.
+3. **Before you send:** only what applies to this message. An attachment needs a digital signature [EM-12]. A call may work better [EM-10]. A level of the chain was skipped [EM-X9]. Each sourced one quotes its rule word for word, with the publication and page. The one thing the reader will ask next, one at most, when the answer would change the message ("What kind of truck, and do you need drivers?"). One line each, and no file path, work file, or check result.
 
-Do not explain the choices you made unless the user asks. When the user asks "who says?", give the quote, the publication, and the page from `references/rules.md`, and say what the rule covers. Several rules on closings and routing are in the manual's part on formal e-mail. Never quote one as if it bound an ordinary email. When the rule is the tool's own (an EM-X ID), say so and say why.
+Do not explain the choices you made unless the user asks. When the user asks "who says?", give the quote, the publication, and the page from `references/rules.md`, and say what the rule covers and whether it orders or suggests. Several rules on closings and routing are in the manual's part on formal e-mail. Never quote one as if it bound an ordinary email. When the rule is the tool's own (an EM-X ID), say so and say why.
 
 ## Rules
 

@@ -13,7 +13,7 @@ The ask and the date, why in the fewest facts, what happens if the answer is no.
 ```
 Subject: REQUEST: Approve a second supply layout on 20 January 2027
 
-Sir,
+Good morning, Sir,
 
 I request your approval to hold a second supply layout on 20 January 2027. I need your answer by 13 January 2027 so I can reserve the lot.
 
@@ -66,7 +66,7 @@ Good afternoon,
 
 Can you tell me by noon on 15 January 2027 where the 3 January 2027 tool order stands? We cannot start the repairs without it.
 
-If something is holding it up, what is it, and what do you need from us?
+If something is holding it up, what is it, and what do you need from us? Thank you for your help with this.
 
 Respectfully,
 <GRADE> <LAST>
@@ -79,7 +79,7 @@ Call first when the reader is senior [EM-10]. The email follows the call. What h
 ```
 Subject: ACTION: The range request went in late, and I need your decision by 12 January 2027
 
-Sir,
+Good afternoon, Sir,
 
 I turned in the range request two days late, and I need your decision by 12 January 2027 on which date to ask for. This is my mistake.
 
@@ -96,7 +96,7 @@ Answer in the first sentence. Keep their subject [EM-15]. The short closing is f
 ```
 Subject: RE: Classroom for the records class
 
-Sir,
+Good morning, Sir,
 
 Yes, 14 January 2027 works. We will be out of the room by 1100.
 
@@ -108,7 +108,7 @@ V/r,
 
 ## Teams message
 
-A greeting, the ask, the date, one reason. 60 words. Never "hi" alone and then a wait for an answer. Anything that needs a record goes in an email.
+A greeting, the ask, the date, one reason. 60 words. Never "hi" alone and then a wait for an answer. Anything that needs a record goes in an email. A late answer or a correction goes to the person, never to a group channel.
 
 ```
 Good morning. Can you send me the headcount for the records class by 1500 today? I need it to set up the room.
