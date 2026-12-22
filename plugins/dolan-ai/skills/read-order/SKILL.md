@@ -59,42 +59,50 @@ Read the order:
 
 - Count with `order_scan.py count <start> <days> [--working]`, never in your head. Write "counted: 30 days from 3 December 2026", and say calendar or working days [RO-X6].
 - A date given with no year: say which year you took. A date the order does not give: say it gives none.
+- "Within 5 days of" an event can mean before it or around it. Count both, and give the date that fits both.
+- For a running limit, count back from today: "21 days to act, so anything sent in on or before 1 December is late."
 - A clock time stays in the order's zone [RO-X7].
-- **Passed already?** Say so first [RO-X3]. Then what to do about it: turn it in now and ask for an extension, with [RO-10] quoted. Never tell the user it is too late to try, even when the order says late ones are not taken. That call belongs to the issuer.
+- **Passed already?** Say so first [RO-X3]. Then what to do about it: turn it in now and ask for an extension. Quote [RO-10] when the user answers to a staff for it. Never tell the user it is too late to try, even when the order says late ones are not taken. That call belongs to the issuer.
 
 **What disagrees**
 
-- Two dates, two places, two offices, or two rules for one thing. Quote both ends with both paragraphs, say what it changes for this user, and name who can settle it. Never settle it yourself. Until they answer: the earlier date and the stricter wording [RO-X5].
+- Two dates, two places, two offices, or two rules for one thing. Quote both ends with both paragraphs, say what it changes for this user, and name who can settle it. Never settle it yourself. Until they answer: the earlier date and the stricter wording [RO-X5]. For a meeting on one of two days, hold both. When neither side is stricter, say which to plan on and that it is your suggestion.
 - A paragraph, reference, or enclosure that is named and not there.
 - A unit's order against a higher order it cites, when both are in hand: quote [RO-15].
-- A MARADMIN that says an order's rule changed: quote [RO-11] and send the user to the order's current edition.
+- A MARADMIN that says an order's rule changed: quote [RO-11] and send the user to the order's current edition. When you cannot find it, give the interim answer that satisfies both.
 - Not worth a line: a typo, a format fault, a wrong weekday that changes nothing for this user. Say nothing, or one line at the end.
 
-**Still in effect?** Give its own cancellation line, or the 12 month limit on a bulletin [RO-9]. Look in the library for a later change when there is one to look in. When you did not look, say "I read only this message, so I have not checked for a later change."
+**Still in effect?** Give its own cancellation line, or the 12 month limit on a bulletin [RO-9]. Look for a later change in the library, and on marines.mil when a web tool is there. A newer message can change the answer, so name it, link it, and say how much of it you read. When you did not look, say "I read only this message, so I have not checked for a later change."
 
 ## The reply
 
-Short, in this order, with a part left out when it has nothing in it. Someone who reads two lines should know whether they owe anything and when.
+**Write it for a phone, action first.** The reader wants to know what to do today. Proof goes at the bottom, where they can find it when someone asks. A one line question gets a short answer with no table: the answer, the quote that decides it, and what to do next.
 
-1. **Bottom line:** it applies or it does not, and the first thing due. When it does not apply, quote the line that says so and stop.
-2. **Applies to you:** yes, no, or partly, with the paragraph and its words [RO-4].
-3. **What you owe,** soonest first, in a table: Due (with the weekday), What you do, Goes to, The order's words (paragraph, then the quote) [RO-1]. Things due every quarter or after an event go at the end.
-4. **Know before you start:** what the package needs, who qualifies, and what is only recommended. Quote what would sink it.
-5. **Problems in the order,** numbered, both ends quoted [RO-X4].
-6. **Ask** the point of contact (the office and phone from the order, no name): the questions that would change what the user does, two or three at most.
-7. **Not yours:** the paragraphs with due dates that belong to someone else, and who [RO-X1].
-8. **Still in effect:** one line.
+1. **First line:** the answer to what they asked, in plain words, and the first thing due. "You are late", "Your battalion does not owe a nomination", "Six things, and the first is Thursday." When it does not apply, quote the line that says so and stop.
+2. **Do now:** numbered, only when something is late, due this week, or has to be asked before anything else can move. When what they do turns on something you do not know (has the package gone in or not?), give a line for each case in place of a question.
+3. **What you owe:** one table, soonest first, When (with the weekday), What, To, and Para. Put in every date that touches the user, also one with no owner named, and say that. Standing duties go under it in a line or two.
+4. **What makes or breaks it:** who qualifies, what the package holds, what is only recommended. When nobody qualifies or the user passes, say what they still owe.
+5. **Problems in the order:** only those that change what this user does, one line each, both ends quoted [RO-X4], with what to do until it is settled. A small one, or a doubtful one, is left out.
+6. **A message to send,** ready to paste, when there is anything to ask: to the office and phone the order gives, with each question numbered, five at most. The user sends it.
+7. **Not yours:** one line, by who. "Supervisors and DAI users have their own lists in 3.c.1 and 3.c.2."
+8. **The order's words:** one line for each thing they owe, the paragraph and a short quote [RO-1]. Then one line on whether it is still in effect, and what you did not see (an enclosure, a reference).
 
-Quote enough to prove the line, not the whole paragraph. A long order gets the same reply, not a longer one: only this user's part. Offer the full list once when it would help.
+**Aim for 400 words above "The order's words".** Cut a section with nothing in it. Do not say one thing in two sections. A long order gets the same short reply. Offer the full list once when it would help.
 
-**Check it.** Save the order and the reply in a temporary folder and run `python3 <this skill's folder>/scripts/read_check.py reply.md order.txt [--today YYYY-MM-DD]`. Fix every FAIL. Where there is no place to run a script, check each quote and each date against the text by hand, and say the script did not run.
+**Check it.** Save the order, the reply, and what the user said in a temporary folder and run:
+
+```
+python3 <this skill's folder>/scripts/read_check.py reply.md order.txt [--today YYYY-MM-DD] [--notes notes.md] [--not-mine "3.c.2.d,3.a.8"]
+```
+
+It fails until every due date in the order is in the reply or in `--not-mine`. Put a paragraph there only after you read it and it is someone else's, or it is no deadline. Fix every FAIL. Where there is no place to run a script, check each quote and each date against the text by hand, and say the script did not run.
 
 ## Rules
 
 - **The order's words decide.** When the user asks "who says?", give the quote word for word with its paragraph. For a rule about orders in general, use `references/rules.md` with the publication and page. When the rule is the tool's own (an RO-X ID), say so and say why.
 - Never say it does not apply because it is old, odd, or a hardship. Only its own words or its issuer can say that.
 - No legal advice. When the order says a violation is punishable, quote the line and point to the legal office.
-- Never send a question to the point of contact. Offer `email` to draft it.
+- Never send the message to the point of contact. The user sends it.
 - An answer that came back wrong, or a unit's own way of reading taskers: `capture-lesson` records it for `Overrides/read-order.md`, which is read before anything here.
 
 ## Sources

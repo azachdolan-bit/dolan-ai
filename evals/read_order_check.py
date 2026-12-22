@@ -93,7 +93,7 @@ for w, frag in (("Rosters are due 4 February 2027.", "4 February 2027"), ("Submi
                 ("Submit rosters NLT 041200ZFEB27.", "4 February 2027"), ("Submit rosters NLT 2/4/2027.", "4 February 2027"),
                 ("The suspense for rosters is 4 February 2027.", "4 February 2027"), ("Rosters shall arrive not later than 4 February.", "4 February"),
                 ("Submit reports within thirty (30) days of the event.", "thirty (30) days"), ("Submit the plan 45 days prior to the exercise.", "45 days"),
-                ("Submit reports NLT 31 March and 30 September of each year.", "30 September"), ("Notify the S-1 immediately.", "immediately"),
+                ("Submit reports NLT 31 March and 30 September of each year.", "30 September"), ("Notify the S-1 immediately.", "immediately"), ("Holders shall complete refresher training at least once every three years.", "every three years"),
                 ("Submit the plan NLT D-30.", "D-30"), ("Turn in the money no later than the planning meeting.", "no later than the planning meeting"), ("The course must be completed prior to departure.", "prior to departure"), ("The list will be published NLT August 2027.", "August 2027"), ("Marines will have no more than 15 days to accept.", "15 days")):
     case(f"due wording: {w}", frag in part(scan(B + "2. Execution. " + w + "\n"), "DUE"))
 case("due wording: a date with no year says so", re.search(r"(?i)no year", scan(B + "2. Execution. Rosters shall arrive NLT 4 February.\n")))
@@ -124,8 +124,9 @@ for a, want in ((("2026-12-03", "30"), "Saturday, 2 January 2027"), (("2027-02-1
 
 
 # 6. The check on the reply
+MINE = "2,3.b.2,3.b.3"
 def check(text, src=mp, *more):
-    return run("read_check.py", tmp("r.md", text), src, *(more or TODAY))
+    return run("read_check.py", tmp("r.md", text), src, "--not-mine", MINE, *(more or TODAY))
 
 
 def swap(a, b):
@@ -141,17 +142,23 @@ r = check(GOOD)
 case("reply: the good one passes", r.returncode == 0 and "FAIL" not in r.stdout)
 case("reply: a changed quote fails [RO-1]", flags(swap("Company commanders shall forward", "Company commanders must forward"), "RO-1"))
 case("reply: a quote from another paragraph fails [RO-1]", flags(swap("3.b.1: \"Company", "3.b.2: \"Company"), "RO-1", "3.b.1"))
-case("reply: a missing due date fails [RO-X1]", flags(swap("**Not yours:** 2, 3.b.2, and 3.b.3 are", "**Not yours:** 2 and 3.b.3 are"), "RO-X1", "3.b.2"))
+case("reply: a due date in neither place fails [RO-X1]", flags(run("read_check.py", tmp("r.md", GOOD), mp, "--not-mine", "2,3.b.3", *TODAY), "RO-X1", "3.b.2"))
+case("reply: a task named with no quote fails [RO-1]", flags(swap('- 3.b.1: "Company commanders shall forward nominations to the battalion NLT 15 January 2027."\n', ""), "RO-1", "3.b.1"))
+case("round 1: a date the user gave is not made up", "RO-X2" not in check(GOOD + "\nYour contract ends 15 August 2027.\n", mp, *TODAY, "--notes", tmp("n.md", "my contract is up 15 August 2027")).stdout)
+case("round 1: a date from another message that is named is not made up", "RO-X2" not in check(GOOD + "\nMARADMIN 905/26 gives a later date, 1 March 2027.\n").stdout)
+case("round 1: a question in quotation marks is not a false quote", "FAIL" not in check(GOOD + '\nAsk: "Is the photograph a head and shoulders one?"\n').stdout)
+case("round 1: a paragraph of another order is not flagged as missing", "4b" not in part(scan(B + "2. Execution. This changes paragraph 4b of MCO 1234.5C.\n"), "CHECK THESE"))
+case("round 1: an effective date for something else is not the order's status", "SAAR" not in part(scan(B + "2. Execution. All SAARs have an effective date of 15 July 2026.\n"), "STILL IN EFFECT"))
 case("reply: a step tied to an event is a warning, not a failure", check(GOOD, tmp("ev.txt", MSG.replace("4. Administration", "3.d. Travelers shall complete the course prior to departure.\n\n4. Administration"))).returncode == 0)
-case("reply: a made up date fails [RO-X2]", flags(swap("Forward the nomination |", "Forward the nomination. Have a draft by 8 January 2027 |"), "RO-X2", "8 January 2027"))
-case("reply: a date of the tool's own is allowed when it says so", "RO-X2" not in swap("Forward the nomination |", "Forward the nomination. My suggestion, not the order's: a draft by 8 January 2027 |").stdout)
+case("reply: a made up date fails [RO-X2]", flags(swap("Forward your nomination |", "Forward your nomination. Have a draft by 8 January 2027 |"), "RO-X2", "8 January 2027"))
+case("reply: a date of the tool's own is allowed when it says so", "RO-X2" not in swap("Forward your nomination |", "Forward your nomination. My suggestion, not the order's: a draft by 8 January 2027 |").stdout)
 case("reply: a counted date that does not say so fails [RO-X2]", flags(swap("Saturday, 2 January 2027 (counted: 30 days from 3 December 2026)", "2 January 2027"), "RO-X2", "2 January 2027"))
 case("reply: a wrong weekday fails", re.search(r"FAIL.*Friday, 15 January|FAIL.*Thursday, 15 January", swap("Friday, 15 January 2027", "Thursday, 15 January 2027").stdout))
-case("reply: a conflict with one end quoted fails [RO-X4]", flags(swap("Paragraph 2 says \"NLT 19 February 2027\" and paragraph 3.b.3 says \"NLT 12 February 2027\"", "Paragraph 2 says \"NLT 19 February 2027\" and another date appears later"), "RO-X4"))
-case("reply: should told as a duty fails [RO-3]", flags(swap("A photograph is recommended and not required.", "You must include a photograph."), "RO-3"))
-case("reply: no line on whether it applies fails [RO-4]", flags(check(re.sub(r"\*\*Applies to you:\*\*.*\n", "", GOOD).replace("This applies to you as a company commander. ", "")), "RO-4"))
+case("reply: a conflict with one end quoted fails [RO-X4]", flags(swap("Paragraph 2 says \"NLT 19 February 2027\" and 3.b.3 says \"NLT 12 February 2027\"", "Paragraph 2 says \"NLT 19 February 2027\" and another date appears later"), "RO-X4"))
+case("reply: should told as a duty fails [RO-3]", flags(swap("A photograph is recommended and not required (3.c.3).", "You must include a photograph."), "RO-3"))
+case("reply: no line on whether it applies fails [RO-4]", flags(check(GOOD.replace("This message applies to you.", "").replace("applicable to", "for")), "RO-4"))
 case("reply: a passed date not said to have passed fails [RO-X3]", flags(check(GOOD, mp, "--today", "2027-01-20"), "RO-X3"))
-case("reply: a dash fails", "FAIL" in swap("first.", "first \u2013 soon.").stdout)
+case("reply: a dash fails", "FAIL" in swap("is due 2 January.", "is due 2 January \u2013 soon.").stdout)
 case("reply: prints the words of each rule it flags", "each specified task will quote the stated task" in swap("Company commanders shall forward", "Company commanders must forward").stdout)
 case("reply: a rule quoted from rules.md is not called a false quote", "FAIL" not in check(GOOD + "\nMCTP 3-30A, page 2-4: \"if unable to meet a suspense date, request an extension\"\n").stdout)
 
@@ -194,6 +201,11 @@ case("SKILL.md: a conflict is sent up, not fixed", re.search(r"(?i)never settle"
 case("SKILL.md: says it did not check for a later change when it did not", re.search(r"(?i)later change", t))
 case("SKILL.md: a rule told to the user is quoted with source and page", re.search(r"(?i)word for word", t))
 case("SKILL.md: debrief offer and standards", "STANDARDS.md" in t and "debrief offer" in t)
+case("round 1: action first, proof at the bottom, 400 words", re.search(r"(?i)action first", t) and "**The order's words:**" in t and "400 words" in t)
+case("round 1: a message ready to send, and the user sends it", re.search(r"(?i)message to send", t) and "The user sends it" in t)
+case("round 1: a short question gets a short answer with no table", re.search(r"(?i)short answer with no table", t))
+case("round 1: a line for each case when the user's status is not known", re.search(r"(?i)a line for each case", t))
+case("round 1: looks on the web for a newer message", "marines.mil when a web tool" in t)
 case("SKILL.md: 150 lines or fewer", t and t.count("\n") <= 150)
 for f in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     if f.endswith((".md", ".py")):

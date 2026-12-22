@@ -42,7 +42,7 @@ Sources:
 
 ## The tool's own rules
 
-- **[RO-X1]** Every due date in the order shows up in the answer, as the user's or under "Not yours", because a missed date is the usual failure and a silent gap looks like there was none.
+- **[RO-X1]** Every due date in the order is accounted for, in the answer or as someone else's, because a missed date is the usual failure and a silent gap looks like there was none.
 - **[RO-X2]** Every date in the answer is in the order, or says "counted" and shows the count, or says it is the tool's suggestion, because a date the user takes for the order's gets briefed as the order's.
 - **[RO-X3]** A due date that has passed is said to have passed, first, because the user can still ask for more time.
 - **[RO-X4]** A conflict is quoted from both ends with both paragraphs, because the person who has to fix it will look at both.

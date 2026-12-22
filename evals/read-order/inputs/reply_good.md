@@ -1,24 +1,27 @@
-**Bottom line:** This applies to you as a company commander. Your nomination is due to the battalion by 15 January 2027, and you owe the awards desk a point of contact by 2 January 2027 first.
+**You owe two things as a company commander, and the first is due 2 January.** This message applies to you.
 
-**Applies to you:** Yes. Paragraph 5.a: "This MARADMIN is applicable to the Marine Corps Total Force." Paragraph 3.b.1 names company commanders.
-
-| Due | What you do | Goes to | The message's words |
+| When | What | To | Para |
 |---|---|---|---|
-| Saturday, 2 January 2027 (counted: 30 days from 3 December 2026) | Confirm a point of contact, if you will nominate | Awards desk, (555) 555-0142 | 3.c.1: "shall confirm a point of contact with the awards desk within 30 days of the date of this message" |
-| Friday, 15 January 2027 | Forward the nomination | Battalion | 3.b.1: "Company commanders shall forward nominations to the battalion NLT 15 January 2027." |
+| Saturday, 2 January 2027 (counted: 30 days from 3 December 2026) | Confirm a point of contact, if you will nominate | Awards desk, (555) 555-0142 | 3.c.1 |
+| Friday, 15 January 2027 | Forward your nomination | Battalion | 3.b.1 |
 
-**Know before you write it:**
-- Your nominee has to fit 3.a: "Nominees must be a rifle squad leader who held the billet for at least six months in calendar year 2026."
-- A photograph is recommended and not required. 3.c.3: "Commanders should include one photograph taken during training."
-- 3.c.4: "Late nominations will not be considered."
+**Who qualifies:** a rifle squad leader who held the billet for six months or more in 2026 (3.a). A photograph is recommended and not required (3.c.3). Late ones are not considered (3.c.4). If you have no one to put up, you owe nothing.
 
 **Problems in the message:**
-1. The commanding general's date is given twice. Paragraph 2 says "NLT 19 February 2027" and paragraph 3.b.3 says "NLT 12 February 2027". Your date does not change. Whoever submits for the general should work to 12 February 2027 until the awards desk answers.
-2. The board's day and date do not match. Paragraph 1 says "Friday, 8 March 2027", and that date is a Monday.
+1. There is no format to follow. 3.c.2 points to "the format in paragraph 3.e and reference (c)", and the message has neither.
+2. The commanding general's date is given two ways. Paragraph 2 says "NLT 19 February 2027" and 3.b.3 says "NLT 12 February 2027". Yours does not change.
 
-**Ask the awards desk:**
-- What format do you want? 3.c.2 says to follow "the format in paragraph 3.e and reference (c)", and the message has neither.
+**A message to send the awards desk:**
 
-**Not yours:** 2, 3.b.2, and 3.b.3 are for the battalion and the commanding general.
+> Company <NAME> plans to nominate for the 2026 Ridgeline Trophy.
+> 1. Our point of contact is <GRADE> <LAST>, <PHONE>. Do you need anything else by 2 January?
+> 2. What format do you want? Paragraph 3.c.2 points to a paragraph 3.e and a reference (c) that are not in the message.
 
-**Still in effect:** Yes, until 30 June 2027 (5.b). I read only this message, so I have not checked for a later change.
+**Not yours:** the battalion and the commanding general have their own dates.
+
+**The message's words:**
+- 3.c.1: "shall confirm a point of contact with the awards desk within 30 days of the date of this message"
+- 3.b.1: "Company commanders shall forward nominations to the battalion NLT 15 January 2027."
+- 5.a: "This MARADMIN is applicable to the Marine Corps Total Force."
+
+It is in effect until 30 June 2027 (5.b). I read only this message, so I have not checked for a later change.
