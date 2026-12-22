@@ -41,7 +41,7 @@ Ask the user only what changes the moves: which copy is the source of truth when
 
 When `_build/path_audit.py` is installed (step 4 installs it on a first triage, so run it then), `--go` runs it and reports every note that still points at an old path. Read the list to the user and run `python3 _build/path_audit.py --fix` on their yes. The audit rewrites a path only when the name resolves to one current file or folder. A name in two places, and words that are not folders, are left alone.
 
-**4. Rule.** Write the Folder discipline block from `<this skill's folder>/../rules-file/references/template.md` into the rules file and show the diff. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `<this skill's folder>/scripts/` to `_build/`. Write `_build/folder_check_allow.txt` with:
+**4. Rule.** Write the Folder discipline block from `<this skill's folder>/../rules-file/references/template.md` into the rules file, add the line "Find a file in INDEX.md. Save with `python _build/save_product.py <file> <topic folder>`, and add `--move` for a file built in the cloud, which goes to 00 Inbox first.", and show the diff. Copy `folder_check.py`, `make_index.py`, `path_audit.py`, and `save_product.py` from `<this skill's folder>/scripts/` to `_build/`. Write `_build/folder_check_allow.txt` with:
 
 - `since: <today>`
 - a `root:` line per top level entry

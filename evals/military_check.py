@@ -85,7 +85,7 @@ d = read(PL, "DISCLAIMER.md")
 case("disclaimer: version 4, Department of War, command policy, and the coaching section",
      re.search(r"[Vv]ersion:? 4\b", d) and "Department of War" in d and "## Awards, fitness reports, and counseling" in d and "does not write an award" in d)
 case("disclaimer: says Department of War, not Department of Defense", "Department of Defense" not in d)
-s = read(SKILLS, "start", "SKILL.md")
+s = read(SKILLS, "start", "references", "tools.md")
 case("start: the military writing module lists the four tools", "| military writing | award, fitrep, counseling, naval-letter |" in s)
 rd = read(ROOT, "README.md")
 case("README: a Military writing section with the four tools", "### Military writing" in rd and all(f"`{x}`" in rd or x in rd for x in ("award", "fitrep", "counseling", "naval-letter")))

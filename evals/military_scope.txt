@@ -34,7 +34,11 @@ plugins/dolan-ai/DISCLAIMER.md
 plugins/dolan-ai/.claude-plugin/plugin.json
 .claude-plugin/marketplace.json
 README.md
-plugins/dolan-ai/skills/start/SKILL.md
+plugins/dolan-ai/skills/start/*
+evals/start_check.py
+evals/start/*
+evals/rules_file_check.py
+evals/rules-file/*
 plugins/dolan-ai/skills/rules-file/*
 evals/trigger/owners.json
 evals/standards_check.py

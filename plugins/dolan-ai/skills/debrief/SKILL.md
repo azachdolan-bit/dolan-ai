@@ -41,7 +41,7 @@ Debrief:
 - [ ] 4. Sort each one to a bin and a destination (table below).
 - [ ] 5. Show the suggestions: the table, then the exact wording of every change, in one reply. The user approves by number, edits, or strikes each row. Nothing is written before that reply.
 - [ ] 6. Queue rows: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1), then append the approved entries in the fixed format.
-- [ ] 7. Rules file rows: python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>, then write exactly the approved diff, and bump the Updated and Canary lines.
+- [ ] 7. Rules file rows: python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>, then write exactly the approved diff, and change the Updated line (and the Canary line, if the file has one).
 - [ ] 8. Memory rows, then skill rows, as their sections below say.
 - [ ] 9. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0, when a queue file exists.
 - [ ] 10. Report: one line per approved row with where it was saved, then the files and the queue status below.
