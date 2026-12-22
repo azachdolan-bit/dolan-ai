@@ -3,9 +3,12 @@
 
 Usage:  python3 read_check.py <reply.md> <order.txt or .pdf> [--today 2026-12-08] [--notes notes.md]
                              [--not-mine "3.b.2,3.b.3"]
+        python3 read_check.py <reply.md> <order> [<order> ...] --situation [--today ...] [--notes notes.md]
 
   --notes     what the user said. A date they gave is theirs, not made up
   --not-mine  paragraphs with a due date that was read and is someone else's, or is no deadline
+  --situation the reply answers a situation, or draws on several orders. Every due date is not demanded. Each quote has
+              to be in the order named beside it, and a paragraph that a newer order changed is not given as the rule
 
 FAIL  a quote that is not the order's words, or not in the paragraph named; a due date in the order that the reply
       and --not-mine never mention; a due paragraph named with none of its words quoted; a date in the reply that the order does not give; a wrong weekday; a passed date not called
@@ -43,20 +46,30 @@ def key(p):
 def main():
     ap = argparse.ArgumentParser(description="Check a reading of an order against the order.")
     ap.add_argument("reply")
-    ap.add_argument("order")
+    ap.add_argument("order", nargs="+")
+    ap.add_argument("--situation", action="store_true")
     ap.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
     ap.add_argument("--notes")
     ap.add_argument("--not-mine", default="")
     a = ap.parse_args()
     theirs = {key(x) for x in re.split(r"[,\s]+", a.not_mine) if x}
-    text = O.load(a.order)
-    if O.marked(text):
+    a.situation = a.situation or len(a.order) > 1
+    docs = [O.read_doc(p) for p in a.order]
+    text = docs[0]["text"]
+    if any(d["marked"] for d in docs):
         print("STOP. The order carries a marking that keeps it out of a personal account. Go to privacy-check.")
         return 3
     lines = O.body(text)
     paras = O.paragraphs(lines)
     num, start, subj, h = O.header(text, paras)
     due, other = O.items(paras)
+    if a.situation:
+        num, due, other = ", ".join(d["num"] for d in docs), [], []
+        paras = [(n, x) for d in docs for n, x in d["paras"]]
+        for d in docs:
+            d["flat"] = [(n, squeeze(x)) for n, x in d["paras"]]
+            d["all"] = squeeze(" ".join(x for _, x in d["paras"]))
+            d["short"] = re.sub(r"^\S+ ", "", d["num"])
     whole = squeeze(" ".join(x for _, x in paras))
     by = {}
     for n, x in paras:
@@ -81,6 +94,15 @@ def main():
             if not all(b in whole for b in bits):
                 flag("FAIL", f"not the order's words: \"{q[:90]}\"", "RO-1")
                 continue
+            if a.situation:
+                spots = sorted((x.start(), d["num"]) for d in docs for x in re.finditer(rf"(?<![\w.]){re.escape(d['short'])}(?![\w.]*\d)", line))
+                stop = line.find('"', m.end())
+                named = [n for at, n in spots if m.end() <= at < (stop if stop > 0 else len(line))][:1] or [n for at, n in spots if at < m.start()][-1:]
+                mine = [d for d in docs if d["num"] in named]
+                if mine and not all(b in mine[0]["all"] for b in bits):
+                    real = [d["num"] for d in docs if all(b in d["all"] for b in bits)]
+                    flag("FAIL", f"\"{q[:60]}\" is credited to {named[0]} and is in {real[0] if real else 'another order'}", "RO-1")
+                    continue
             before = [r for r in re.findall(NAMED, line[max(0, m.start() - 45):m.start()]) if key(r) in by][-1:]
             after = [r for r in re.findall(NAMED, line[m.end():].split('"')[0]) if key(r) in by][:1]
             near = before + after
@@ -88,6 +110,14 @@ def main():
                 where = [n for n, x in paras if bits and bits[0] in squeeze(x)]
                 if where or len(bits) > 1:
                     flag("FAIL", f"\"{q[:60]}\" is given as {near[0]} and is in {where[0] if where else 'another paragraph'}", "RO-1")
+
+    # A paragraph a newer order changed is not the rule by itself
+    gone = [(t[1], t[2], d["num"], t[0]) for d in docs for t in O.touched(d) if t[2] and t[1] in [x["num"] for x in docs]] if a.situation else []
+    for unit in re.split(r"\n+", raw):
+        for old, p, new, at in gone:
+            short = lambda n: re.sub(r"^\S+ ", "", n)  # noqa: E731
+            if short(old) in unit and key(p) in {key(x) for x in re.findall(NAMED, unit)} and short(new) not in unit and not re.search(r"(?i)no longer|changed|used to|old rule|suspended|replaced", unit):
+                flag("FAIL", f"{old} {p} is given as the rule, and {new} {at} changed it. Use the newer one, or say it changed", "RO-X8")
 
     # Every due date in the order is accounted for
     said = {key(r) for r in re.findall(NAMED, raw, re.M)}
@@ -111,10 +141,10 @@ def main():
     if a.notes:
         part |= {(day, mon) for w, d, wd, day, mon in O.dates(O.flat(open(a.notes, encoding="utf-8").read())) if d is None}
         ok |= {(d.day, d.month, d.year) for w, d, *_ in O.dates(O.flat(open(a.notes, encoding="utf-8").read())) if isinstance(d, dt.date)}
-    odd = " ".join(O.oddities(paras, due, other, start, h))
+    odd = "" if a.situation else " ".join(O.oddities(paras, due, other, start, h))
     owned = set()
     for unit in re.split(r"\n+", raw):
-        if OWN.search(unit) or "http" in unit or any(key(x) != key(num) for x in re.findall(r"\b(?:MARADMIN|ALMAR) \d+/\d\d\b|\bMCO \d+\.\d+[A-Z]?", unit)):
+        if OWN.search(unit) or "http" in unit or any(key(x) not in [key(d["num"]) for d in docs] for x in re.findall(r"\b(?:MARADMIN|ALMAR) \d+/\d\d\b|\bMCO \d+\.\d+[A-Z]?", unit)):
             owned |= {(d.day, d.month, d.year) for w, d, *_ in O.dates(unit) if isinstance(d, dt.date)}
     for unit in re.split(r"\n+", raw):
         for w, d, wd, day, mon in O.dates(unit):
@@ -139,7 +169,7 @@ def main():
             flag("FAIL", f"a conflict without both ends quoted: \"{item.strip()[:70]}\"", "RO-X4")
 
     # should is not shall
-    for n, x in paras:
+    for n, x in [] if a.situation else paras:
         for s in O.sentences(x):
             if not O.SOFT.search(s) or O.DUTY.search(s):
                 continue
@@ -149,7 +179,7 @@ def main():
                     if re.search(r"(?i)\b(?:must|shall|required to|have to|need to)\b", t) and not re.search(r"(?i)\bnot required\b|\bdo(?:es)? not have to\b|recommend", t) and (len(core & O.stems(t)) >= 2 or any(len(w) > 6 for w in core & O.stems(t))):
                         flag("FAIL", f"{n} says \"{O.SOFT.search(s).group(0)}\" and the reply says it is required: \"{t.strip()[:70]}\"", "RO-3")
 
-    if not re.search(r"(?i)\b(?:appl(?:y|ies)|applicable)\b", raw):
+    if not a.situation and not re.search(r"(?i)\b(?:appl(?:y|ies)|applicable)\b", raw):
         flag("FAIL", "nothing says whether it applies to the user", "RO-4")
     if re.search("[\u2013\u2014]", open(a.reply, encoding="utf-8").read()):
         flag("FAIL", "a dash. Use a period, a comma, or two sentences")
@@ -165,7 +195,7 @@ def main():
                 flag("WARN", f"{n} gives \"{w}\" with no year. Say which year you took", "RO-X2")
 
     R = dict(re.findall(r"^- \*\*\[(RO-X?\d+)\]\*\* ([^\n]*)", open(RULES, encoding="utf-8").read(), re.M))
-    print(f"READ CHECK: {num}, {len(due)} due items in the order")
+    print(f"READ CHECK: {num}" + (", as a situation" if a.situation else f", {len(due)} due items in the order"))
     for level in ("FAIL", "WARN"):
         for lv, what, ids in out:
             if lv == level:

@@ -117,6 +117,9 @@ for mark in ("CUI", "CONTROLLED UNCLASSIFIED INFORMATION", "SECRET//NOFORN", "CO
 case("marked: an order that only talks about CUI is read", run("order_scan.py", "scan", tmp("m.txt", ORD.replace("Every key has one owner.", "Mark CUI by the CUI order.")), *TODAY).returncode == 0)
 case("marked: UNCLASSIFIED// is read", run("order_scan.py", "scan", tmp("m.txt", "UNCLASSIFIED//\n" + MSG), *TODAY).returncode == 0)
 
+case("marked: a line that starts with REF (C) is a reference, not a marking", run("order_scan.py", "scan", tmp("refc.txt", MSG.replace("MSGID/", "REF (C) IS THE ORDER FOR TROPHIES.\nMSGID/", 1)), *TODAY).returncode == 0)
+case("marked: a paragraph marked (C) still stops", run("order_scan.py", "scan", tmp("pc.txt", MSG + "\n4.c. (C) The unit moves on Friday.\n"), *TODAY).returncode == 3)
+
 # 5. Counting days
 for a, want in ((("2026-12-03", "30"), "Saturday, 2 January 2027"), (("2027-02-19", "-45"), "Tuesday, 5 January 2027"),
                 (("2026-11-10", "10", "--working"), "Wednesday, 25 November 2026")):
@@ -194,6 +197,9 @@ case("stack: lists every line that changes another order", all(x in o for x in (
 case("stack: ties a change to the paragraph it changes", re.search(r"MCO 1799\.5B 3\.b\.\(1\)[^\n]*MARADMIN 905/26 2\.a", o) and re.search(r"MARADMIN 905/26 2\.b[^\n]*MARADMIN 930/26 2\.a", o))
 case("stack: lists what stays in effect", "remains in effect" in o)
 case("stack: a marked order in the stack stops it", run("order_scan.py", "stack", B0, tmp("mk.txt", "CUI\n" + read(C1))).returncode == 3)
+cv = tmp("MCO_1799.6.txt", "From: Commandant of the Marine Corps\nTo: Distribution List\nSubj: ADMINISTRATIVE CHANGE\n\n1. Situation. This publishes a change.\n\n                 MCO 1799.6\n\n2. Mission. Marines shall return gear.\n")
+case("stack: a change cover sheet takes its number from the page headers", "MCO 1799.6" in run("order_scan.py", "stack", cv, C1).stdout and "no order number" not in run("order_scan.py", "stack", cv, C1).stdout)
+case("stack: a message that updates a paragraph is tied to it", re.search(r"MARADMIN 905/26 2 [^\n]*MARADMIN 931/26 1", run("order_scan.py", "stack", C1, tmp("c3.txt", read(C2).replace("930/26", "931/26").replace("1. Purpose. This message resumes loan extensions.", "1. This message announces updates to reference (b), MARADMIN 905/26, paragraph 2."))).stdout))
 f = run("order_scan.py", "find", "extension|45 days", B0, C1, C2)
 case("find: gives each paragraph with its order", all(x in f.stdout for x in ("MCO 1799.5B  3.b.(2)", "MARADMIN 905/26  2.b", "MARADMIN 930/26  2.c")) and "3.c" not in f.stdout)
 case("find: nothing found says so", run("order_scan.py", "find", "helicopter", B0).returncode == 1)

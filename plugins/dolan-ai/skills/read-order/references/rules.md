@@ -49,3 +49,5 @@ Sources:
 - **[RO-X5]** Until the issuer answers, the user works to the earlier date and the stricter wording, because that keeps them right whichever way it is settled. This tool does not settle it.
 - **[RO-X6]** Days are counted from the day after the start date. Working days skip Saturdays, Sundays, and federal holidays. The answer says which, because orders rarely do and a 96 or a local holiday can move it.
 - **[RO-X7]** A clock time is given in the zone the order uses, because a wrong conversion loses a deadline. A Z in a date time group is Zulu time, so the local day can be the day before.
+- **[RO-X8]** A newer order controls only what it names, and the rest of the older one stands, because the messages say so themselves ("all details, instructions, and guidance contained in reference (a) remain in effect") and a reader who keeps the whole old rule, or drops all of it, is wrong either way.
+- **[RO-X9]** A condition is checked against a fact the user gave, or it is asked, because an answer built on a guess about a Marine gets signed as if it were true.
