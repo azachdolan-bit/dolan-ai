@@ -84,7 +84,9 @@ def main():
     here = [d for d in O.dates(raw)]
     for n, s, ds, pr, rate in due:
         k = key(n.split(", ")[-1])
-        if k not in said:
+        if k not in said and not ds and not pr and all(re.match(r"(?i)prior|before", x) for x in rate):
+            flag("WARN", f"{n} has a step tied to an event ({rate[0]}). Name it if it is the user's", "RO-X1")
+        elif k not in said:
             what = "; ".join([w for w, *_ in ds] + pr + rate) or "a due date"
             flag("FAIL", f"{n} has a due date ({what[:80]}) and the reply does not name it. Give it, or list it under Not yours", "RO-X1")
 

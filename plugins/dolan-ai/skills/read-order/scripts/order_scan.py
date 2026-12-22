@@ -26,7 +26,7 @@ import sys
 sys.dont_write_bytecode = True
 MON = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 FULL = "January February March April May June July August September October November December".split()
-M = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+M = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?![a-z])"
 WD = r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day"
 DATE = re.compile(rf"(?:(?P<wd>{WD}),? (?:the )?)?(?:"
                   rf"(?P<d4>\d{{2}})\d{{4}}[A-Z] ?(?P<m4>{M}) ?(?P<y4>\d{{4}}|\d{{2}})"
@@ -43,6 +43,7 @@ OFTEN = re.compile(r"\b(?:daily|weekly|bi-?weekly|monthly|quarterly|semi-?annual
 NOW = re.compile(r"\b(?:immediately|as soon as (?:possible|practicable)|upon receipt|without delay)\b", re.I)
 DDAY = re.compile(r"\b[DTL] ?[-+] ?\d{1,3}\b(?!-)")
 MONTH = re.compile(rf"(?i)\b(?:NLT|no later than|not later than|by|due|due in|before) (?:the end of |end of )?({M},? 20\d\d)\b")
+EVENT = re.compile(r"\b(?:(?:NLT|no later than|not later than) (?!\d|\(|" + M + r"\b)|(?:prior to|before) (?!\d|" + M + r"\b))(?:(?:the|their|his|her|your|each|any|a|an) )?[\w-]+(?: [\w-]+){0,4}", re.I)
 DUTY = re.compile(r"\b(shall|will|must|(?:is|are) (?:required|directed|to be|responsible)|(?:is|are) to (?=[a-z]+\b))\b", re.I)
 SOFT = re.compile(r"\b(should|(?:is|are) (?:encouraged|recommended|highly encouraged))\b", re.I)
 VERBS = ("submit report notify ensure forward complete conduct provide appoint attend confirm maintain coordinate review send return sign update "
@@ -143,9 +144,13 @@ def body(text):
 TOKEN = re.compile(r"^(\s*)(?:(\d+(?:\.[A-Za-z0-9]+)+)\.?|(\d{1,2})\.|([a-z])\.|\((\d{1,2})\)|\(([a-z])\))(?=\s+\S|\s*$)\s*(.*)$")
 
 
+CARRY = re.compile(r"(?i)(?:\b(?:references?|refs?|paras?\.?|paragraphs?|enclosures?|encl|sections?|chapters?|and|or|of|the|in|to|per|from|through|one|two|three)|,)$")
+
+
 def paragraphs(lines):
     """[(name, text)]. MARADMIN names (3.b.1) are taken as written. Naval order names are built from the outline."""
-    out, path, name, prefix, seen = [], [], "header", "", set()
+    out, path, name, prefix = [], [], "header", ""
+    message = any("MSGID/" in l for l in lines[:12]) or bool(re.search(r"(?m)^\d+\.[a-z]\.\d*", "\n".join(lines)))
     out.append(["header", ""])
     for l in lines:
         ch = re.match(r"^\s*(?:Chapter|CHAPTER|Enclosure|ENCLOSURE|Appendix|APPENDIX|Annex|ANNEX) (?:\(?(\d+|[A-Z])\)?)\s*$", l)
@@ -154,6 +159,8 @@ def paragraphs(lines):
             out.append([l.strip(), ""])
             continue
         m = TOKEN.match(l)
+        if m and (CARRY.search(out[-1][1]) and out[-1][0] != "header" or message and not m.group(2) and not (m.group(3) and l[:1].isdigit())):
+            m = None  # a line that wraps onto "(c) and (d)" or "3.a and" is not a new paragraph
         if m:
             ind, dotted, n, a, pn, pa, rest = m.groups()
             top = n and not (len(path) >= 4 and (n == "1" or len(path) >= 5 and path[4] == str(int(n) - 1) + "."))
@@ -206,7 +213,7 @@ def sentences(s):
 
 def header(text, paras):
     h = " ".join(x for n, x in paras if n == "header")
-    num = re.search(r"\b(?:MARADMIN|ALMAR)S?\s*:?\s*\d+/\d\d\b|\b(?:MCO|MCBul|MARINE CORPS (?:ORDER|BULLETIN)|[A-Z][A-Za-z]*O|NAVMC|SECNAVINST|(?!EXECUTIVE)[A-Z]+ (?:ORDER|BULLETIN)) P?\d{4,5}R?(?:\.\d+[A-Z]?)?\b", h)
+    num = re.search(r"\b(?:MARADMIN|ALMAR)S?\s*:?\s*\d+/\d\d\b|\b(?:MCO|MCBul|MARINE CORPS (?:ORDER|BULLETIN)|[A-Z][A-Za-z]*O|NAVMC|SECNAVINST|(?!EXECUTIVE)[A-Z]+ (?:ORDER|BULLETIN)) P?\d{4,5}R?(?:\.\d+[A-Z]?)?\b", re.split(r"\b(?:Ref|REF)[:/]", h)[0])
     sub = re.search(r"SUBJ/(.*?)//|Subj:\s*(.*?)(?=\s+(?:Ref|Encl|Copy to):|\s+\d+\.\s|$)", h)
     d = re.search(r"\b(\d\d)\d{4}Z ([A-Z]{3}) (\d\d)\b", h)
     when = None
@@ -215,7 +222,7 @@ def header(text, paras):
     else:
         ds = [x[1] for x in dates(re.split(r"\b(?:Ref|REF)[:/]", h)[0]) if isinstance(x[1], dt.date)]
         when = ds[0] if ds else None
-    return (num.group(0) if num else "no number found", when, (sub.group(1) or sub.group(2)).strip() if sub else "no subject found", h)
+    return (num.group(0) if num else "no order number", when, (sub.group(1) or sub.group(2)).strip() if sub else "no subject found", h)
 
 
 def items(paras):
@@ -230,7 +237,9 @@ def items(paras):
             rate = [m.group(0) for r in (OFTEN, NOW, DDAY, MONTH) for m in r.finditer(s)]
             cancel = re.search(r"(?i)\b(?:cancel(?:s|ed|led|lation)?|expires?)\b", s) and not HARD.search(s)
             owed = DUTY.search(s) or first_verb(s)
-            is_due = (ds and (HARD.search(s) or BY.search(s) and owed) or pr and (owed or HARD.search(s)) or rate and owed or NOW.search(s) or DDAY.search(s) or MONTH.search(s))
+            ev = [m.group(0) for m in EVENT.finditer(s)] if not ds and not pr and owed else []
+            rate = rate or ev
+            is_due = (ev or ds and (HARD.search(s) or BY.search(s) and owed) or pr and (owed or HARD.search(s)) or rate and owed or NOW.search(s) or DDAY.search(s) or MONTH.search(s))
             if is_due and not cancel:
                 due.append((n, s, ds, pr, rate))
             elif ds:
@@ -357,12 +366,14 @@ def scan(path, today):
         print(f"  {n}  {when_text(ds, [], start, today)}  |  {s}")
     print("\nDUTIES")
     lead, base = "", ""
-    soft = []
+    soft, heads = [], {n: x for n, x in paras if len(x.split()) < 9 and not re.search(r"[.:;]$", x) and not DUTY.search(x)}
     for n, x in paras:
         if n == "header":
             continue
         if base and not n.startswith(base):
             lead = base = ""
+        above = [h for h in heads if n != h and n.startswith(h) and not re.match(r"\w", n[len(h):])]
+        head = f"under \"{heads[max(above, key=len)]}\"" if above else ""
         for s in sentences(x):
             if re.search(r"(?i)\b(?:shall|will|must)\s*:$", s) or s.endswith(":") and DUTY.search(s):
                 lead, base = owner(s, ""), n
@@ -371,9 +382,9 @@ def scan(path, today):
             if SOFT.search(s) and not m:
                 soft.append((n, s))
             elif m and not (m.group(1).lower() == "will" and re.search(r"(?i)\b(?:board|ceremony|course|class|event|results?|period|message|maradmin|order|bulletin|marines selected|selectees|announcement|nominations|packages|requests|applications)\b[^,;]{0,40}$", s[:m.start()]) and not HARD.search(s)):
-                print(f"  {n}  {owner(s, lead)}  |  {s}")
+                print(f"  {n}  {owner(s, lead or head)}  |  {s}")
             elif lead or first_verb(s):
-                print(f"  {n}  {lead or 'no one named'}  |  {s}")
+                print(f"  {n}  {lead or head or 'no one named'}  |  {s}")
     for n, s in soft:
         print(f"  {n}  RECOMMENDED, not required  |  {s}")
     print("\nCHECK THESE")
