@@ -40,6 +40,7 @@ Ask for what you need in your own words and Claude picks the tool. Start with `s
 
 | Tool | What it does |
 |---|---|
+| `read-order` | Reads an order, a MARADMIN, or a tasker: whether it applies, what you owe and by when, and what conflicts, each with its paragraph quoted. Also works a situation through one order or several and gives the steps |
 | `think` | Tests a plan or decision before it is drafted |
 | `qc-gates` | Runs the blind reviewers on a finished draft |
 | `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder, with a Marine card for CUI, OPSEC, classification, and GenAI.mil |
