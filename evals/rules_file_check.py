@@ -14,26 +14,30 @@ def rd(*p):
 
 tpl, ex, sk = rd("references", "template.md"), rd("references", "example.md"), rd("SKILL.md")
 heads = lambda t: [re.sub(r"\s*\(.*", "", h).strip() for h in re.findall(r"^## (.+)$", t, re.M)]
-res.append(("template order: Security, standards, Folder discipline", heads(tpl)[:3] == ["Security", "Dolan AI standards", "Folder discipline"]))
+res.append(("template order: Security first, the user's own sections, Folder discipline and Dolan AI last", heads(tpl)[0] == "Security" and heads(tpl)[-2:] == ["Folder discipline", "Dolan AI"]))
 res.append(("example exists", bool(ex)))
 res.append(("example carries the template's sections in order", heads(ex) == heads(tpl)))
 res.append(("example is filled, not the template", "[" not in "".join(l for l in ex.splitlines() if l.startswith("- ") and "standards" not in l.lower() and "Folder" not in l and "python" not in l)))
 def sec(t, name):
     m = re.search(r"^## " + re.escape(name) + r".*?(?=^## |\Z)", t, re.M | re.S)
     return m.group(0) if m else None
-res.append(("example standards and folder blocks match the template", bool(ex) and all(sec(ex, n) == sec(tpl, n) and sec(tpl, n) for n in ("Dolan AI standards", "Folder discipline"))))
-res.append(("example canary is filled", bool(re.search(r"Rules \d{1,2} [A-Z][a-z]{2} \d{2}, Dolan AI \d+\.\d+\.\d+, read from ", ex))))
-res.append(("template under 150 lines", len(tpl.splitlines()) < 150))
-res.append(("skill offers three depths", all(d in sk for d in ("**Light**", "**Standard**", "**Full**"))))
-res.append(("skill writes Folder discipline third", "Folder discipline block comes third" in sk))
+res.append(("example standards and folder blocks match the template", bool(ex) and all(sec(ex, n) and re.sub(r"(?m)^- Modules.*$", "", sec(ex, n)) == re.sub(r"(?m)^- Modules.*$", "", sec(tpl, n)) for n in ("Folder discipline", "Dolan AI"))))
+res.append(("example Updated line is filled", bool(re.search(r"^Updated: \d{1,2} [A-Z][a-z]{2} \d{2}$", ex, re.M))))
+# 22 Dec 26: the blind test found the file half standard text and the interview 15 questions (62 to 89).
+res.append(("template and example under 60 lines", 0 < len(tpl.splitlines()) < 60 and 0 < len(ex.splitlines()) < 60))
+res.append(("skill is one page: 70 lines or fewer", 0 < len(sk.splitlines()) <= 70))
+res.append(("ten questions or fewer, in two messages", "Two messages" in sk and 5 <= len(re.findall(r"^\d+\. .*\?", sk, re.M)) <= 10))
+res.append(("skill keeps Security first and Folder discipline last", "Security stays first and is never softened" in sk and "Folder discipline and the Dolan AI section stay last" in sk))
+res.append(("skill shows the whole file before saving", "Show the whole file in the chat" in sk))
+res.append(("the disclaimer line is written only when it was shown and accepted", "only when `start` showed the disclaimer" in sk))
+res.append(("a maybe is not a yes, and a code stays out", "is not a yes" in sk and "A password, a code" in sk))
+res.append(("warns on weekly work that could be CUI", "could be CUI" in sk))
 res.append(("skill never infers a skipped field", "Never fill a skipped field" in sk))
-res.append(("skill asks the AI policy and label", "AI policy" in sk and "Label assisted work" in sk))
-res.append(("skill bumps the canary on every edit", "Canary" in sk and "bumps" in sk))
-res.append(("skill shows a diff on update", "Show the diff" in sk))
-res.append(("the plugin version comes from plugin.json, not STANDARDS.md", "plugin version from `STANDARDS.md`" not in sk and ".claude-plugin/plugin.json" in sk))
-_st = open(os.path.join(R, "..", "start", "SKILL.md"), encoding="utf-8").read()
-_mods = re.findall(r"^\| [^|]+ \| ([a-z ]+) \| ", _st, re.M)
-res.append(("question 4 and the template offer every module start offers: " + ", ".join(_mods), len(_mods) >= 6 and all(re.search(r"\b" + m + r" \(", sk) for m in _mods) and all(m in re.search(r"^## Modules.*?\n- \[(.+?)\]", tpl, re.M | re.S).group(1).split(" | ") for m in _mods)))
+res.append(("skill asks the AI policy and label", "policy on AI tools" in sk and "carry a line that says so" in sk and "Label assisted work:" in tpl))
+res.append(("skill changes the Updated date on every edit", "change the Updated date" in sk))
+res.append(("skill shows the old and new line on update", "show the old line and the new one" in sk))
+_mods = ["learn", "check", "write", "run my folder", "build", "build apps", "military writing"]
+res.append(("the skill and the template name every module: " + ", ".join(_mods), all(re.search(r"\b" + m + r" \(", sk) for m in _mods) and all(m in re.search(r"Modules I need: \[(.+?)\]", tpl).group(1).split(" | ") for m in _mods)))
 res.append(("skill reads the standards", "../../STANDARDS.md" in sk))
 res.append(("skill archives the rules file before any edit", "Before any edit to the rules file" in sk and "_archive" in sk))
 

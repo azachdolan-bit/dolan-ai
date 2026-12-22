@@ -13,13 +13,18 @@ def rd(*p):
 
 
 st, cv, std = rd("skills", "start", "SKILL.md"), rd("skills", "start", "references", "conventions.md"), rd("STANDARDS.md")
-res.append(("disclaimer comes before Step 0", "../../DISCLAIMER.md" in st and st.find("DISCLAIMER.md") < st.find("## Step 0") if st else False))
+res.append(("disclaimer in full comes before any question", "../../DISCLAIMER.md" in st and "in full" in st and 0 < st.find("DISCLAIMER.md") < st.find("## Message 2")))
 res.append(("records the acknowledgment line", "- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>" in st))
 res.append(("stops when the user declines", "If they decline, stop" in st))
-res.append(("standards check reads the rules file line", "## Standards check" in st and "Dolan AI standards:" in st and "struck" in st))
-res.append(("installs the four scripts", all(x in st for x in ("folder_check.py", "make_index.py", "path_audit.py", "save_product.py"))))
-res.append(("reads the Modules line", "Modules" in st))
-res.append(("folder carries the fixed parts", all(x in st for x in ("Reference/", "Overrides/", "LEARNINGS.md", "print/", "00 Inbox/", "_build/", "INDEX.md"))))
+res.append(("standards check reads the rules file line", "Standards check" in st and "Dolan AI standards:" in st and "struck" in st))
+res.append(("adds only the rules file. folder-triage installs the scripts later", "Add nothing but the rules file" in st and "`folder-triage` installs the folder check" in st))
+# 22 Dec 26: the blind test found setup too long (52 to 84). One page, the questions in one message, answers recorded.
+res.append(("one page: 70 lines or fewer", 0 < len(st.splitlines()) <= 70))
+res.append(("asks the questions together, in one message", "Then ask these together" in st))
+res.append(("records the job and week the user gives, with no second interview", "the job and the week go under Who I am and What I handle weekly" in st and "Do not run a second interview" in st))
+res.append(("says classified and CUI stay out before the questions", 0 < st.find("No classified, no CUI") < st.find("Then ask these together")))
+res.append(("one next step, not a menu", "The next step is one thing" in st and "Never list them all" in st))
+res.append(("the other folders are made by the first tool that needs one", all(x in st for x in ("Reference/", "Overrides/", "LEARNINGS.md", "print/", "first tool that needs one"))))
 shipped = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))}
 PLANNED = {"capture-source", "study-guide", "quiz-builder", "share-method", "memorize", "drill-builder", "print-card", "source-audit",
            "topic-brief", "after-action", "letter", "memo", "recommendation-letter", "thank-you-letter", "feedback-record", "procedure",
@@ -33,7 +38,7 @@ for ln in st.splitlines():
 res.append(("names only shipped tools, or marks a later one", not stray))
 if stray:
     print("  names a tool this install does not carry:", sorted(set(stray)))
-res.append(("first task picks from the installed skills", "skills" in st and "installed" in st))
+res.append(("first task uses a tool this install has", "references/tools.md" in st and "if this install has it" in st))
 res.append(("conventions exists", bool(cv)))
 res.append(("conventions: label, substitute, overrides, exemplars, lessons, four rules", all(x in cv for x in ("<PERSON>", "privacy-check/scripts/substitute.py", "Overrides/<tool>.md", "Reference/Exemplars/<tool>/", "LEARNINGS.md", "red-team"))))
 label = re.search(r'"(Drafted with AI assistance \(Dolan AI\)\. The author owns the words\.)"', std)

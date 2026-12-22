@@ -9,7 +9,7 @@ with the user's words and stays short. Fails when:
 - two skills claim the same phrase, or one skill's phrase sits whole inside another skill's phrase
 - a request in trigger/owners.json is not claimed by its owner, or is claimed by another skill
 - a description or owners.json names a skill this plugin does not carry
-- a skill has no row in README.md or no place in the table start shows
+- a skill has no row in README.md or no place in start's references/tools.md
 Usage: python3 evals/trigger_check.py      Exit 0 = all pass."""
 import glob
 import json
@@ -55,11 +55,11 @@ for s, d in D.items():
 total = sum(map(len, D.values()))
 ok(total <= TOTAL, f"all descriptions: {total} characters, limit {TOTAL}")
 readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-table = open(os.path.join(ROOT, "plugins", "dolan-ai", "skills", "start", "SKILL.md"), encoding="utf-8").read()
+table = open(os.path.join(ROOT, "plugins", "dolan-ai", "skills", "start", "references", "tools.md"), encoding="utf-8").read()
 table = " ".join(ln for ln in table.splitlines() if ln.startswith("| "))
 for s in D:
     ok(f"| `{s}` |" in readme, f"{s}: no row in README.md")
-    ok(s == "start" or re.search(r"(?<![a-z-])" + s + r"(?![a-z-])", table), f"{s}: not in start's table of tools")
+    ok(s == "start" or re.search(r"(?<![a-z-])" + s + r"(?![a-z-])", table), f"{s}: not in start's table of tools (references/tools.md)")
 names = sorted(D)
 for i, a in enumerate(names):
     for b in names[i + 1:]:

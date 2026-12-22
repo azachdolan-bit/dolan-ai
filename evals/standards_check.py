@@ -36,10 +36,10 @@ for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
 
 tpl = read(P, "skills", "rules-file", "references", "template.md")
 ok(re.search(rf"^- Dolan AI standards: {re.escape(ver)}$", tpl, re.M), f"template.md: standards line does not match STANDARDS.md {ver}")
-ok(len(re.findall(r"^- \d+ ", tpl, re.M)) == 13, "template.md: expected thirteen standard lines")
+ok("- struck: <number>" in read(P, "skills", "start", "SKILL.md"), "start: does not honor a struck standard")
 ok("- Dolan AI disclaimer acknowledged:" in tpl, "template.md: no disclaimer acknowledgment line")
 ok("Label assisted work:" in tpl, "template.md: no 'Label assisted work:' line (standard 13 reads it)")
-ok("Dolan AI [version]" in tpl, "template.md: canary does not name the plugin version")
+ok(re.search(r"^Updated: ", tpl, re.M), "template.md: no Updated line")
 
 # The debrief offer (decided 16 Dec 26): one shared rule in STANDARDS.md, one reminder line in each tool, never a hook
 ok("## The debrief offer" in std and 'Say "debrief" if you\'d like me to capture what we learned.' in std, "STANDARDS.md: no debrief offer with its fixed line")
@@ -68,7 +68,7 @@ ok("plugins/dolan-ai/DISCLAIMER.md" in read(ROOT, "README.md"), "README.md: does
 start = read(P, "skills", "start", "SKILL.md")
 ok(start, "start: SKILL.md missing")
 ok("../../DISCLAIMER.md" in start, "start: does not show DISCLAIMER.md first")
-ok("## Standards check" in start, "start: no Standards check section")
+ok("Standards check" in start, "start: no standards check")
 
 pj = read(P, ".claude-plugin", "plugin.json")
 pv = re.search(r'"version":\s*"([^"]+)"', pj)
