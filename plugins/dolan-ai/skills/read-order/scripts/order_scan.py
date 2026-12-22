@@ -3,12 +3,17 @@
 
 Usage:  python3 order_scan.py scan <order.txt or .pdf> [--today 2026-12-08]
         python3 order_scan.py text <order.txt or .pdf>
+        python3 order_scan.py stack <order> <order> ...
+        python3 order_scan.py find "<word>|<phrase>" <order> ...
         python3 order_scan.py count <start date> <days> [--working]
 
   scan   who it applies to, whether it is still in effect, every due date, every other date, every duty with who owes
          it, and what to check: a weekday that does not fit its date, a paragraph, reference, or enclosure that is
          named and not there, and one task given two dates
   text   the same order with its paragraphs named in full (4.b.(1)(a)), to read end to end
+  stack  several orders, newest first: which one names which, every line that changes, suspends, restores, or cancels
+         something, and the paragraph it touches in the older order
+  find   every paragraph that holds a word, with its order, so a long one can be searched. Upper and lower case are the same
   count  the date that many days after (or, with a minus, before) a start date. --working skips weekends and federal
          holidays. The start date itself is not counted
 
@@ -50,7 +55,7 @@ VERBS = ("submit report notify ensure forward complete conduct provide appoint a
          "include identify designate verify schedule register contact bring turn post record comply inspect prepare publish establish validate use do "
          "nominate endorse brief track print").split()
 MARK = re.compile(r"^\W*(?:(?:TOP )?SECRET\b(?:$|//.*)|CONFIDENTIAL\b(?:$|//.*)|CUI\b(?:$|//.*)|CONTROLLED(?: UNCLASSIFIED INFORMATION)?\b(?:$|//.*)|(?:UNCLASSIFIED//)?FOR OFFICIAL USE ONLY\W*$|(?:UNCLASSIFIED//)?FOUO\W*$|UNCLASSIFIED//(?:FOUO|FOR OFFICIAL).*|DISTRIBUTION STATEMENT [B-F]\b.*)\W*$", re.M)
-PORTION = re.compile(r"^\s*(?:[\w.()]+\s+)?\((?:CUI|C|S|TS|S//[A-Z]+|FOUO)\)\s", re.M)
+PORTION = re.compile(r"^\s*(?!(?:REFS?|References?|Encls?|Enclosures?|Paras?|Paragraphs?)\b)(?:[\w.()]+\s+)?\((?:CUI|C|S|TS|S//[A-Z]+|FOUO)\)\s", re.M)
 # A federal holiday that falls on a weekend is kept on the nearest weekday
 FIXED = ((1, 1), (6, 19), (7, 4), (11, 11), (12, 25))
 FLOAT = ((1, 0, 3), (2, 0, 3), (5, 0, -1), (9, 0, 1), (10, 0, 2), (11, 3, 4))
@@ -406,6 +411,105 @@ def scan(path, today):
     return 0
 
 
+ID = r"(?:MARADMIN|ALMAR|MCO|MCBul|NAVMC|SECNAVINST|MCTP|MCWP|MCRP|BnO|RegtO)S?\s+P?\d[\d.]*[A-Z]?(?:[-/]\d\d)?(?![\d.]*\d)"
+CHANGES = re.compile(r"(?i)\b(?:replaced? (?:with|by)|replaces|superseded?s?|supersedes|rescind(?:s|ed)?|suspend(?:s|ed|ing)?|suspension|cancel(?:s|ed|led)?|will read as follows|is changed|are changed|(?:changes?|updates?) to reference|no longer|in lieu of|except for the changes|remains? (?:unchanged|in effect)|will not be restarted|incorporated into)\b")
+
+
+def name(s):
+    m = re.search(ID, s, re.I)
+    return re.sub(r"\s+", " ", m.group(0)).replace("-", "/").upper().replace("MCBUL", "MCBul").replace("BNO", "BnO") if m else ""
+
+
+def read_doc(path):
+    """One order as a dict: num, date, subject, paragraphs, and the orders its reference letters stand for."""
+    text = load(path)
+    paras = paragraphs(body(text))
+    num, start, subj, h = header(text, paras)
+    refs = {}
+    for a, x in re.findall(r"\bREF/([A-Z])/(.*?)//", h) + re.findall(r"\bREF \(?([A-Z])\)? IS (.*?)(?=\bREF \(?[A-Z]\)? IS |//|$)", h) + re.findall(r"\(([a-z])\) (.*?)(?=\([a-z]\) |Encl:|$)", " ".join(re.findall(r"Ref:(.*?)(?=Encl:|$)", h))):
+        if name(x):
+            refs[a.lower()] = name(x)
+    if not name(num):  # a change cover sheet has no number of its own. The page headers or the file name do
+        top = re.findall(rf"(?m)^\s*({ID})(?: CH-?\d+)?\s*$", text)
+        num = max(set(top), key=top.count) if top else name(os.path.basename(path).replace("_", " ")) or num
+    return {"num": name(num) or num, "date": start, "subj": subj, "paras": paras, "refs": refs, "marked": marked(text), "text": text, "h": h}
+
+
+def touched(doc):
+    """Lines that change another order: (paragraph here, order touched, paragraph touched or "", the line)."""
+    out, above = [], {}
+    for n, x in doc["paras"]:
+        if n == "header":
+            continue
+        above[n] = x
+        up = above.get(n.rsplit(".", 1)[0], "") if "." in n else ""
+        up = up if up.rstrip().endswith(":") else ""
+        for s in sentences(x):
+            if not CHANGES.search(s) and not CHANGES.search(up) and not re.search(r"(?i)\bwill not approve\b", up):
+                continue
+            hits = []
+            for scope in (s, up):
+                letters = [l for g in re.findall(r"(?i)\breferences? ((?:\([a-z]\)(?:,? and |, )?)+)", scope) for l in re.findall(r"\(([a-z])\)", g)]
+                hits = [doc["refs"][l.lower()] for l in letters if l.lower() in doc["refs"]] + [name(i) for i in re.findall(ID, scope) if name(i) != doc["num"]]
+                if hits:
+                    break
+            hits = list(dict.fromkeys(hits))
+            ps = [p.rstrip(".") for p in re.findall(r"(?i)\bparagraphs? (\d+(?:\.?\(?[a-z0-9]+\)?)*)", s)]
+            ps = [p for p in ps if not re.search(rf"(?i)paragraphs? {re.escape(p)}\.? (?:of|in) this\b", s)]
+            for h in hits or [""]:
+                for p in (ps if h and len(hits) == 1 else []) or [""]:
+                    out.append((n, h, p, s))
+    return out
+
+
+def stack(paths):
+    docs = [read_doc(p) for p in paths]
+    for d, p in zip(docs, paths):
+        if d["marked"]:
+            return scan(p, dt.date.today())
+    docs.sort(key=lambda d: d["date"] or dt.date.min, reverse=True)
+    here = [d["num"] for d in docs]
+    print("STACK, newest first. A newer order controls only what it names. The rest of the older one stands")
+    for d in docs:
+        inside = [x for x in here if x != d["num"] and (x in d["refs"].values() or x in {name(i) for i in re.findall(ID, d["text"])})]
+        print(f"\n  {d['num']}  {show(d['date']) if d['date'] else 'no date found'}  names {', '.join(inside) if inside else 'none of the others'}\n    {d['subj']}")
+        away = sorted({v for v in d["refs"].values() if v not in here})
+        if away:
+            print(f"    also names, not in hand: {', '.join(away)}")
+    pairs = [(d, t) for d in docs for t in touched(d)]
+    print("\nPARAGRAPHS TOUCHED BY A NEWER ORDER")
+    hit = [(d, t) for d, t in pairs if t[1] in here and t[2]]
+    for d, (n, h, p, s) in hit:
+        print(f"  {h} {p}  <-  {d['num']} {n}  |  {s}")
+    if not hit:
+        print("  none named by paragraph. Read the lines below")
+    print("\nEVERY LINE THAT CHANGES, SUSPENDS, RESTORES, CANCELS, OR KEEPS SOMETHING")
+    seen = set()
+    for d, (n, h, p, s) in pairs:
+        if (d["num"], n, s) not in seen and not (d["num"].startswith("MCO") and not h):
+            seen.add((d["num"], n, s))
+            print(f"  {d['num']}  {n}  |  {s[:300]}")
+    print("\nThe script matches words. A newer order can also change a rule without saying so: read both on the point in question")
+    return 0
+
+
+def find(what, paths):
+    n_hit = 0
+    for p in paths:
+        d = read_doc(p)
+        if d["marked"]:
+            return scan(p, dt.date.today())
+        for n, x in d["paras"]:
+            if n != "header" and re.search(what, x, re.I) and not re.search(r"\.{6}", x):
+                n_hit += 1
+                hit = [s for s in sentences(x) if re.search(what, s, re.I)]
+                print(f"{d['num']}  {n}  |  {' '.join(hit)[:600]}")
+    if not n_hit:
+        print("NOTHING FOUND. Try the word the order would use")
+        return 1
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="List what an order asks for, and when.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -417,7 +521,18 @@ def main():
     p.add_argument("start", type=dt.date.fromisoformat)
     p.add_argument("days", type=int)
     p.add_argument("--working", action="store_true")
+    p = sub.add_parser("stack")
+    p.add_argument("orders", nargs="+")
+    p = sub.add_parser("find")
+    p.add_argument("what")
+    p.add_argument("orders", nargs="+")
     a = ap.parse_args()
+    if a.cmd in ("stack", "find"):
+        gone = [p for p in a.orders if not os.path.exists(p)]
+        if gone:
+            print(f"NOT FOUND: {', '.join(gone)}")
+            return 2
+        return stack(a.orders) if a.cmd == "stack" else find(a.what, a.orders)
     if a.cmd == "count":
         d = count(a.start, a.days, a.working)
         print(f"{show(d, True)}: {abs(a.days)} {'working ' if a.working else ''}days {'after' if a.days >= 0 else 'before'} {show(a.start, True)}"
