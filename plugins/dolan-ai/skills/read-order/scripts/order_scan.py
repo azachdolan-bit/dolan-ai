@@ -39,7 +39,7 @@ PERIOD = re.compile(rf"\b(?:within|no later than|not later than|nlt|at least|not
                     r"(?:[^.;]{0,25}?\b(?:of|from|after|before|prior to|following|upon)\b[^.;,]{0,60})?", re.I)
 BY = re.compile(r"\b(?:NLT|no later than|not later than|by|due|suspense|deadline|before|prior to|until|submi\w+|expires?|arrive|COB|close of business)\b", re.I)
 HARD = re.compile(r"\b(?:NLT|no later than|not later than|due|suspense|deadline|COB|close of business|within)\b", re.I)
-OFTEN = re.compile(r"\b(?:daily|weekly|bi-?weekly|monthly|quarterly|semi-?annual(?:ly)?|annual(?:ly)?|each (?:day|week|month|quarter|year)|every (?:day|week|month|quarter|year))\b", re.I)
+OFTEN = re.compile(r"\b(?:daily|weekly|bi-?weekly|monthly|quarterly|semi-?annual(?:ly)?|annual(?:ly)?|each (?:day|week|month|quarter|year)|every (?:(?:\d+|two|three|four|five|six|twelve) )?(?:day|week|month|quarter|year)s?)\b", re.I)
 NOW = re.compile(r"\b(?:immediately|as soon as (?:possible|practicable)|upon receipt|without delay)\b", re.I)
 DDAY = re.compile(r"\b[DTL] ?[-+] ?\d{1,3}\b(?!-)")
 MONTH = re.compile(rf"(?i)\b(?:NLT|no later than|not later than|by|due|due in|before) (?:the end of |end of )?({M},? 20\d\d)\b")
@@ -308,7 +308,7 @@ def oddities(paras, due, other, start, h):
         if n == "header" or "," in n:
             continue
         for m in re.finditer(r"\b(?:paragraphs?|para) (\d+(?:\.?\(?[a-z0-9]+\)?)*)", x):
-            if re.match(r"\s*(?:,? of (?:reference|ref|enclosure|the)|,? (?:reference|ref|enclosure))", x[m.end():]):
+            if re.match(r"\s*(?:,? of (?:reference|ref|enclosure|the|[A-Z])|,? (?:reference|ref|enclosure))", x[m.end():]):
                 continue
             want = re.sub(r"[^a-z0-9]", "", m.group(1).lower())
             if want not in {re.sub(r"[^a-z0-9]", "", k) for k in names}:
@@ -349,7 +349,7 @@ def scan(path, today):
     if not hit:
         print("  no applicability statement found")
     print("\nSTILL IN EFFECT")
-    hit = [(n, s) for n, x in paras for s in ([x] if re.match(r"(?i)cancellation\b", x) else sentences(x)) if re.search(r"(?i)\bcancel(?:s|ed|led|lation)?\b|\bexpires?\b|\bsupersede[sd]?\b|\beffective (?:the )?date\b|\beffective (?:up)?on\b|\bCanc(?: frp)?:", s)]
+    hit = [(n, s) for n, x in paras for s in ([x] if re.match(r"(?i)cancellation\b", x) else sentences(x)) if re.search(r"(?i)\bcancel(?:s|ed|led|lation)?\b|\bexpires?\b|\bsupersede[sd]?\b|\b(?:order|bulletin|maradmin|message|directive) is effective\b|\bCanc(?: frp)?:", s)]
     for n, s in hit:
         late = [d for w, d, *_ in dates(s) if isinstance(d, dt.date) and d < today and re.search(r"(?i)cancel|expire|canc", s)]
         print(f"  {n}  {s}" + ("  <- that date has PASSED" if late else ""))
