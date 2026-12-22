@@ -44,5 +44,10 @@
  {"request": "edit this before I send it", "owner": "edit"},
  {"request": "proofread my message", "owner": "edit"},
  {"request": "tighten this paragraph", "owner": "edit"},
- {"request": "my corporal sent me this draft, look it over", "owner": "edit"}
+ {"request": "my corporal sent me this draft, look it over", "owner": "edit"},
+ {"request": "write an email asking for the classroom", "owner": "email"},
+ {"request": "email the operations chief about Friday", "owner": "email"},
+ {"request": "make that a Teams message", "owner": "email"},
+ {"request": "help me reply to this email from the XO", "owner": "email"},
+ {"request": "follow up with supply on my order", "owner": "email"}
 ]
