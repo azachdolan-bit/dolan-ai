@@ -232,15 +232,19 @@ for with_saver in (True, False):
     zp = os.path.join(wf, "00 Inbox", "chore-rotation.zip")
     import zipfile
     names = zipfile.ZipFile(zp).namelist() if os.path.isfile(zp) else []
-    ok(r.returncode == 0 and "chore-rotation/SKILL.md" in names and not any("_archive" in x for x in names),
-       "new_skill.py zip writes the zip into 00 Inbox with the skill folder at its root " + tag)
+    ok(r.returncode == 0 and "chore-rotation/SKILL.md" in names and not any("_archive" in x or "/evals/" in x for x in names),
+       "new_skill.py zip writes the zip into 00 Inbox with the skill folder at its root and no test files " + tag)
 variant("no evals", lambda d: shutil.rmtree(os.path.join(d, "evals")), r"evals")
 
 # 5. the skill's text
 sk = rd(os.path.join(SK, "SKILL.md"))
+tst = rd(os.path.join(SK, "references", "testing.md"))
+prp = rd(os.path.join(SK, "references", "plugin-proposal.md"))
+ok("references/testing.md" in sk and "references/plugin-proposal.md" in sk, "SKILL.md links the testing and proposal references")
+ok(len(sk.splitlines()) <= 90, "SKILL.md stays at about a page")
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "build-a-skill", "SKILL.md name is build-a-skill")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.4.0", "SKILL.md metadata.version is 0.4.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.5.0", "SKILL.md metadata.version is 0.5.0")
 ok("../../STANDARDS.md" in sk and "thirteen standards" in sk, "SKILL.md reads STANDARDS.md and its thirteen standards")
 ok("Overrides/build-a-skill.md" in sk and "what it changed" in sk, "reads Overrides/build-a-skill.md first and says what it changed")
 ok("Reference/Exemplars/build-a-skill/" in sk and "references/example.md" in sk, "reads the user's exemplars before the plugin's example")
@@ -252,22 +256,25 @@ ok("python3 <this skill's folder>/scripts/new_skill.py evals" in sk and "python3
 ok(sk.index("new_skill.py evals") < sk.index("new_skill.py skill"), "the workflow writes evals before the skill")
 ok(re.search(r"[Bb]aseline", sk) and "no skill" in sk, "the workflow runs a baseline with no skill")
 for phrase in ("500 lines", "one level deep", "third person", "1024", "100 lines"):
-    ok(phrase in sk, "SKILL.md states the best practice: " + phrase)
-ok("platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices" in sk, "SKILL.md cites the skill authoring best practices")
+    ok(phrase in tst, "testing.md states the best practice: " + phrase)
+ok("platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices" in tst, "testing.md cites the skill authoring best practices")
 ok("python3 <this skill's folder>/scripts/new_skill.py save" in sk and re.search(r"makes? the (?:topic )?folders?[^\n]*first", sk), "the save step makes the topic folder before the first save")
-ok(re.search(r"plugin (?:turned )?off", sk) and "answer without using any skill" in sk and re.search(r"not blind", sk), "states what the baseline run may be, and its limits")
+ok(re.search(r"plugin (?:turned )?off", tst) and "answer without using any skill" in tst and re.search(r"not blind", tst), "states what the baseline run may be, and its limits")
 ok(re.search(r"verdict per case", sk) and re.search(r"loses no case|no case is lost", sk), "a verdict per case, and the skill ships only when it loses no case")
-ok("Proposals/<YYYY-MM-DD> <tool>.md" in sk and "seven part" in sk and "plugins/" not in sk, "a tool for the plugin itself becomes a proposal, never a scaffold in the plugin")
+ok("Proposals/<YYYY-MM-DD> <tool>.md" in prp and "seven part" in prp and "plugins/" not in sk, "a tool for the plugin itself becomes a proposal, never a scaffold in the plugin")
 ok("python3 <this skill's folder>/scripts/new_skill.py zip" in sk and re.search(r'save_product\.py "00 Inbox/<skill-name>\.zip" [^\n]*--move', sk), "the install zip is written to 00 Inbox and saved with save_product.py --move")
-bp = sk.split("## What the skill authoring best practices require", 1)[-1].split("\n## ", 1)[0]
+bp = tst.split("## What the skill authoring best practices require", 1)[-1].split("\n## ", 1)[0]
 ok("folder" not in " ".join(l for l in bp.splitlines() if l.startswith("- ")) and "Haiku" in bp, "the best practices list carries only what the page says, the model test included")
 fit = sk.split("## Fit beside Dolan AI", 1)[-1].split("\n## ", 1)[0]
-ok("## Fit beside Dolan AI" in sk and sk.index("## Fit beside Dolan AI") < sk.index("## Interview"), "the fit is decided before the interview")
+ok("## Fit beside Dolan AI" in sk and sk.index("## Fit beside Dolan AI") < sk.index("## One message of questions"), "the fit is decided before the interview")
 for phrase in ("already does", "works on its own", "half a skill", "Overrides/<tool>.md", "Proposals/", "never depends on Dolan AI"):
     ok(phrase in fit, "the fit section carries: " + phrase)
 ok("330 characters" in sk and "400 words" in sk, "SKILL.md states both length limits")
-ok("with the plugin turned off" in sk and "tell the user the skill has not been tested without Dolan AI" in sk, "the skill run is made with Dolan AI off, or the user is told it was not")
-ok(not re.search(r"thank you notes|week ahead", sk.split("## Common first skills", 1)[-1] + sk.split("## Interview", 1)[-1].split("## Workflow", 1)[0]), "no suggested first skill is one Dolan AI already does")
+ok("with the plugin turned off" in tst and "tell the user the skill has not been tested without Dolan AI" in tst, "the skill run is made with Dolan AI off, or the user is told it was not")
+ok("all at once" in sk and "Show what the examples already answer" in sk, "past examples are read first, and what is left is asked in one message")
+ok("Sort the examples piece by piece" in sk and "missing, unclear, or does not add up" in sk, "each kind of input gets a place, and a gap is asked about")
+ok("start a new chat" in sk and "without the test files" in sk, "the install steps say to start a new chat, and the zip carries no test files")
+ok("Keep this work out of the chat" in sk, "the testing stays out of the chat")
 hand = sk.split("## When debrief hands you a task", 1)[-1].split("\n## ", 1)[0]
 ok("<PERSON>" in hand and "this one time" in hand and "rules file" in hand, "a debrief case strips names, and a one time request or a rule for all writing stays out of the skill")
 ok("still needs its own run with no skill" in hand, "a debrief case still gets a no skill run")
@@ -276,7 +283,7 @@ ok("## Security" in tpl and "<PERSON>" in tpl and "Draft only" in tpl, "the temp
 ok("Label assisted work" in tpl and "Drafted with AI assistance. The author owns the words." in tpl, "the template carries the labeling rule")
 ok("weekly-meal-plan" in ex, "the example is an everyday repeat task, a weekly meal plan")
 for gone in ("aar", "security-check", "library", "find_order", "new_tool", "BUILD STRATEGY", "kit tool"):
-    ok(not re.search(r"(?<![\w-])" + re.escape(gone) + r"(?![\w-])", sk + tpl + ex), "build-a-skill names something this repo does not carry: " + gone)
+    ok(not re.search(r"(?<![\w-])" + re.escape(gone) + r"(?![\w-])", sk + tpl + ex + tst + prp), "build-a-skill names something this repo does not carry: " + gone)
 ok(not re.search(r"(?<![\w-])python (?=\S)", sk), "SKILL.md calls scripts with python3, never python")
 files = [os.path.join(SK, "SKILL.md")] + glob.glob(os.path.join(SK, "references", "*.md")) + glob.glob(os.path.join(SK, "scripts", "*.py"))
 for f in files:

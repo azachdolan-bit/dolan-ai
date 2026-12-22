@@ -19,6 +19,8 @@
 4. The harder drill: a sort, or a question that asks the player to decide.
 5. The score, with the next step right under it.
 
+The player may skip the cards and go straight to the questions. A wrong guess followed by the reason still teaches, so every question carries its quote and every wrong choice its reason.
+
 A unit that is only cards to read does not hold attention. Every unit has something to touch or decide.
 
 ## Building up to a hard distinction
@@ -53,7 +55,7 @@ A figure or a name that has to come at once gets a speed drill, after its cards 
 
 ## Rewards
 
-Study and game apps only. Rounds of five with checkpoints, a medal on five in a row, practice misses, ranks by share complete, and spaced review. A tool app (money, chores, records) has none of these. `app-design` decides the kind, and its check fails a reward in a tool app.
+Study and game apps only. A daily goal with a streak and a countdown to the test, rounds of five with checkpoints, a medal on five in a row, practice misses, ranks by share complete, and spaced review. A tool app (money, chores, records) has none of these. `app-design` decides the kind, and its check fails a reward in a tool app.
 
 ## Beyond the engine
 
@@ -69,4 +71,4 @@ Built as its own module through `app-build`, with content that still passes `dig
 
 ## What the engine does for you
 
-Learn first, recaps, every drill type, speed drills, pictures with credits, Browse, spaced review, medals, ranks, the final check and its clock, light and dark, sound, offline use, saving, and the merge. The spec decides what is taught. Nothing in the engine is edited for one app.
+Learn first or straight to the questions, mixed rounds of ten, misses that come back, recaps, every drill type, speed drills, pictures with credits, Browse, spaced review, medals, ranks, the final check and its clock, light and dark, sound, offline use, saving, and the merge. The spec decides what is taught. Nothing in the engine is edited for one app.

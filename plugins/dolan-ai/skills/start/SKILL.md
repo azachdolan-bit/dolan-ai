@@ -18,15 +18,15 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ## Message 1. The disclaimer
 
-Answer what they asked in two sentences: this helps with the writing, checking, and filing in their week, and setup ends with one real thing done. Then show `DISCLAIMER.md` from the root of this plugin (`../../DISCLAIMER.md` from this skill's folder) in full and ask the user to acknowledge it. If they decline, stop. Build nothing and write nothing until they say yes. Skip this when the rules file already records the current version.
+Answer what they asked in two sentences: this helps with the writing, checking, and filing in their week, and setup ends with one real thing done. Then show the section "The short version" from `DISCLAIMER.md` at the root of this plugin (`../../DISCLAIMER.md` from this skill's folder), word for word, all six points. Under it, write:
+
+"This is a summary. The full text is at https://github.com/azachdolan-bit/dolan-ai/blob/main/plugins/dolan-ai/DISCLAIMER.md, or say 'show me the full disclaimer'. Do you accept the full disclaimer? Say yes to go on."
+
+Show the full text in the chat when they ask for it. If they decline, stop. Build nothing and write nothing until they say yes. Skip this when the rules file already records the current version.
 
 ## Message 2. The few questions
 
-Open with three short lines:
-
-- Claude knows only what you type and what is in the folder you connect. It reads and saves there and nowhere else on your computer.
-- No classified, no CUI, no ID numbers, and no other person's name or details. Use a label such as `<PERSON>`.
-- Everything is a draft. You read it, and you send it.
+Open with one line: Claude knows only what you type and what is in the folder you connect, and it saves there and nowhere else on your computer.
 
 Then ask these together, numbered, and say any can be skipped:
 
@@ -36,7 +36,7 @@ Then ask these together, numbered, and say any can be skipped:
 4. What has your command, employer, or school said about using AI? Does it cover a commercial tool like this one, or only GenAI.mil?
 5. Should work Claude helped with say so: yes, no, or ask each time?
 6. Which folder should Claude work in? If one is connected, name it and ask if that is the one. If not, suggest a new folder, `<Name> Work`, in Documents, added from the + menu in the Claude desktop app.
-7. What is one real message or document you owe someone this week, and who reads it? Paste your rough notes, with labels in place of names. Pick one without unit counts or exercise dates, since those go in on a government computer. When the connected folder's file names show unfinished work, offer up to three of them as choices.
+7. What is one real message or document you owe someone this week, and who reads it? Paste your rough notes, with labels in place of names and nothing classified or CUI. Pick one without unit counts or exercise dates, since those go in on a government computer. When the connected folder's file names show unfinished work, offer up to three of them as choices.
 
 **The folder is the user's choice, made in this chat.** Never choose a folder for them. Never assume one from memory, an earlier chat, or another project. An existing folder is used only when the user names it and says yes to it. Never write to a folder the user calls read only or an archive.
 

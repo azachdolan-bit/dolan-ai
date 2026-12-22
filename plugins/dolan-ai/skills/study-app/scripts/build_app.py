@@ -104,6 +104,7 @@ def main():
         "ranks": spec.get("ranks") or ["Learner", "Practiced", "Expert"],
         "final": spec.get("final") or {"per_unit": 2},
         "sources": [{"title": s.get("title", s["file"]), "date": s.get("date", ""), "rights": s.get("rights", "")} for s in spec["sources"]],
+        "goal": spec.get("goal") or 15, "test_date": spec.get("test_date", ""),
         "gaps": spec.get("gaps", []), "label": LABEL if a.label else "", "units": [],
     }
     for u in spec["units"]:
@@ -115,7 +116,7 @@ def main():
         for d in u["drills"]:
             qs = L.quotes_of(d)
             where = "; ".join(dict.fromkeys(f"{titles[q['source']]}, {loc.split(': ', 1)[1]}" for q, loc in zip(qs, located.get(d["id"], []))))
-            x = {k: d[k] for k in ("id", "type", "prompt", "text", "options", "answer", "pairs", "steps", "bins", "items", "why", "speed", "picture") if k in d}
+            x = {k: d[k] for k in ("id", "type", "prompt", "text", "options", "answer", "pairs", "steps", "bins", "items", "why", "not", "speed", "picture") if k in d}
             x["quotes"] = [{"text": q["text"]} for q in qs]
             x["where"] = where
             cu["drills"].append(x)

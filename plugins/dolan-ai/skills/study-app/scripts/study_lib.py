@@ -1,5 +1,6 @@
 """Shared rules for study-app: reading captured sources, finding quotes and their locators, and checking a content
 spec. Standard library only."""
+import datetime
 import json
 import os
 import re
@@ -203,6 +204,14 @@ def check(spec, source_dir, prior=None, shared=None):
     minutes = (spec.get("final") or {}).get("minutes")
     if minutes is not None and (isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or not 1 <= minutes <= 60):
         probs.append("final: minutes is a number from 1 to 60")
+    if spec.get("test_date"):
+        try:
+            datetime.date.fromisoformat(str(spec["test_date"]))
+        except ValueError:
+            probs.append("test_date is written YYYY-MM-DD")
+    goal = spec.get("goal")
+    if goal is not None and (isinstance(goal, bool) or not isinstance(goal, int) or not 5 <= goal <= 60):
+        probs.append("goal is a whole number of questions a day, from 5 to 60")
     speed = [d for u in spec.get("units") or [] for d in u.get("drills") or [] if d.get("speed")]
     if speed and len(speed) < SPEED_MIN:
         probs.append(f"{len(speed)} speed items, at least {SPEED_MIN} (a speed drill that repeats at once is not recall)")
@@ -340,6 +349,18 @@ def check(spec, source_dir, prior=None, shared=None):
                 lens = [len(o) for o in opts]
                 if lens[a] == max(lens) and lens.count(max(lens)) == 1:
                     probs.append(f"{xid}: the right answer is the longest option (write a longer distractor)")
+                why_not = x.get("not")
+                if why_not is not None:
+                    if not isinstance(why_not, list) or len(why_not) != len(opts) or any(not isinstance(w, str) for w in why_not):
+                        probs.append(f"{xid}: \"not\" needs one line per option, with an empty one for the right answer")
+                    else:
+                        if why_not[a].strip():
+                            probs.append(f"{xid}: \"not\" explains the right answer. Leave that one empty")
+                        for o, w in zip(opts, why_not):
+                            if len(w) > LIST_WHY_MAX:
+                                probs.append(f"{xid}: the reason '{o[:40]}' is wrong runs over {LIST_WHY_MAX} characters")
+                            if w:
+                                carried(f"the reason '{o[:40]}' is wrong", w)
                 slots.append(a)
                 choice_slots.append(a)
                 right = opts[a]

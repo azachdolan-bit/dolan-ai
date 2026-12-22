@@ -57,6 +57,14 @@ def main():
         sp = sum(1 for _, k, d in L.items(spec) if k == "drill" and d.get("speed"))
         if sp:
             print(f"  speed items: {sp}")
+        asks = [d for _, k, d in L.items(spec) if k == "drill" and d.get("type") in ("choice", "fill") and isinstance(d.get("answer"), int) and 0 <= d["answer"] < len(d.get("options") or [])]
+        if asks:
+            sizes = [([len(o) for o in d["options"]], d["answer"]) for d in asks]
+            short = sum(1 for n, a in sizes if n[a] == min(n) and n.count(n[a]) == 1)
+            wrong = sum(len(d["options"]) - 1 for d in asks)
+            told = sum(1 for d in asks for i, w in enumerate(d.get("not") or []) if i != d["answer"] and str(w).strip())
+            print(f"  wrong choices with a reason: {told} of {wrong}")
+            print(f"  right answer is the shortest option in {short} of {len(asks)}" + (" (a player can guess by length, so even them out)" if short * 3 > len(asks) else ""))
         for p in spec.get("pictures") or []:
             print(f"  picture {p.get('id')} {p.get('name')}: " + (f"{p.get('author')}, {p.get('license')}" if p.get("file") else f"No image available, {p.get('none')}"))
         for s in spec.get("sources", []):

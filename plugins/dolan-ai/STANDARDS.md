@@ -4,7 +4,7 @@ Dolan AI standards: 0.1.0
 
 Every Dolan AI tool reads this file before it produces anything.
 
-The disclaimer is shown once, at setup. The `start` skill shows `DISCLAIMER.md` (at the root of this plugin) in full, asks the user to acknowledge it, and goes no further until they do. On yes, archive the rules file first (standard 1), then write `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, replacing any older line. No other tool shows the disclaimer or holds the work for it. Before the first product in a chat, a tool reads the rules file's acknowledgment line and the `Disclaimer version:` line. If the line is missing or names an older version, say in one line that the disclaimer is read at setup and that "start dolan ai" shows it, then go on.
+The disclaimer is shown once, at setup. The `start` skill shows the short version from `DISCLAIMER.md` (at the root of this plugin) with a link to the full text, asks the user to acknowledge it, and goes no further until they do. On yes, archive the rules file first (standard 1), then write `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` in the rules file's Security section, replacing any older line. No other tool shows the disclaimer or holds the work for it. Before the first product in a chat, a tool reads the rules file's acknowledgment line and the `Disclaimer version:` line. If the line is missing or names an older version, say in one line that the disclaimer is read at setup and that "start dolan ai" shows it, then go on.
 
 The thirteen standards apply to every product. If the user's rules file or an `Overrides/<tool>.md` line says otherwise, say so once, naming the standard by number, then do it the user's way.
 

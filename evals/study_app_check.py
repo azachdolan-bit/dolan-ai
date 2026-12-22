@@ -2,7 +2,7 @@
 """Deterministic evals for study-app: the content gate on a golden spec and its broken variants, the offline build,
 the browser play-through (when node, the playwright-core package, and a Chrome or Edge browser are present; point
 APP_PLAYWRIGHT_DIR at a folder whose node_modules holds playwright-core), and the skill's wiring. Exit 0 = all pass."""
-import copy, glob, json, os, re, shutil, subprocess, sys, tempfile
+import copy, datetime, glob, json, os, re, shutil, subprocess, sys, tempfile
 
 H = os.path.dirname(os.path.abspath(__file__))
 SK = os.path.join(H, "..", "plugins", "dolan-ai", "skills", "study-app")
@@ -151,6 +151,11 @@ bad2 = {
     "a card that names a pictured thing and shows none": (lambda d: item(d, "keep.c1").pop("picture"), "names Garden fork"),
     "a picture id that is not listed": (lambda d: item(d, "keep.c2").update(picture="rake"), "not in the pictures list"),
     "a picture question that names its picture": (lambda d: item(d, "keep.p1").update(prompt="Is this garden fork used to turn the pile?"), "names what is in the picture"),
+    "a test date that is not a date": (lambda d: d.update(test_date="7 January"), "YYYY-MM-DD"),
+    "a goal of zero": (lambda d: d.update(goal=0), "from 5 to 60"),
+    "a reason for the right answer": (lambda d: item(d, "build.q2").update({"not": ["Leaves belong.", "", ""]}), "explains the right answer"),
+    "a reason with too few lines": (lambda d: item(d, "build.q2").update({"not": ["", ""]}), "one line per option"),
+    "a reason the quotes do not carry": (lambda d: item(d, "build.q2").update({"not": ["", "Raccoons and coyotes tear the bin apart overnight.", ""]}), "says more than its quotes"),
     "a final check of zero minutes": (lambda d: d["final"].update(minutes=0), "1 to 60"),
 }
 for i, (label, (fn, word)) in enumerate(bad2.items()):
@@ -224,6 +229,25 @@ if node and os.path.exists(PLAY) and os.path.isdir(app):
         res.append(("the golden app plays through", r.returncode == 0 and "-> PASS" in r.stdout))
         names = sorted(os.path.basename(p) for p in glob.glob(os.path.join(shots, "*.png")))
         res.append(("shots in light and dark", any("light" in n for n in names) and len([n for n in names if "dark" in n]) >= 5))
+        def dated(d):
+            d.update(test_date=str(datetime.date.today() + datetime.timedelta(days=12)), goal=10)
+            q = item(d, "build.q2")
+            q["quotes"] = [q.pop("quote"), {"source": "guide", "text": cross + " These draw pests and break down slowly."}]
+            q["not"] = ["", "Never add bones. These draw pests.", "Never add dairy. These draw pests."]
+        DATED = variant("p-dated", dated)
+        r = run(BUILD, DATED, "--source-dir", IN, "--out", os.path.join(T, "dated"))
+        dapp = os.path.join(T, "dated", "compost")
+        r = play(dapp, DATED)
+        res.append(("an app with a test date, a goal, and reasons plays through", r.returncode == 0 and "-> PASS" in r.stdout))
+        if r.returncode:
+            print(r.stdout)
+        dh = open(os.path.join(dapp, "index.html"), encoding="utf-8").read()
+        for nm, old, new, word in (("place", "keep(D.i + 1);", "save();", "keeps the place"), ("eve", "s.due = dueAt(s.box);", "s.due = Date.now() + 90 * DAY;", "past the day before the test"), ("day", "countOne(); keep", "keep", "counts toward the day")):
+            d2 = os.path.join(T, "y-" + nm)
+            shutil.copytree(dapp, d2)
+            open(os.path.join(d2, "index.html"), "w", encoding="utf-8").write(dh.replace(old, new))
+            q = play(d2, DATED)
+            res.append((f"a page that breaks this fails: {word}", dh.count(old) == 1 and q.returncode == 1 and word in q.stdout))
         r = play(fapp, FULL, "--shots", os.path.join(T, "shots-full"))
         res.append(("the app with sorting, speed drills, pictures, and a timed final plays through", r.returncode == 0 and "-> PASS" in r.stdout))
         res.append(("recaps are played between cards", re.search(r"[1-9]\d* recaps played", r.stdout) is not None))
@@ -266,6 +290,7 @@ else:
 
 # 4. Wiring
 txt = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read() if os.path.exists(os.path.join(SK, "SKILL.md")) else ""
+chk = open(os.path.join(SK, "references", "checks.md"), encoding="utf-8").read() if os.path.exists(os.path.join(SK, "references", "checks.md")) else ""
 res.append(("SKILL.md exists with front matter", txt.startswith("---\nname: study-app\n")))
 for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/study-app.md", "reads the override"),
                     ("Reference/Exemplars/study-app/", "reads exemplars"), ("INDEX.md", "searches INDEX.md"), ("AI policy", "AI policy line"),
@@ -276,12 +301,17 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/s
                     ("source-fidelity-reviewer", "runs the fidelity reviewer"), ("save_product.py", "save gate"), ("app-build", "ships through app-build"),
                     ("Label assisted work", "labeling rule"), ("gaps", "lists gaps"),
                     ("learning-design.md", "points to the learning design"), ("No image available", "says when there is no picture"),
+                    ("references/checks.md", "links the checks reference"), ("Set `test_date`", "sets the test date"), ("Fill `not`", "says why a wrong choice is wrong"),
+                    ("At least two for each card", "enough questions for a second round"), ("Add to Home Screen", "says how to put it on an iPhone"),
+                    ("Keep this work out of the chat", "keeps the testing out of the chat"),
                     ("cannot be reached is never replaced from memory", "never fills an unreachable source from memory"),
-                    ("sourced, dated, and owned", "figures carry an owner and a date"), ("real touch scrolls", "plays real touch scrolls"),
+                    ("sourced, dated, and owned", "figures carry an owner and a date"), 
                     ("section names word for word", "keeps the user's section names"), ("waves of four to six", "paces helpers"),
                     ("one right answer", "reviewer checks each question is fair")):
     res.append((label, need in txt))
-res.append(("cites the research", all(n in txt for n in ("Roediger", "Cepeda", "Haladyna"))))
+res.append(("the checks reference tells of the real touch scrolls", "real touch scrolls" in chk))
+res.append(("SKILL.md stays at about a page", txt.count("\n") <= 80))
+res.append(("cites the research", all(n in chk for n in ("Roediger", "Cepeda", "Haladyna"))))
 res.append(("learning design reference ships", os.path.exists(os.path.join(SK, "references", "learning-design.md"))))
 res.append(("content reference ships", os.path.exists(os.path.join(SK, "references", "content.md"))))
 eng = open(os.path.join(SC, "engine.html"), encoding="utf-8").read() if os.path.exists(os.path.join(SC, "engine.html")) else ""

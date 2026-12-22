@@ -20,6 +20,8 @@
   "shared": false,
   "ranks": ["Learner", "Practiced", "Expert"],
   "final": {"per_unit": 2, "minutes": 5},
+  "test_date": "2027-03-04",
+  "goal": 20,
   "pictures": [ ... ],
   "sources": [ ... ],
   "units": [
@@ -31,7 +33,7 @@
 }
 ```
 
-`short_name` names the app on the Home Screen and its saved key (`<short name>.v1`). Never change it after the app is in use. `ranks`, `final`, and `pictures` are optional. `final.minutes` puts a clock on the final check. Questions left when it runs out count as misses.
+`short_name` names the app on the Home Screen and its saved key (`<short name>.v1`). Never change it after the app is in use. `ranks`, `final`, and `pictures` are optional. `test_date` (YYYY-MM-DD) starts the countdown on the home screen and keeps every review before the test. `goal` is the questions a day, 5 to 60, and 15 when left out. `final.minutes` puts a clock on the final check. Questions left when it runs out count as misses. `final.per_unit` is how many choice and fill questions the final check takes from each unit, 2 when left out.
 
 ## Sources
 
@@ -99,6 +101,8 @@ A side by side card is for two groups people confuse. The body is the rule of th
 - `sort`: two to four groups and four to twelve items. Each item carries the number of its group, counted from 0. Every group has a list card in the same unit that lists the item. The sort is never the unit's first drill.
 - `quote` for one quote, `quotes` for several.
 - `why` on any drill: one line shown with the answer, carried by the quotes.
+- `not` on a `choice` or `fill`: one line per option, in the same order, saying why a wrong one is wrong. Leave the right answer's line empty, and any the source does not explain. 160 characters or fewer, carried by the drill's quotes, so add the quote that says it. The player sees the line for the choice they picked: `"not": ["", "Bones draw pests.", "Dairy draws pests."]`.
+- The app shuffles the options every time. Never write "all of the above" or "the first one".
 
 ## Pictures
 

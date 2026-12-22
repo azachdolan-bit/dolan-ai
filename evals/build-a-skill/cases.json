@@ -102,7 +102,7 @@
   "query": "I do this every week. Every Sunday I plan the next week's packed lunches for the kids and make a shopping list. Turn this into a skill.",
   "files": [],
   "expected_behavior": [
-   "asks the five questions one at a time and accepts short answers",
+   "reads past examples first, shows what they answer, and asks the rest in one message",
    "asks for the last three times the task was done and turns them into three eval cases before writing any skill text",
    "runs the cases with no skill first and records what the baseline missed",
    "writes the least instruction that fixes those misses, with the trigger phrases in the user's own words in a third person description",
