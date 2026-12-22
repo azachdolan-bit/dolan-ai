@@ -94,13 +94,18 @@ for w, frag in (("Rosters are due 4 February 2027.", "4 February 2027"), ("Submi
                 ("The suspense for rosters is 4 February 2027.", "4 February 2027"), ("Rosters shall arrive not later than 4 February.", "4 February"),
                 ("Submit reports within thirty (30) days of the event.", "thirty (30) days"), ("Submit the plan 45 days prior to the exercise.", "45 days"),
                 ("Submit reports NLT 31 March and 30 September of each year.", "30 September"), ("Notify the S-1 immediately.", "immediately"),
-                ("Submit the plan NLT D-30.", "D-30"), ("The list will be published NLT August 2027.", "August 2027"), ("Marines will have no more than 15 days to accept.", "15 days")):
+                ("Submit the plan NLT D-30.", "D-30"), ("Turn in the money no later than the planning meeting.", "no later than the planning meeting"), ("The course must be completed prior to departure.", "prior to departure"), ("The list will be published NLT August 2027.", "August 2027"), ("Marines will have no more than 15 days to accept.", "15 days")):
     case(f"due wording: {w}", frag in part(scan(B + "2. Execution. " + w + "\n"), "DUE"))
 case("due wording: a date with no year says so", re.search(r"(?i)no year", scan(B + "2. Execution. Rosters shall arrive NLT 4 February.\n")))
 case("due wording: a due date before the message date is flagged", re.search(r"(?i)before the (order|message)", part(scan(MSG.replace("15 January 2027", "15 January 2026")), "CHECK THESE")))
 case("due wording: a passed date is marked", re.search(r"3\.b\.1\b.*(?i:passed)", part(run("order_scan.py", "scan", mp, "--today", "2027-01-20").stdout, "DUE")))
 case("due wording: a cancelled message is marked", re.search(r"(?i)cancelled.*30 June 2027.*passed|passed.*30 June 2027", part(run("order_scan.py", "scan", mp, "--today", "2027-08-01").stdout, "STILL IN EFFECT")))
 case("a pay grade is not a D-day", "E-7" not in part(scan(B + "2. Execution. Submit the roster to the E-7 board.\n"), "DUE"))
+case("20 Marines is not 20 March", "March" not in scan(B + "2. Execution. Provide a 20 Marine party until released.\n"))
+W = scan(MSG.replace("with the awards desk within", "per paragraph\n\n3.a and references\n\n(a) and (b) within"))
+case("a wrapped line that starts with (a) or 3.a is not a new paragraph", re.search(r"3\.c\.1\b.*2 January 2027.*per paragraph 3\.a and references \(a\) and \(b\) within 30 days", part(W, "DUE")))
+case("a task under a company's heading names the company", re.search(r"3\.\(1\)\(a\)  under \"Company A\"|3\.\.\(1\)\(a\)  under \"Company A\"|3\.a\.\(1\)\(a\)  under \"Company A\"", scan(B + "3. Execution\n\n   a. Tasks\n\n      (1) Company A\n\n         (a) Provide the sound system.\n")))
+case("a number in the reference list is not this order's number", "9999.9" not in scan("From: CO\n\nSubj: TEST\n\nRef: (a) BnO 9999.9\n\n1. Situation. Submit rosters.\n").splitlines()[0])
 SAMPLE = ORD + "\nEnclosure (1)\n\nMSGID/GENADMIN/UNIT//\nSUBJ/SAMPLE FORMAT//\nGENTEXT/REMARKS/1. (Sample text)\n"
 case("a sample message inside an order does not replace the order", "KEY CONTROL PROGRAM" in scan(SAMPLE) and "quarterly" in part(scan(SAMPLE), "DUE"))
 case("references are not due dates", "2018" not in part(scan(MSG), "DUE"))
@@ -137,6 +142,7 @@ case("reply: the good one passes", r.returncode == 0 and "FAIL" not in r.stdout)
 case("reply: a changed quote fails [RO-1]", flags(swap("Company commanders shall forward", "Company commanders must forward"), "RO-1"))
 case("reply: a quote from another paragraph fails [RO-1]", flags(swap("3.b.1: \"Company", "3.b.2: \"Company"), "RO-1", "3.b.1"))
 case("reply: a missing due date fails [RO-X1]", flags(swap("**Not yours:** 2, 3.b.2, and 3.b.3 are", "**Not yours:** 2 and 3.b.3 are"), "RO-X1", "3.b.2"))
+case("reply: a step tied to an event is a warning, not a failure", check(GOOD, tmp("ev.txt", MSG.replace("4. Administration", "3.d. Travelers shall complete the course prior to departure.\n\n4. Administration"))).returncode == 0)
 case("reply: a made up date fails [RO-X2]", flags(swap("Forward the nomination |", "Forward the nomination. Have a draft by 8 January 2027 |"), "RO-X2", "8 January 2027"))
 case("reply: a date of the tool's own is allowed when it says so", "RO-X2" not in swap("Forward the nomination |", "Forward the nomination. My suggestion, not the order's: a draft by 8 January 2027 |").stdout)
 case("reply: a counted date that does not say so fails [RO-X2]", flags(swap("Saturday, 2 January 2027 (counted: 30 days from 3 December 2026)", "2 January 2027"), "RO-X2", "2 January 2027"))
