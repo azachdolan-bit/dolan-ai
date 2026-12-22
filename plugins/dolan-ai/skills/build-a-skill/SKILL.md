@@ -79,7 +79,7 @@ Build a skill:
 
 - **A new skill.** The row already answers some of the five questions. Show those answers filled in, ask only for the rest, and ask for the other two times the task was done. This chat is the first case. What the user corrected goes in its expected behavior, and the case still needs its own run with no skill. Write every other person as `<PERSON>` in the case, with no health or private details, because the evals folder goes into the zip.
 - **What stays out of it.** A request for "this one time" is not a rule. A rule for everything the user writes belongs in the rules file, and the skill repeats it only when its output needs it to come out right. A fact that can change, such as a meeting place, goes under Input as a default the user's notes can override.
-- **A folder already in `00 Inbox`.** An earlier debrief scaffolded it. Read its `evals/cases.json`, keep the case that is there, and go on from step 2 without running the evals stage again.
+- **A format debrief already saved** in `02 Projects/My skills/<skill-name>/SKILL.md`. It is the first draft of the skill, and it was never tested. Use it for the interview answers and for step 4. A folder already in `00 Inbox` with an `evals/cases.json` came from an older debrief: keep its case and go on from step 2 without running the evals stage again.
 - **A change to a skill the user already built.** Copy its folder from `02 Projects/My skills` to `00 Inbox`, leaving out `_archive`. Make the approved change. Add this chat as a new case, with what went wrong as its baseline line. Run steps 5 to 8, then install it again over the older one.
 
 ## The baseline run, and what it can prove

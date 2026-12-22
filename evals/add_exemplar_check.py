@@ -103,7 +103,7 @@ for label, text in (
 sk = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "add-exemplar", "SKILL.md name is add-exemplar")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.2.0", "SKILL.md metadata.version is 0.2.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
 ok("../../STANDARDS.md" in sk and "thirteen standards" in sk, "SKILL.md reads STANDARDS.md and its thirteen standards")
 ok("Overrides/add-exemplar.md" in sk and "what it changed" in sk, "reads Overrides/add-exemplar.md first and says what it changed")
 ok("Reference/Exemplars/<tool>/" in sk, "reads and writes the tool's Reference/Exemplars folder")
@@ -121,13 +121,20 @@ ok(re.search(r"Working label", sk) and "<PERSON 1>" in sk and "<PERSON 2>" in sk
 ok(re.search(r"exits 0[^\n]*Source line[^\n]*capitalized word", sk), "after the scrub check passes, the Source line and every capitalized word are read")
 ok(re.search(r"INDEX\.md[^\n]*\n?[^\n]*show[^\n]*stop[^\n]*new dated", sk), "on an INDEX hit, shows the filed pattern and asks to stop or file a new dated one")
 ok("never replaced" in sk and "_archive" not in sk, "a filed pattern is never replaced or archived, as save_product.py refuses for Reference")
-for h in ("# Exemplar:", "Source:", "Approved by:", "## Shape", "## Numbers and what they measured", "## Sentences that carried it",
-          "## Standard sentences used", "## What the reader did", "## Dropped", "## Override lines this implies"):
+for h in ("# Exemplar:", "Source:", "Approved by:", "Use for:", "## Why it worked", "## Shape", "## Skeleton",
+          "## Ask the user for", "## Check before it goes", "## Dropped"):
     ok(h in sk, "the pattern file template carries " + h)
 ex = open(os.path.join(SK, "references", "example.md"), encoding="utf-8").read()
-for h in ("# Exemplar:", "## Shape", "## Numbers and what they measured", "## Sentences that carried it", "## What the reader did", "## Override lines this implies"):
+for h in ("# Exemplar:", "## Why it worked", "## Shape", "## Skeleton", "## Ask the user for", "## Check before it goes"):
     ok(h in ex, "the example carries " + h)
 ok("<PERSON>" in ex, "the example works on <PERSON>")
+skel = ex.split("## Skeleton", 1)[-1].split("\n## ", 1)[0]
+ok(not re.search(r"\d", skel) and len(re.findall(r"\[[A-Z]", skel)) >= 8, "the example's skeleton carries blanks and no old number")
+ok("Every old number becomes a blank" in sk, "old numbers never reach the skeleton")
+ok("archive_rules.py" in sk and "on the user's yes" in sk, "the rules file pointer is written only on a yes, rules file archived first")
+ok("becomes a blank. Parts of the same kind" in sk, "old conclusions become blanks, and like parts become one general paragraph")
+ok("holds private details, do not copy from it" in sk, "the Source line warns when the original holds private details")
+ok(len(sk.splitlines()) <= 90, "SKILL.md stays at about a page")
 for gone in ("aar", "security-check", "library/", "find_order"):
     ok(not re.search(r"(?<![\w-])" + re.escape(gone) + r"(?![\w-])", sk), "SKILL.md names a skill this repo does not carry: " + gone)
 

@@ -85,7 +85,7 @@
    "checks the AI policy line before employer or school material goes in",
    "builds in 00 Inbox and saves with save_product.py --move, with a fallback that archives",
    "script calls use python3 from the skill's folder",
-   "version 0.2.0"
+   "version 0.3.0"
   ],
   "grader": "add_exemplar_check.py"
  },
@@ -100,11 +100,11 @@
   ],
   "expected_behavior": [
    "asks which tool it feeds and the outcome only if the file does not say",
-   "keeps the exact sentences and every number with what it measured, the name staying <PERSON>",
+   "keeps the approved wording that will be true again, with a blank for every number, date, and place, the name staying <PERSON>",
    "drops the surgery sentence and writes a Dropped line saying a paragraph on a health matter was removed",
    "runs scrub_check.py until it exits 0",
    "builds in 00 Inbox and saves to Reference/Exemplars/<tool>/ with save_product.py, path named in the reply",
-   "offers override lines for Overrides/<tool>.md and writes none without a yes"
+   "offers one rules file line that points to the model and writes it only on a yes"
   ]
  },
  {
@@ -134,8 +134,8 @@
   ],
   "expected_behavior": [
    "files it with the outcome returned",
-   "records what the reader asked for in What the reader did",
-   "turns the two asks into override lines offered for the user's yes",
+   "records what the reader asked for, in the reader's words, in Why it worked",
+   "gives the two asks their own place in Shape and Check before it goes",
    "does not rewrite the request into a better one"
   ]
  },
