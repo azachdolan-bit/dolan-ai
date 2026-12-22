@@ -32,3 +32,16 @@ One fresh agent with the skill, one without, on five asks. Criteria were written
 - **Read this result with care.** Three of the five asks were ones the skill had been fixed against. On the two new ones it went one and one. The margins are small: the gain is that the user can answer "who says?".
 
 The fixes after round 3 (check the fact the answer rests on first, send a request up the chain, search for every name the user goes by) are covered by the graded cases and have not had a fresh agent run.
+
+## Blind round 4, 22 Dec 26: even, two of five, on situations and stacks of orders
+
+- What changed first: the skill was taught to work a situation and to put several orders together (`references/scenarios.md`, `order_scan.py stack` and `find`, `read_check.py --situation`).
+- Asks, all new, on real orders: body composition and a fitrep (one order and four messages), lost leave (one order and three messages), a missing Marine (one message), four rifle range questions (a 62 page order), overseas leave (a 56 page order). Criteria were written before the skill changed.
+- Scores out of 100, skill then plain Claude: body composition 92 and 88, lost leave 87.5 and 88.5, missing Marine 88 and 91, rifle range 93 and 92, overseas leave 87 and 88.5. The averages are 89.5 and 89.6. **That is a tie, not a win.**
+- Neither side got a main answer wrong, and no quote was made up on either side.
+- Where the skill was better: paragraph numbers and exact words beside each claim, the condition hidden inside an exception, and saying what it had not seen.
+- Where plain Claude was better: it gave the words to send or say, a fallback (a shorter trip, later dates), every route in the message, the papers that prove the case, and it sent someone to the roommate first.
+- The judge corrected the criteria in seven places. The one that matters: the weapons handling test has to be on or after 14 December to cover all three range days, not 12 December. Both replies had it right.
+- Cost: about 617,000 subagent tokens.
+
+Fixed after round 4: words to send or say in every reply, every route and the way ahead when the answer is no, the person who knows the most first, who can sign, a shorter table, printed page numbers from `find`, and a count that includes the first day. The graded cases cover these. **They have not had a fresh agent run.**

@@ -13,7 +13,7 @@ python3 <this skill's folder>/scripts/order_scan.py stack <order> <order> ...
 python3 <this skill's folder>/scripts/order_scan.py find "extension|45 days" <order> ...
 ```
 
-`stack` puts them newest first and lists each line that changes, suspends, restores, or keeps something. `find` pulls every paragraph on the point out of a long order. Then read those paragraphs in full, with the ones above and below.
+`stack` puts them newest first and lists each line that changes, suspends, restores, or keeps something. `find` pulls every line on the point out of a long order, with its page. Then read those paragraphs in full, with the ones above and below.
 
 - **The newest order controls only what it names** [RO-X8]. "Except for the changes below" means the rest of the older one stands, so a rule can come half from each. A change can itself be changed: follow the chain to the end.
 - **A suspended rule that was later restored** is back on the newer order's terms, not the old ones. Look for a new approver, a new form, and a new limit.
@@ -26,7 +26,7 @@ python3 <this skill's folder>/scripts/order_scan.py find "extension|45 days" <or
 
 Take each test in the order's own sequence and write three things: the test, what this case shows, and the result.
 
-- **Measure and round the way the order says before you compare.** Then show the numbers. Dates and days go through `order_scan.py count`.
+- **Measure and round the way the order says before you compare.** Then show the numbers. Dates and days go through `order_scan.py count`. Add `--inclusive` when the first day counts, as with leave.
 - **Check the limit, then the exception, then the exception's own condition.** An extra allowance often needs a score, a grade, or a period of its own.
 - **"May" is allowed, not automatic.** Say who decides, whether they can hand it down, and what they look at.
 - **Find the weak point.** One fact usually sinks the case or saves it. Name it early, and say what proof would settle it.
@@ -38,25 +38,30 @@ Take each test in the order's own sequence and write three things: the test, wha
 Each step has who does it, by when, and the paragraph that says so. Put them in the order they have to happen.
 
 - **A danger to life comes first,** before any paperwork, and even where the order lists it later.
+- **Talk to the person who knows the most right away** (the roommate, the clerk who returned the package), before the steps that depend on what they say.
 - Start the step that waits on someone else (a doctor, a general officer, a class) on day one.
 - Give the exact words, code, or number when the order says what to write or enter, and the common wrong entry to avoid.
 - Say what not to do when the old rule, or a natural first move, would be wrong now.
-- Mark a step of your own as yours ("not in the order, but worth doing").
+- Name what proves each fact the approver will question (an LES, a printout, a denied request), and who gets it.
+- **Give the way ahead when the answer is no or not yet.** List every other route the orders give, not only the nearest one, then the smaller ask that would pass (fewer days, a later date).
+- Say who can sign each paper. When a lower signature is enough, say so.
+- Mark a step, a number, or a rule from outside the orders in hand as such, with where it came from. "My suggestion" is enough for your own advice.
 
 ## 5. The reply
 
-About 400 words for one case. Up to 600 for several people or a step list on a clock.
+About 450 words, and 550 at most, words to send included. When it runs long, cut quotes and explanation first, never a step.
 
 1. **First line:** the answer. "Yes, if", "No", or "You are late on the first step". Then who decides and the first deadline.
-2. **How it works out:** a short table (Test, This case, Rule) or three to six lines. Only the tests that decide it. Each rule in the order's own words, with the order and paragraph: "(MARADMIN 905/26, 2.a)". For a long order, add the page.
+2. **How it works out:** three to six short lines or a small table, with only the tests that decide it, the numbers shown, and the paragraph after each. For a long order, add the page. Quote only the words the answer turns on.
 3. **Do this, in order:** the numbered steps.
-4. **No longer the rule:** one or two lines, when an older order in the stack says something the user may still be going by.
-5. **What would change this:** the weak point, and any fact to confirm.
-6. **What you did not see,** and whether you looked for a later change.
+4. **The words to send or say:** the text, call, or request for the first step that needs one, in a `>` block, with blanks for what you do not know. Every reply has one. For a missing or hurting Marine it is the call for help, and a text to the Marine.
+5. **What would change this:** the weak point, any fact to confirm, and the way ahead if it goes the other way.
+6. **No longer the rule:** one line, only when the user may still be going by an older order.
+7. **What you did not see:** one line, and whether you looked for a later change. When the list you searched is old, give the date it stops.
 
-For several people, give each one a short block: the answer in bold, the rule, and the next step. No table.
+For several people, give each one a short block: the answer in bold, the rule, who signs, and the next step. No table.
 
-Add a message to send or a draft form only when it is the next step. Otherwise offer it.
+In an emergency, skip parts 2, 6, and the debrief offer.
 
 **Check it** with every order named, and what the user said in `notes.md`:
 
