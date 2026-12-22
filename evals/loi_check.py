@@ -190,6 +190,11 @@ case("an open blank in the designation line keeps its case", any("BATTALION ORDE
 sig = P.index("I. M. MARINE")
 case("the order is signed on the fifth line below the text", [bool(x.strip()) for x in P[sig - 5:sig]] == [True, False, False, False, False])
 case("paragraph titles are underlined", any(run_.underline and "Situation" in run_.text for p in D.paragraphs for run_ in p.runs))
+G = docx.Document(good)
+lit = [r_.text for p in G.paragraphs for r_ in p.runs if r_.font.highlight_color is not None]
+case("open blanks are highlighted, and nothing else is", lit == ["[fill in: number of cars]"], str(lit))
+H2 = docx.Document(build("lh", {**SPEC, "letterhead": ["UNITED STATES MARINE CORPS", "[fill in: company]"], "signature": "[fill in: name]"}))
+case("a blank in the letterhead or signature is highlighted too", {"[fill in: company]", "[fill in: name]"} <= {r_.text for p in H2.paragraphs for r_ in p.runs if r_.font.highlight_color is not None})
 case("an order is in Courier New", D.styles["Normal"].font.name == "Courier New")
 case("the distribution statement is on the first page", any("DISTRIBUTION STATEMENT A" in p.text for p in D.sections[0].first_page_footer.paragraphs) or any("DISTRIBUTION STATEMENT A" in p for p in P))
 for n, f, k in (("letter of instruction", good, "letter"), ("order", order, "order"), ("bulletin", bul, "bulletin")):
@@ -207,7 +212,7 @@ case("no reference folder", not os.path.exists(os.path.join(SK, "references")))
 for name, pat in (("reads STANDARDS.md", r"standards\.md"), ("says no order sets the letter of instruction format", r"exempt"), ("gives the warning order format its source", r"mcrp 3-10a\.4"),
                   ("stops for a marking or a real operation", r"privacy-check"), ("labels unit details", r"<date 1>"), ("dates run back from D-Day", r"d-14"),
                   ("the intent is the commander's", r"commander's own|commander to change"), ("gaps are marked, not filled", r"\[fill in:"), ("conflicts in the notes are raised", r"disagree|conflict"),
-                  ("bars a company order on liberty", r"liberty.*5\.c"), ("works out a date in plain", r"worked out"), ("the base's range checklist wins", r"range control"), ("hands the worksheet to risk-assessment", r"risk-assessment"), ("runs the check", r"loi_check\.py"), ("the user signs or routes, never the tool", r"never (?:sign|send|publish)")):
+                  ("puts a letterhead on it", r"letterhead"), ("gives the day a schedule", r"schedule:\*\* an event"), ("bars a company order on liberty", r"liberty.*5\.c"), ("works out a date in plain", r"worked out"), ("the base's range checklist wins", r"range control"), ("hands the worksheet to risk-assessment", r"risk-assessment"), ("runs the check", r"loi_check\.py"), ("the user signs or routes, never the tool", r"never (?:sign|send|publish)")):
     case("SKILL.md " + name, re.search(pat, low))
 case("no em or en dashes", not re.search("[\u2013\u2014]", s))
 

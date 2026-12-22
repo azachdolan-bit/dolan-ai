@@ -21,3 +21,7 @@ A fresh agent used the skill on four asks. The session that wrote the skill read
 - Company liberty order: refused as a company order with the paragraph quoted, and drafted for the battalion to sign.
 
 Found and fixed: "400m" and a billet at the end of a paragraph were flagged by mistake, "Lt" and "Pfc" with a name were missed, worked out dates had to be bracketed, and the Word drafts had about 20 blanks each. The script now warns over 12. The fixes are covered by the graded cases and have not had a fresh run.
+
+## Blind test, 22 Dec 26
+
+A separate session compared the skill with plain Claude, with two judges. It was even: 84 to 83 and 80 to 80. The skill's order was fuller, with an owner and a deadline for the risk assessment. Plain Claude's looked closer to ready to sign: a letterhead, a schedule table, and highlighted blanks. Added after it: the letterhead, open blanks highlighted yellow by `build_letter.py`, and a schedule in time order in Coordinating Instructions. These have not had a fresh run.
