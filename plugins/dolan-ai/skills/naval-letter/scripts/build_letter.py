@@ -75,6 +75,11 @@ def placeholder(name):
     return f"[{name.upper()}]"
 
 
+def caps(s):
+    """Capitals, with an open [fill in: ...] blank left as it was written."""
+    return "".join(x if x.startswith("[") else x.upper() for x in re.split(r"(\[[^\]]*\])", s))
+
+
 def fmt_date(s):
     if not s:
         return placeholder("date")
@@ -162,7 +167,7 @@ def main():
         for t in (spec.get("ident") or placeholder("ident"), spec.get("originator_code") or placeholder("originator code"), when):
             para(t, left=4.5)
         blank()
-        para().add_run((spec.get("designation") or placeholder("designation")).upper()).underline = True
+        para().add_run(caps(spec.get("designation") or placeholder("designation"))).underline = True
         blank()
         labeled("From:", spec.get("from") or placeholder("from line"))
         labeled("To:", spec.get("to") or "Distribution List")
@@ -184,7 +189,7 @@ def main():
         for v in spec.get("via") or []:
             labeled("Via:", v)
     blank()                                            # Subj on the second line below
-    subj = (spec.get("subj") or placeholder("subject")).upper()
+    subj = caps(spec.get("subj") or placeholder("subject"))
     labeled("Subj:", subj)
     refs = spec.get("refs") or []
     encls = spec.get("encls") or []

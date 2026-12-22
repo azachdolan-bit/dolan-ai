@@ -112,6 +112,11 @@ case("TBD fails", fails(loi("tbd", put((3, 0), "Transportation is TBD.")), "TBD"
 case("a Marine named by grade and name fails", fails(loi("name", put((4, 0), "Sgt Smith is in charge.")), "Smith"))
 case("a phone number fails", fails(loi("phone", put((4, 1), "Call the first sergeant at 555-867-5309.")), "phone"))
 
+case("Lt and Pfc with a name fail", fails(loi("lt", put((4, 0), "Lt Harris is in charge.")), "Harris") and fails(loi("pfc", put((4, 0), "Pfc Jones is in charge.")), "Jones"))
+case("a billet that ends a paragraph is not a name", loi("billet", put((2, 1, 2), "Clean the pavilion by 1630 on 17 April and tell the First Sergeant.")).returncode == 0)
+more = tmp("more.md", read(NOTES) + "Relay is 400m. Worked out: 9 April.")
+case("400m in the notes covers 400 m, and a worked out date in the notes passes", loi("m", put((2, 2, 0), "The relay is 400 m. Head count no later than 9 April."), more).returncode == 0)
+
 # 4. Tasks
 case("a task with no date is warned about", says(loi("nodate", put((2, 1, 0), "Set up tables and grills.")), "WARN", "1st Platoon", "when"))
 case("a task with no owner is warned about", says(loi("noowner", put((3, 0), "Water will be provided.")), "WARN", "who"))
@@ -160,6 +165,7 @@ case("the range letter of instruction passes", r.returncode == 0, r.stdout + r.s
 for word, sub, src in (("corpsman", ("A corpsman and a safety vehicle stay", "A vehicle stays"), "MCO 3550.10"), ("risk assessment", ("risk assessment worksheet", "roster"), "MCO 5100.29C"),
                        ("RSO", ("the Range Safety Officer (RSO)", "a coach"), "RSO"), ("cease fire", ("call a cease fire", "speak up"), "cease"), ("evacuation", ("evacuation route", "road"), "MCO 5100.29C")):
     case(f"a live fire event with no {word} fails and says why", fails(check(tmp("r.md", RANGE.replace(*sub)), "loi", RN), src))
+case("live fire with no labels is warned about", says(check(tmp("nl.md", re.sub(r"<[A-Z]+ 1>", "it", RANGE)), "loi", RN), "WARN", "no labels"))
 case("the family day is not held to the range items", "corpsman" not in check(good, "loi", NOTES).stdout.lower())
 
 # 6. Orders and bulletins
@@ -180,6 +186,7 @@ case("Canc frp with no contingency paragraph fails", fails(check(build("b4", b4)
 D = docx.Document(order)
 P = [p.text for p in D.paragraphs]
 case("the order carries its number, designation line, and distribution", all(any(x in p for p in P) for x in ("BnO 4400.2", "BATTALION ORDER 4400.2", "DISTRIBUTION:")) and "(Date Signed)" in P)
+case("an open blank in the designation line keeps its case", any("BATTALION ORDER [fill in: number]" in p.text for p in docx.Document(build("d", {**ORDER, "designation": "Battalion Order [fill in: number]"})).paragraphs))
 sig = P.index("I. M. MARINE")
 case("the order is signed on the fifth line below the text", [bool(x.strip()) for x in P[sig - 5:sig]] == [True, False, False, False, False])
 case("paragraph titles are underlined", any(run_.underline and "Situation" in run_.text for p in D.paragraphs for run_ in p.runs))
@@ -200,7 +207,7 @@ case("no reference folder", not os.path.exists(os.path.join(SK, "references")))
 for name, pat in (("reads STANDARDS.md", r"standards\.md"), ("says no order sets the letter of instruction format", r"exempt"), ("gives the warning order format its source", r"mcrp 3-10a\.4"),
                   ("stops for a marking or a real operation", r"privacy-check"), ("labels unit details", r"<date 1>"), ("dates run back from D-Day", r"d-14"),
                   ("the intent is the commander's", r"commander's own|commander to change"), ("gaps are marked, not filled", r"\[fill in:"), ("conflicts in the notes are raised", r"disagree|conflict"),
-                  ("the base's range checklist wins", r"range control"), ("hands the worksheet to risk-assessment", r"risk-assessment"), ("runs the check", r"loi_check\.py"), ("the user signs or routes, never the tool", r"never (?:sign|send|publish)")):
+                  ("bars a company order on liberty", r"liberty.*5\.c"), ("works out a date in plain", r"worked out"), ("the base's range checklist wins", r"range control"), ("hands the worksheet to risk-assessment", r"risk-assessment"), ("runs the check", r"loi_check\.py"), ("the user signs or routes, never the tool", r"never (?:sign|send|publish)")):
     case("SKILL.md " + name, re.search(pat, low))
 case("no em or en dashes", not re.search("[\u2013\u2014]", s))
 
