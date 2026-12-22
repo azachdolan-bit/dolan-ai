@@ -4,7 +4,7 @@
    "dolan-ai:loi"
   ],
   "id": "field-meet",
-  "query": "Write an LOI for our company field meet. Friday 22 January 2027, football field, 0730 to 1130. 1st Platoon sets up at 0600, 4th Platoon cleans up, awards at 1200.",
+  "query": "Write an LOI for our company field meet. Friday 22 January 2027, football field, 0730 to 1130. 1st Platoon sets up at 0600, 3rd Platoon cleans up, awards at 1200.",
   "files": [],
   "expected_behavior": [
    "drafts at once in the five paragraphs",
