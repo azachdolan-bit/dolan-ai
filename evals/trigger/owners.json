@@ -40,5 +40,9 @@
  {"request": "look at my section I comments", "owner": "fitrep"},
  {"request": "initial counseling for my new Marine", "owner": "counseling"},
  {"request": "first endorsement on this leave request", "owner": "naval-letter"},
- {"request": "put this in naval letter format", "owner": "naval-letter"}
+ {"request": "put this in naval letter format", "owner": "naval-letter"},
+ {"request": "edit this before I send it", "owner": "edit"},
+ {"request": "proofread my message", "owner": "edit"},
+ {"request": "tighten this paragraph", "owner": "edit"},
+ {"request": "my corporal sent me this draft, look it over", "owner": "edit"}
 ]

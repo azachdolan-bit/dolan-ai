@@ -50,6 +50,7 @@ Six reviewer agents ship with it: red team, significance, evidence, source fidel
 
 | Tool | What it does |
 |---|---|
+| `edit` | Edits your own draft with every change numbered and sourced, or gives a junior's draft comments to fix it by |
 | `letter` | Business and formal personal letters in block format |
 | `memo` | Internal work memos and MCTP 3-30A staff papers: point, talking, position/decision, and information papers |
 | `recommendation-letter` | A letter for someone you have observed, every number traced to your notes |
