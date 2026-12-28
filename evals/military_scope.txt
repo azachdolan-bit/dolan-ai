@@ -1,4 +1,4 @@
-# Files where the "#! scope military" terms in leak_terms.txt are allowed. One glob per line. A glob's * crosses folders.
+# Files where the "#! scope military" terms in private/leak_terms.txt are allowed. One glob per line. A glob's * crosses folders.
 # Everything else in the repo still fails on them, and the "#! scope everywhere" terms fail here too.
 plugins/dolan-ai/skills/award/*
 plugins/dolan-ai/skills/fitrep/*
