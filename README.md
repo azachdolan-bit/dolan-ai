@@ -115,7 +115,7 @@ You do not have to remember it. When a tool delivers its finished product, or wh
 
 ## Keeping it up to date
 
-On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which is meant to keep it current. Automatic updates do not always arrive. When yours looks old, choose Check for updates, then Update on the Dolan AI plugin page if it is offered.
+On the Plugins page in Claude, open Add, then Manage marketplaces. The menu beside `dolan-ai` holds Check for updates, which gets the newest version now, and Sync automatically, which is meant to keep it current. Automatic updates do not always arrive. When yours looks old, choose Check for updates, then Update on the Dolan AI plugin page if it is offered. If it still does not update, remove the plugin and the marketplace, then add them again from the same link.
 
 ## Build and test
 
