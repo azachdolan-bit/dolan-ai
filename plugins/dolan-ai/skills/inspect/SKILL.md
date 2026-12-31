@@ -5,79 +5,62 @@ description: >
   overrides". Goes through the lessons waiting in LEARNINGS.md one at a time and applies only the ones the
   user approves.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Inspect (apply lessons)
 
-`capture-lesson` and `debrief` write lessons. This tool applies them, one at a time, with the user's approval on each, to the place the lesson named. Nothing changes without a yes. Nothing in the plugin changes at all from here. A plugin lesson becomes a proposal file the user sends on, because the installed plugin is replaced on update and any edit to it would be lost.
+Go through the lessons waiting in the queue with the user, and put each one they approve where a later chat will read it. Nothing changes without a yes. Never edit a file under the plugin, because an update replaces it.
 
 ## Standards
 
 Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way.
 
-## Read first, every time
+## Read first
 
-1. `Overrides/inspect.md` in the working folder, if it exists. The user's way wins. Say in one line what it changed.
-2. `Reference/Exemplars/inspect/`, if it has files. The user's own approved proposals come before the example below. Read them for form, never for content.
-3. The rules file's `Lessons queue` line for the queue path. The default is `LEARNINGS.md` at the top of the working folder. A missing or empty queue: say in one line that nothing is pending, and stop.
-4. Before a proposal is written, search `INDEX.md` (or `python3 _build/make_index.py --find <tool>`) for an existing proposal for the same tool in Proposals/ (standard 11). Name each one found and ask whether to add to it or write a new one.
-5. The rules file's AI policy line, before a proposal is written (standard 13). A proposal leaves the folder. It carries no school or employer material the policy does not permit and no other person's name.
-6. The rules file's `Label assisted work` line. When it says yes, the proposal carries "Drafted with AI assistance (Dolan AI). The author owns the words." at the top. "Ask me each time" means ask before each product, and the answer covers that product only. With no such line, ask once, show the new `Label assisted work:` line as a diff, and on the user's yes run python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file> and record the answer there.
+- `Overrides/inspect.md`, if it is there. Say in one line what it changed. A proposal the user approved before, in `Reference/Exemplars/inspect/`, shows the form they like.
+- The queue: the path on the rules file's `Lessons queue` line, or `LEARNINGS.md` at the top of the working folder. Nothing pending: say so in one line and stop.
+- The rules file and `Overrides/<tool>.md` for each tool named, so a lesson that repeats or contradicts a rule is caught now.
 
-## Workflow
+## First reply: every lesson with a recommendation
 
-```
-Inspect the queue:
-- [ ] 1. python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue path> exits 0. A failure is fixed with the user before anything else.
-- [ ] 2. Before any status changes, rejections included: python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue path> (standard 1)
-- [ ] 3. Pending lessons listed, newest first, with evidence and destination
-- [ ] 4. For each: reject on sight, with the reason, a lesson that softens a check, reduces sourcing, or suppresses a reviewer, a lesson whose evidence is empty or contradicts the lesson, and a lesson scoped to a single task. Status: rejected <date>, <reason>. Otherwise ask approve, defer, or reject
-- [ ] 5. Approved overrides lesson: python3 <this skill's folder>/scripts/apply_lesson.py <queue path> <date> <tool> --overrides Overrides --out "00 Inbox/<tool>.md" writes the new file. It stops when the tool matches no skill folder in the plugin: ask the user which tool. Then python3 _build/save_product.py "00 Inbox/<tool>.md" "Overrides" --move. Status: approved <date>
-- [ ] 6. Approved exemplar lesson: ask for the approved product if it is not on disk, then run add-exemplar on it. The pattern lands in Reference/Exemplars/<tool>/. Status: approved <date>
-- [ ] 7. Approved plugin lesson: build the proposal in 00 Inbox, then python3 _build/save_product.py "00 Inbox/<date> <tool>.md" "Proposals" --move. Status: approved <date>, proposal filed
-- [ ] 8. If an override changed, run that tool's checker on the last product in its folder: python3 <that tool's folder>/scripts/<checker>.py <product>. Report anything that now fails
-- [ ] 9. Summary: what changed with each path, what was deferred, what was rejected and why
-```
+Run `python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue>` and fix a broken entry with the user first. Then show one numbered list, newest first. Each item has the lesson, its evidence in a few words, your recommendation, and **the exact line that would be written and where**.
 
-**Saving without the save script.** Where the working folder has no `_build/save_product.py`, move the older `Overrides/<tool>.md` or proposal to `_archive` in its folder with its version and date appended, then write the new file under its plain name.
+- **Approve** when the evidence supports it as written.
+- **Approve with a change** when the evidence is narrower or wider than the lesson. Show both wordings. Say when a number or a limit came from the lesson and not from the reader.
+- **Reject on sight,** with the reason: a lesson that softens a check, cuts sourcing, or skips a reviewer, one whose evidence is empty or contradicts the lesson, and one scoped to a single task. Offer what would fix the real complaint, when there is one.
+- **Wait** when one more example would settle it.
+- **A lesson that contradicts a rule already there:** show both and ask, and recommend one merged line that keeps who said what and any exception. Never leave two rules that disagree.
 
-## Rules
+Say only what the files show. Claim nothing about how a tool behaves unless you read it.
 
-- One lesson, one decision, one change. No batch approvals.
-- A deferred lesson stays pending.
-- The user's overrides are theirs. An approved lesson is written as `- <date>: <lesson>` under `## Lessons`, the heading created when it is absent. A missing Overrides/<tool>.md starts from an empty file. Nothing already there is rewritten.
-- When a lesson contradicts an existing override line, show both and ask. Do not pick.
-- A rejected lesson stays in the queue with its reason. The queue is a record, not a to do list.
-- Never edit a file under the plugin. Proposals only.
-- Override lines and the queue are working state and carry no label. The proposal is the one file that leaves the folder.
+End with: "Reply 'go with yours', or give me the numbers to change." No batch approvals beyond what this list shows: one yes covers only the lines on the screen.
+
+## After the answer
+
+1. Before any status changes, rejections included: `python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue>` (standard 1).
+2. **Overrides lesson:** `python3 <this skill's folder>/scripts/apply_lesson.py <queue> <date> <tool> --overrides Overrides --out "00 Inbox/<tool>.md"` adds the line under `## Lessons`, the heading created when it is absent. A missing override file starts from an empty file. It stops when the tool matches no skill folder: ask the user which tool. For a merged line, replace the old line with the one the user approved, in place. Save with `python3 _build/save_product.py "00 Inbox/<tool>.md" "Overrides" --move`. With no `_build/save_product.py`, move the older file to `_archive` beside it, dated, and write the new one under its plain name.
+3. **Exemplar lesson:** run add-exemplar on the approved product. The pattern lands in `Reference/Exemplars/<tool>/`.
+4. **Plugin lesson:** write a proposal, as below.
+5. **Status** in the queue: `approved <date>`, or `rejected <date>, <reason>`. A lesson that waits stays pending. A rejected one stays as the record.
+
+**Reply:** what changed, with the new lines word for word and the file each went to, then what was rejected or left waiting. Offer to run that tool's checker on the last product of that kind.
 
 ## The proposal file
 
-`Proposals/<date> <tool>.md`, the date as YYYY-MM-DD. The user sends it on to the address in `FEEDBACK.md` at the root of this plugin (`../../FEEDBACK.md` from this skill's folder). Where that file names no address yet, the proposal stays in Proposals. Nothing more happens to it here.
+For a lesson that is true for anyone. Search `INDEX.md` for one already filed for the same tool (standard 11). It leaves the folder, so read the AI policy line first (standard 13) and keep out names and local details. Build it in `00 Inbox` and save it with `python3 _build/save_product.py "00 Inbox/<date> <tool>.md" "Proposals" --move`, or as `Proposals/<date> <tool>.md` by hand with no save script. The user sends it on to the address in `FEEDBACK.md` at the root of this plugin. When the rules file says `Label assisted work: yes`, its first line is "Drafted with AI assistance (Dolan AI). The author owns the words." With no such line, or "ask me each time", ask once.
 
 ```
 # Proposal: <tool>, <date>
 Lesson: <the instruction>
 Evidence: <one line, no names>
 Change: <the file in the plugin and the exact wording to add or replace>
-Eval: <a case that would prove it: the request, and the behavior expected>
+Eval: <a request that would prove it, and what should happen>
 From: <the user's working label, never a name unless they choose to sign it>
 ```
 
 ## Example
 
-On a subject outside this tool, for form only:
+One item of the first reply, for form only:
 
-```
-# Proposal: quiz-builder, 2026-11-29
-Lesson: Fail the deck when an answer has no match in the body of the section that tests it.
-Evidence: the reviewer caught two library hours answers that were not in the handout
-Change: skills/quiz-builder/SKILL.md, workflow, add "Every answer is matched against its section body before the deck is built."
-Eval: Request: build a quiz from a handout with one answer missing from its section. Expected: the build fails and names that question.
-From: <PERSON>
-```
-
-## Script
-
-`scripts/apply_lesson.py` lives in this skill's folder, not the working folder. It finds the one pending overrides entry for the date and tool, reads `Overrides/<tool>.md` or starts from an empty file, adds the lesson under `## Lessons`, and writes the result to `--out`. It never writes the Overrides file itself.
+> **2. study-guide: "Never use a table."** Your teacher said the vocabulary table was hard to read. That is one table, so I would narrow it. **Approve with a change.** Writes to `Overrides/study-guide.md`: "No table for vocabulary. Use a list."

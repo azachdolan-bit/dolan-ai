@@ -36,10 +36,10 @@ for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
 
 tpl = read(P, "skills", "rules-file", "references", "template.md")
 ok(re.search(rf"^- Dolan AI standards: {re.escape(ver)}$", tpl, re.M), f"template.md: standards line does not match STANDARDS.md {ver}")
-ok(len(re.findall(r"^- \d+ ", tpl, re.M)) == 13, "template.md: expected thirteen standard lines")
+ok("- struck: <number>" in read(P, "skills", "start", "SKILL.md"), "start: does not honor a struck standard")
 ok("- Dolan AI disclaimer acknowledged:" in tpl, "template.md: no disclaimer acknowledgment line")
 ok("Label assisted work:" in tpl, "template.md: no 'Label assisted work:' line (standard 13 reads it)")
-ok("Dolan AI [version]" in tpl, "template.md: canary does not name the plugin version")
+ok(re.search(r"^Updated: ", tpl, re.M), "template.md: no Updated line")
 
 # The debrief offer (decided 16 Dec 26): one shared rule in STANDARDS.md, one reminder line in each tool, never a hook
 ok("## The debrief offer" in std and 'Say "debrief" if you\'d like me to capture what we learned.' in std, "STANDARDS.md: no debrief offer with its fixed line")
@@ -60,6 +60,9 @@ ok("section 8" in dis and "liable" in dis, "DISCLAIMER.md: the limit on liabilit
 ok("human resources" in dis and re.search(r"^Disclaimer version: [34]$", dis, re.M), "DISCLAIMER.md: version 3 names human resources advice (decided 01 Dec 26)")
 ok(re.search(r"^Disclaimer version: 4$", dis, re.M) and "Department of War" in dis and "CUI" in dis and "does not write an award, a fitness report, or a counseling record for you" in dis,
    "DISCLAIMER.md: version 4 names the Department of War, CUI, and that the award, fitrep, and counseling tools coach (decided 16 Dec 26)")
+short = dis.split("## The short version")[-1].split("\n## ")[0]
+ok(short.count("\n- **") == 6 and all(w in short for w in ("Department of War", "no warranty", "liable", "accountable", "CUI", "human resources", "does not write them")),
+   "DISCLAIMER.md: the short version does not carry its six points (decided 22 Dec 26)")
 ok("Replace each name with a label" in dis, "DISCLAIMER.md: the label line implies automatic name stripping")
 ok("You are accountable for the result" in dis and "You own the result" not in dis, "DISCLAIMER.md: the heading claims ownership the body denies")
 ok("verify and own" not in read(ROOT, "README.md"), "README.md: summary claims ownership")
@@ -68,7 +71,7 @@ ok("plugins/dolan-ai/DISCLAIMER.md" in read(ROOT, "README.md"), "README.md: does
 start = read(P, "skills", "start", "SKILL.md")
 ok(start, "start: SKILL.md missing")
 ok("../../DISCLAIMER.md" in start, "start: does not show DISCLAIMER.md first")
-ok("## Standards check" in start, "start: no Standards check section")
+ok("Standards check" in start, "start: no standards check")
 
 pj = read(P, ".claude-plugin", "plugin.json")
 pv = re.search(r'"version":\s*"([^"]+)"', pj)

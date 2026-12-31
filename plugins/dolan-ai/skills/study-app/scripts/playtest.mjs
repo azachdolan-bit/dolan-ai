@@ -159,7 +159,7 @@ try {
       if (c.compare) ok(await page.locator(".vs div").count() === 2, `${c.id} shows its two sides`, "no side by side panel");
       if ((c.list || c.compare) && ui === 0) await snap(`card ${c.id} - light`);
       ok((await text(".card .src")).trim().length > 0, `${u.cards[i].id} names its source and place`, "no source line");
-      if (ui === 0 && i === 0) await snap("learn - light");
+      if (ui === 0 && i === 0) { await snap("learn - light"); ok(await page.locator(`[data-act="quiz:${u.id}"]`).count() === 1, "the first card offers a way straight to the questions", "no skip button"); }
       await recap();
       await act(i === u.cards.length - 1 ? `quiz:${u.id}` : "next");
     }
@@ -179,6 +179,12 @@ try {
       if (await page.locator(".medal").count()) { medals++; await page.locator(".medal [data-act=closemedal]").click(); }
       await act("adv");
     }
+    if (ui === 0) {
+      ok((await text(".meta span:last-child")).includes("missed"), "a miss comes back at the end of the same quiz", `shows '${await text(".meta span:last-child")}'`);
+      await play(u.drills[0], true); await act("adv");
+      ok((await text(".meta span:last-child")).includes("missed"), "it keeps coming back until it is right", `shows '${await text(".meta span:last-child")}'`);
+      await play(u.drills[0], false); await act("adv");
+    }
     ok(medals >= expectMedal, `${u.id}: a medal on every five in a row`, `expected ${expectMedal}, saw ${medals}`);
     medals = 0;
     const big = (await text(".big")).trim();
@@ -194,6 +200,50 @@ try {
       await act("adv");
       ok((await text(".big")).trim() === "1 of 1", "practice misses replays the missed item", `shows '${await text(".big")}'`);
     }
+  }
+  // Closing the app in the middle of a quiz keeps the place, and the day's count goes up
+  {
+    const u = spec.units[0];
+    const before = await page.evaluate(() => Object.values(window.STUDY.state().days).reduce((a, b) => a + b, 0));
+    await page.goto(base + "#/units"); await act(`learn:${u.id}`);
+    for (let k = 1; k < u.cards.length; k++) { await recap(); await act("next"); }
+    await recap(); await act(`quiz:${u.id}`);
+    await play(u.drills[0], false); if (await page.locator(".medal").count()) await page.locator(".medal [data-act=closemedal]").click();
+    await page.goto(base, { waitUntil: "load" }); await page.reload({ waitUntil: "load" });
+    ok(/\d+ of \d+ questions|goal is done/.test(await text(".today")), "home shows today's goal", "no goal on the home screen");
+    await snap("home - light, in use");
+    await act("cont");
+    const d = u.drills[1], where = await text(".meta span:last-child");
+    ok(where.includes("question 2 of"), "closing the app in the middle of a quiz keeps the place", `it opened at '${where}'`);
+    const after = await page.evaluate(() => Object.values(window.STUDY.state().days).reduce((a, b) => a + b, 0));
+    ok(after === before + 1, "every answer counts toward the day", `went from ${before} to ${after}`);
+    if (d.not && d.type === "choice" || d.type === "fill" && d.not) { const w = d.not.findIndex((x) => x); await act(`pick:${w}`); ok((await text(".fb")).includes(d.not[w]), "a wrong choice says why it is wrong", "the reason is missing"); }
+    if (spec.test_date) {
+      const eve = new Date(spec.test_date + "T00:00").getTime() - 86400000;
+      const late = await page.evaluate((e) => Object.values(window.STUDY.state().items).filter((s) => s.at < e && s.due > e).length, eve);
+      ok(!late, "nothing waits past the day before the test", `${late} items come back after the test`);
+    }
+  }
+  // A round from the home screen, and leaving in the middle of it
+  {
+    const drills = spec.units.flatMap((u) => u.drills), size = Math.min(10, drills.length);
+    await page.goto(base, { waitUntil: "load" }); await act("round"); await page.locator(".bars").first().waitFor({ timeout: 5000 });
+    ok(await page.locator(".bars i").count() === size, "a round from the home screen is a short mixed quiz", `${await page.locator(".bars i").count()} questions, expected ${size}`);
+    await snap("round - light");
+    const asked = () => page.evaluate(() => { const o = window.STUDY.state().open; return o && o.ids[o.i]; });
+    await page.waitForFunction(() => (window.STUDY.state().open || {}).kind === "round", null, { timeout: 5000 });
+    const first = await asked();
+    await play(drills.find((d) => d.id === first), false);
+    if (await page.locator(".medal").count()) await page.locator(".medal [data-act=closemedal]").click();
+    await act("nav:"); ok((await text("h1")).trim() === spec.title, "a quiz can be left from any question", "it did not go home");
+    await act("cont"); ok((await text(".meta span:last-child")).includes("question 2 of"), "a quiz that was left opens where it stopped", `it opened at '${await text(".meta span:last-child")}'`);
+  }
+  // The final check is open before any unit is done
+  {
+    const fresh = await browser.newContext({ viewport: { width: W, height: H } }), p3 = await fresh.newPage();
+    await p3.goto(base + "#/units", { waitUntil: "load" }); await p3.locator('[data-act="nav:final"]').click(); await p3.locator('[data-act^="pick:"]').first().waitFor({ timeout: 5000 }).catch(() => {});
+    ok(await p3.locator('[data-act^="pick:"]').count() > 1, "the final check is open from the first day", "no question showed");
+    await fresh.close();
   }
   // Saving
   await page.reload({ waitUntil: "load" });
@@ -243,11 +293,16 @@ try {
   // Final check and the top rank
   await page.goto(base + "#/units");
   await act("nav:final");
+  await page.waitForFunction(() => (window.STUDY.state().open || {}).kind === "final", null, { timeout: 5000 });
   if (spec.final && spec.final.minutes) ok(/left/.test(await text("#clock")), "the final check shows its clock", "no clock on the final check");
   await snap("final check - light");
   const per = (spec.final && spec.final.per_unit) || 2;
-  const fin = spec.units.flatMap((u) => u.drills.filter((d) => d.type === "choice" || d.type === "fill").slice(0, per));
-  for (const d of fin) { await act(`pick:${d.answer}`); if (await page.locator(".medal").count()) await page.locator(".medal [data-act=closemedal]").click(); await act("adv"); }
+  const pool = spec.units.map((u) => u.drills.filter((d) => d.type === "choice" || d.type === "fill"));
+  const size = pool.reduce((n, x) => n + Math.min(per, x.length), 0);
+  for (let k = 0; k < size; k++) {
+    const id = await page.evaluate(() => { const o = window.STUDY.state().open; return o.ids[o.i]; }), d = pool.flat().find((x) => x.id === id);
+    await act(`pick:${d.answer}`); if (await page.locator(".medal").count()) await page.locator(".medal [data-act=closemedal]").click(); await act("adv");
+  }
   const lead = (await text(".lead")).trim();
   const ranks = spec.ranks || ["Learner", "Practiced", "Expert"];
   ok(lead.includes("passed") && lead.includes(ranks[2]), "the final check passes and reaches the top rank", `reads '${lead}'`);

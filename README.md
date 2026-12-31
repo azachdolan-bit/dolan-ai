@@ -14,7 +14,7 @@ Ask for what you need in your own words and Claude picks the tool. Start with `s
 |---|---|
 | `start` | First run: the disclaimer, a working folder, the rules file, one real task |
 | `rules-file` | Writes the rules file Claude reads at the start of every session in your folder |
-| `folder-triage` | Sorts a messy folder and installs the folder check, catalog, save command, and path audit |
+| `folder-triage` | Sorts a messy folder with nothing lost and a way back. Offers a file list, a save command, and a weekly check for large folders |
 | `library` | Keeps your standards, policies, and guides, and answers from the latest edition with the page |
 | `week-ahead` | A one screen brief of the coming week from your calendar and folder |
 | `inbox-triage` | Sorts a connected mailbox and drafts replies. It never sends or deletes |

@@ -59,7 +59,6 @@ h2 { font: 700 22px/1.25 var(--fd); margin: 8px 0 12px; }
 .rowcard .t { font-weight: 600; display: block; }
 .rowcard .s { font-size: 14px; color: var(--muted); display: block; }
 .rowcard .chev { margin-left: auto; color: var(--muted); font-size: 22px; }
-.rowcard[aria-disabled="true"] { opacity: .6; }
 .bars { display: flex; gap: 4px; margin: 4px 0 16px; }
 .bars i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
 .bars i.on { background: var(--theme); }
@@ -84,6 +83,7 @@ h2 { font: 700 22px/1.25 var(--fd); margin: 8px 0 12px; }
 .prog { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
 .prog i { display: block; height: 100%; background: var(--theme); }
 .medal { position: fixed; inset: 0; display: grid; place-items: center; background: var(--veil); z-index: 9; animation: pop .3s ease-out; }
+.week { display: flex; justify-content: space-between; margin: 14px 0 10px; font-size: 13px; color: var(--muted); text-align: center; } .week i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); margin: 0 auto 4px; } .week .on i { background: var(--gold); border-color: var(--gold); }
 .medal .card { text-align: center; max-width: 320px; }
 .medal .disc { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px; background: var(--theme); color: var(--on-theme); display: grid; place-items: center; font: 700 34px var(--fd); }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
@@ -119,7 +119,7 @@ const C = JSON.parse(document.getElementById("content").textContent);
 const KEY = C.slug + ".v1";
 const DAYS = [0, 1, 3, 7, 21, 60];
 const DAY = 86400000;
-const blank = () => ({ v: 1, at: 0, seen: {}, items: {}, units: {}, speed: {}, final: { passed: false, at: 0 }, last: null, prefs: { theme: "system", sound: true }, medals: 0 });
+const blank = () => ({ v: 1, at: 0, seen: {}, items: {}, units: {}, speed: {}, final: { passed: false, at: 0 }, days: {}, open: null, last: null, prefs: { theme: "system", sound: true }, medals: 0 });
 function mergeState(a, b) {
   const out = blank();
   for (const k of ["seen"]) out[k] = Object.assign({}, a[k], b[k]);
@@ -131,9 +131,10 @@ function mergeState(a, b) {
     }
   }
   for (const k of new Set([...Object.keys(a.speed || {}), ...Object.keys(b.speed || {})])) out.speed[k] = Math.max((a.speed || {})[k] || 0, (b.speed || {})[k] || 0);
+  for (const k of new Set([...Object.keys(a.days || {}), ...Object.keys(b.days || {})])) out.days[k] = Math.max((a.days || {})[k] || 0, (b.days || {})[k] || 0);
   const newer = (a.at || 0) >= (b.at || 0) ? a : b;
   out.final = ((a.final || {}).at || 0) >= ((b.final || {}).at || 0) ? a.final : b.final;
-  out.last = newer.last; out.prefs = newer.prefs || out.prefs; out.medals = Math.max(a.medals || 0, b.medals || 0);
+  out.last = newer.last; out.open = newer.open || null; out.prefs = newer.prefs || out.prefs; out.medals = Math.max(a.medals || 0, b.medals || 0);
   out.at = Math.max(a.at || 0, b.at || 0);
   if (newer.reset) { const r = blank(); r.at = newer.at; r.prefs = newer.prefs; return r; }
   return out;
@@ -224,6 +225,23 @@ function rank() {
   if (p >= 20) return C.ranks[0];
   return "Starting out";
 }
+// The day's goal, the streak, and the days left to a test
+const GOAL = C.goal || 15;
+const TEST = C.test_date ? new Date(C.test_date + "T00:00").getTime() : 0;
+const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const doneOn = (t) => (S.days[dayKey(t)] || 0);
+function dayBack(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); }
+function streak() { let n = doneOn(Date.now()) >= GOAL ? 1 : 0; for (let k = 1; doneOn(dayBack(k)) >= GOAL; k++) n++; return n; }
+function daysLeft() { if (!TEST) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((TEST - t.getTime()) / DAY); }
+function countOne() { const k = dayKey(Date.now()); S.days[k] = (S.days[k] || 0) + 1; }
+// With a test date, nothing waits past the day before the test.
+function dueAt(box) { const t = Date.now() + DAYS[box] * DAY, eve = TEST - DAY; return TEST && Date.now() < eve ? Math.min(t, eve) : t; }
+function today() {
+  const n = doneOn(Date.now()), run = streak(), left = daysLeft();
+  const week = [6, 5, 4, 3, 2, 1, 0].map((k) => { const t = dayBack(k); return `<span class="${doneOn(t) >= GOAL ? "on" : ""}"><i></i>${"SMTWTFS"[new Date(t).getDay()]}</span>`; }).join("");
+  return `<div class="card today"><b>${n >= GOAL ? "Today's goal is done" : `Today: ${n} of ${GOAL} questions`}</b><div class="prog"><i style="width:${Math.min(100, Math.round(n / GOAL * 100))}%"></i></div><div class="week" aria-hidden="true">${week}</div>
+    <span class="small">${run ? `${run} ${run === 1 ? "day" : "days"} in a row. ` : "Reach the goal to start a streak. "}${left == null || left < 0 ? "" : left === 0 ? "The test is today." : `${left} ${left === 1 ? "day" : "days"} to the test.`}</span></div>`;
+}
 function due() { const now = Date.now(); return ALL.filter((d) => { const s = S.items[d.id]; return s && s.due <= now && (s.wrong > 0 || s.box < DAYS.length - 1); }); }
 function unitLine(u) {
   const seen = u.cards.filter((c) => S.seen[c.id]).length, us = S.units[u.id] || {};
@@ -262,15 +280,22 @@ function home(_, animate) {
   const started = Object.keys(S.seen).length > 0;
   const n = due().length;
   shell(`<h1>${esc(C.title)}</h1><p class="lead">${esc(rank())}, ${pct()} percent complete</p>
+    ${today()}
     <button class="btn" data-act="cont">${started ? "Pick up where you left off" : "Start the first unit"}</button>
+    <button class="btn soft" data-act="round">Play ${Math.min(ROUND, ALL.length)} questions</button>
     <button class="btn soft" data-act="nav:units">Units</button>
     <div class="row2"><button class="btn soft" data-act="nav:review">Review${n ? ` (${n} due)` : ""}</button><button class="btn soft" data-act="nav:progress">Progress</button></div>
     <button class="btn ghost" data-act="nav:settings">Settings</button>`, animate);
 }
+// A round is a short mixed quiz from every unit: what is due, then what is new, then what is weakest.
+const ROUND = 10;
+function roundList() {
+  const now = Date.now(), at = (d) => { const s = S.items[d.id]; return s && s.due <= now ? 0 : !s ? 1 : 2 + s.box; };
+  return mixed(ALL).sort((a, b) => at(a) - at(b)).slice(0, ROUND);
+}
 function units(_, animate) {
-  const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
   shell(`<h2>Units</h2>` + C.units.map((u, i) => `<button class="rowcard" data-act="learn:${u.id}"><span class="cico">${i + 1}</span><span><span class="t">${esc(u.title)}</span><span class="s">${esc(u.line || "")}</span><span class="s">${unitLine(u)}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`).join("")
-    + `<button class="rowcard" data-act="nav:final" ${allDone ? "" : 'aria-disabled="true"'}><span class="cico">F</span><span><span class="t">Final check</span><span class="s">${allDone ? "Questions from every unit" : "Opens when every unit has a quiz score"}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`
+    + `<button class="rowcard" data-act="nav:final"><span class="cico">F</span><span><span class="t">Final check</span><span class="s">A practice test, with questions from every unit</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`
     + (SPEED.length ? menuRow("speed", "S", "Speed drills", "Sprint and Waves, for facts to know cold") : "")
     + menuRow("browse", "B", "Browse", "Look anything up, with no questions")
     + `<button class="btn ghost" data-act="nav:">Home</button>`, animate);
@@ -311,31 +336,41 @@ function learn(uid, animate) {
   shell(`${head}
     <div class="card" id="swipe">${cardBody(c)}</div>
     <button class="btn" data-act="${main[0]}">${main[1]}</button>
-    <div class="row2"><button class="btn soft" data-act="prev" ${L.i ? "" : "disabled"}>Back</button><button class="btn soft" data-act="nav:units">Units</button></div>`, animate);
+    <div class="row2"><button class="btn soft" data-act="prev" ${L.i ? "" : "disabled"}>Back</button><button class="btn soft" data-act="nav:units">Units</button></div>
+    ${main[0].startsWith("quiz:") ? "" : `<button class="btn ghost" data-act="quiz:${u.id}">Skip to the questions</button>`}`, animate);
   swipe(document.getElementById("swipe"), () => { if (main[0] === "next" || main[0] === "recap") ACTS[main[0]](); }, () => { if (L.i) ACTS.prev(); });
 }
 
 // Drill
 let D = null;
 function startDrill(list, title, kind, uid) {
-  D = { list, title, kind, unit: uid, i: 0, right: 0, run: 0, miss: [], done: false, state: {} };
+  D = { list: list.slice(), n: list.length, title, kind, unit: uid, i: 0, right: 0, run: 0, miss: [], done: false, state: {} };
   stopClock();
   if (kind === "final" && C.final && C.final.minutes) { D.total = C.final.minutes * 60000; D.until = Date.now() + D.total; }
-  go("#/drill/" + (uid || kind));
+  keep(0); go("#/drill/" + (uid || kind));
+}
+// The quiz in progress is saved after every answer, so closing the app keeps the player's place.
+function keep(i) { S.open = { ids: D.list.map((d) => d.id), n: D.n, title: D.title, kind: D.kind, unit: D.unit, i, right: D.right, run: D.run, miss: D.miss, total: D.total, until: D.until }; save(); }
+function reopen() {
+  const o = S.open; if (!o || !o.ids || !o.ids.every((id) => ITEM[id])) return false;
+  D = { list: o.ids.map((id) => ITEM[id]), n: o.n || o.ids.length, title: o.title, kind: o.kind, unit: o.unit, i: o.i, right: o.right, run: o.run, miss: o.miss.slice(), total: o.total, until: o.until, done: false, state: {} };
+  return true;
 }
 function timeUp() {
   for (const d of D.list.slice(D.state.result ? D.i + 1 : D.i)) D.miss.push(d.id);
   D.late = true; go("#/results");
 }
 function drill(_, animate) {
-  if (!D) return go("#/units");
+  if (!D && !reopen()) return go("#/units");
+  if (D.i >= D.list.length) return go("#/results");
   const d = D.list[D.i];
-  const round = Math.floor(D.i / 5) + 1, rounds = Math.ceil(D.list.length / 5);
+  const round = Math.floor(D.i / 5) + 1, rounds = Math.ceil(D.n / 5);
+  const place = D.i >= D.n ? `One you missed, ${D.list.length - D.i} left` : `Round ${round} of ${rounds}, question ${(D.i % 5) + 1} of ${Math.min(5, D.n - (round - 1) * 5)}`;
   let body = "";
   if (d.type === "choice" || d.type === "fill") {
     const q = d.type === "fill" ? esc(d.text).replace("___", "<b>_____</b>") : esc(d.prompt);
-    body = pic(d.picture, true) + `<h2>${q}</h2>` + d.options.map((o, k) => {
-      const st = D.state.picked == null ? "" : k === d.answer ? "right" : k === D.state.picked ? "wrong" : "";
+    body = pic(d.picture, true) + `<h2>${q}</h2>` + (D.state.order = D.state.order || mixed(d.options.map((_, k) => k))).map((k) => {
+      const o = d.options[k], st = D.state.picked == null ? "" : k === d.answer ? "right" : k === D.state.picked ? "wrong" : "";
       return `<button class="opt ${st}" data-act="pick:${k}" data-k="${k}">${esc(o)}</button>`;
     }).join("");
   } else if (d.type === "match") {
@@ -358,11 +393,12 @@ function drill(_, animate) {
     st.next = st.next || 0;
     body = `<h2>${esc(d.prompt)}</h2><p class="small">Tap the steps in order.</p>` + st.order.map((k) => `<button class="opt ${k < st.next ? "right" : ""}" data-act="ord:${k}" data-k="${k}" ${k < st.next ? "disabled" : ""}>${k < st.next ? k + 1 + ". " : ""}${esc(d.steps[k])}</button>`).join("");
   }
-  const fb = D.state.result ? `<div class="fb" role="status"><b>${D.state.result === "right" ? "Right." : "Not quite."}</b> ${D.state.result === "right" ? "" : esc(answerText(d))}${d.why ? ` ${esc(d.why)}` : ""}
+  const fb = D.state.result ? `<div class="fb" role="status"><b>${D.state.result === "right" ? "Right." : "Not quite."}</b> ${D.state.result === "right" ? "" : (d.not && d.not[D.state.picked] ? `${esc(d.not[D.state.picked])} ` : "") + esc(answerText(d))}${d.why ? ` ${esc(d.why)}` : ""}
       <blockquote>${esc(d.quotes.map((q) => q.text).join(" "))}</blockquote><p class="src">${esc(d.where || "")}</p></div>
       <button class="btn" data-act="adv">${D.i === D.list.length - 1 ? "See results" : "Next question"}</button>` : "";
-  shell(`<div class="meta"><span>${esc(D.title)}</span><span>Round ${round} of ${rounds}, question ${(D.i % 5) + 1} of ${Math.min(5, D.list.length - (round - 1) * 5)}</span></div>
-    <div class="bars">${D.list.map((_, k) => `<i class="${k < D.i || (k === D.i && D.state.result) ? "on" : ""}"></i>`).join("")}</div>${D.until ? timer() : ""}${body}${fb}`, animate);
+  shell(`<div class="meta"><span>${esc(D.title)}</span><span>${place}</span></div>
+    <div class="bars">${D.list.map((_, k) => `<i class="${k < D.i || (k === D.i && D.state.result) ? "on" : ""}"></i>`).join("")}</div>${D.until ? timer() : ""}${body}${fb}
+    <button class="btn ghost" data-act="nav:">${D.kind === "final" ? "Leave the check" : "Save and leave"}</button>`, animate);
   if (D.until && !D.done) clock(D.until, D.total, timeUp);
 }
 function answerText(d) {
@@ -381,12 +417,16 @@ function finish(ok) {
   const d = D.list[D.i];
   D.state.result = ok ? "right" : "wrong";
   const s = S.items[d.id] || { box: 0, right: 0, wrong: 0, due: 0 };
-  if (ok) { s.right++; s.box = Math.min(DAYS.length - 1, s.box + 1); D.right++; D.run++; }
+  // A miss comes back at the end of the same quiz until it is right. The score counts first tries only.
+  const retry = D.i >= D.n;
+  if (!ok && D.kind !== "final") D.list.push(d);
+  if (retry) { if (ok) s.right++; else s.wrong++; }
+  else if (ok) { s.right++; s.box = Math.min(DAYS.length - 1, s.box + 1); D.right++; D.run++; }
   else { s.wrong++; s.box = 0; D.miss.push(d.id); D.run = 0; }
-  s.due = Date.now() + DAYS[s.box] * DAY; s.at = Date.now(); S.items[d.id] = s; save();
+  s.due = dueAt(s.box); s.at = Date.now(); S.items[d.id] = s; countOne(); keep(D.i + 1);
   tone(ok ? "right" : "wrong");
   render();
-  if (ok && D.run > 0 && D.run % 5 === 0) medal();
+  if (ok && !retry && D.run > 0 && D.run % 5 === 0) medal();
 }
 function medal() {
   S.medals = (S.medals || 0) + 1; save();
@@ -401,18 +441,20 @@ function medal() {
 }
 function results(_, animate) {
   if (!D) return go("#/");
-  const n = D.list.length;
+  const n = D.n;
   if (!D.done) {
     D.done = true;
     if (D.kind === "unit") { const us = S.units[D.unit] || {}; us.best = Math.max(us.best || 0, D.right); us.at = Date.now(); S.units[D.unit] = us; }
     if (D.kind === "final") { S.final = { passed: D.right / n >= 0.8 || S.final.passed, at: Date.now() }; }
-    S.last = { screen: "results", unit: D.unit }; save();
+    S.open = null; S.last = { screen: "results", unit: D.unit }; save();
   }
   const idx = C.units.findIndex((u) => u.id === D.unit);
   const nxt = D.kind === "unit" && idx >= 0 && idx < C.units.length - 1 ? C.units[idx + 1] : null;
   const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
-  const main = nxt ? [`learn:${nxt.id}`, `Next: ${nxt.title}`] : allDone && D.kind !== "final" ? ["nav:final", "Final check"] : ["again", "Go again"];
-  shell(`<h2>${esc(D.title)}</h2><p class="big">${D.right} of ${n}</p><p class="lead">${D.late ? "Time ran out. " : ""}${D.kind === "final" ? (S.final.passed ? "Final check passed. " + esc(rank()) + "." : "Pass with 80 percent to reach " + esc(C.ranks[2]) + ".") : "right on the first try"}</p>
+  const tally = {}; for (const id of D.miss) tally[ITEM[id].unit] = (tally[ITEM[id].unit] || 0) + 1;
+  const weak = D.kind === "final" && Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+  const main = D.kind === "round" ? ["round", "Play more questions"] : nxt ? [`learn:${nxt.id}`, `Next: ${nxt.title}`] : allDone && D.kind !== "final" ? ["nav:final", "Final check"] : ["again", "Go again"];
+  shell(`<h2>${esc(D.title)}</h2><p class="big">${D.right} of ${n}</p><p class="lead">${D.late ? "Time ran out. " : ""}${D.kind === "final" ? (S.final.passed ? "Final check passed. " + esc(rank()) + "." : "Pass with 80 percent to reach " + esc(C.ranks[2]) + ".") : "right on the first try"}</p>${weak ? `<p class="small">Study this one next: ${esc(U[weak].title)}.</p>` : ""}
     <button class="btn" data-act="${main[0]}">${esc(main[1])}</button>
     <div class="row2"><button class="btn soft" data-act="again">Try again</button><button class="btn soft" data-act="misses" ${D.miss.length ? "" : "disabled"}>Practice misses</button></div>
     ${D.miss.length ? `<h2>Misses</h2><ul class="miss">${D.miss.map((id) => `<li>${esc(ITEM[id].prompt || ITEM[id].text)}<br><span class="small">${esc(answerText(ITEM[id]))}</span></li>`).join("")}</ul>` : ""}
@@ -420,15 +462,13 @@ function results(_, animate) {
 }
 function review(_, animate) {
   const list = due();
-  if (!list.length) return shell(`<h2>Review</h2><p class="lead">Nothing is due right now. Items come back after 1, 3, 7, 21, and 60 days.</p><button class="btn" data-act="nav:units">Units</button><button class="btn ghost" data-act="nav:">Home</button>`, animate);
+  if (!list.length) return shell(`<h2>Review</h2><p class="lead">Nothing is due right now. Items come back after 1, 3, 7, 21, and 60 days${TEST ? ", and always before the test" : ""}.</p><button class="btn" data-act="nav:units">Units</button><button class="btn ghost" data-act="nav:">Home</button>`, animate);
   if (!D || D.kind !== "review") startDrill(list, "Review", "review", null);
 }
 function finalCheck(_, animate) {
-  const allDone = C.units.every((u) => (S.units[u.id] || {}).best != null);
-  if (!allDone) return shell(`<h2>Final check</h2><p class="lead">It opens when every unit has a quiz score.</p><button class="btn" data-act="nav:units">Units</button>`, animate);
   if (!D || D.kind !== "final") {
     const per = (C.final && C.final.per_unit) || 2;
-    startDrill(C.units.flatMap((u) => ALL.filter((d) => d.unit === u.id && (d.type === "choice" || d.type === "fill")).slice(0, per)), "Final check", "final", null);
+    startDrill(mixed(C.units.flatMap((u) => mixed(ALL.filter((d) => d.unit === u.id && (d.type === "choice" || d.type === "fill"))).slice(0, per))), "Final check", "final", null);
   }
 }
 function progress(_, animate) {
@@ -441,16 +481,16 @@ function progress(_, animate) {
 const SPEED = ALL.filter((d) => d.speed);
 const SPRINT = 90;
 let scope = "all", Q = null;
-const readUnit = (id) => U[id].cards.every((c) => S.seen[c.id]);
+const readUnit = (id) => (S.units[id] || {}).best != null || U[id].cards.every((c) => S.seen[c.id]);
 const speedList = () => SPEED.filter((d) => readUnit(d.unit) && (scope === "all" || d.unit === scope));
 const mixed = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const waveSeconds = (w) => Math.max(3, 11 - w);
 function speed(_, animate) {
   const open = C.units.filter((u) => SPEED.some((d) => d.unit === u.id) && readUnit(u.id));
-  if (!open.length) return shell(`<h2>Speed drills</h2><p class="lead">They open when you have read every card in a unit.</p><button class="btn" data-act="nav:units">Units</button>`, animate);
+  if (!open.length) return shell(`<h2>Speed drills</h2><p class="lead">They open when you have read a unit's cards or finished its quiz.</p><button class="btn" data-act="nav:units">Units</button>`, animate);
   if (scope !== "all" && !open.some((u) => u.id === scope)) scope = "all";
   const best = (m) => S.speed[m + ":" + scope] ? `Best: ${S.speed[m + ":" + scope]}.` : "No score yet.";
-  shell(`<h2>Speed drills</h2>${[["all", "Everything you have read"], ...open.map((u) => [u.id, u.title])].map(([k, t]) => `<button class="opt ${scope === k ? "pick" : ""}" data-act="scope:${k}" aria-pressed="${scope === k}">${esc(t)}</button>`).join("")}
+  shell(`<h2>Speed drills</h2>${[["all", "Everything open so far"], ...open.map((u) => [u.id, u.title])].map(([k, t]) => `<button class="opt ${scope === k ? "pick" : ""}" data-act="scope:${k}" aria-pressed="${scope === k}">${esc(t)}</button>`).join("")}
     <button class="btn" data-act="race:sprint">Sprint</button><p class="small">As many as you can in ${SPRINT} seconds. ${best("sprint")}</p>
     <button class="btn soft" data-act="race:waves">Waves</button><p class="small">The clock shortens every five questions, and three misses end it. ${best("waves")}</p>
     <button class="btn ghost" data-act="nav:units">Units</button>`, animate);
@@ -474,7 +514,7 @@ function hit(k) {
   if (!Q || Q.over) return;
   if (Q.shown) return nextHit();
   const right = k === Q.d.answer;
-  Q.picked = k; Q.shown = true; Q.asked++;
+  Q.picked = k; Q.shown = true; Q.asked++; countOne();
   if (right) Q.score++; else Q.miss.push(Q.d.id);
   tone(right ? "right" : "wrong");
   render();
@@ -537,6 +577,7 @@ function settings(_, animate) {
 const ACTS = {
   nav: (to) => { if (to === "final" || to === "review") D = null; go("#/" + (to || "")); },
   cont: () => {
+    if (S.open && S.open.kind !== "final" && reopen()) return go("#/drill/" + (D.unit || D.kind));
     const l = S.last;
     if (l && l.unit && U[l.unit]) { const u = U[l.unit]; const unread = u.cards.findIndex((c) => !S.seen[c.id]);
       if (unread >= 0) { L = { unit: u.id, i: unread }; return go("#/learn/" + u.id); }
@@ -558,6 +599,7 @@ const ACTS = {
   read: (id) => go("#/read/" + id),
   next: () => { L.recap = null; L.i++; current = ""; render(); },
   prev: () => { L.recap = null; L.i = Math.max(0, L.i - 1); current = ""; render(); },
+  round: () => startDrill(roundList(), "Mixed questions", "round", null),
   quiz: (uid) => startDrill(ALL.filter((d) => d.unit === uid), U[uid].title, "unit", uid),
   pick: (k) => { if (D.state.picked != null) return ACTS.adv(); D.state.picked = Number(k); finish(Number(k) === D.list[D.i].answer); },
   ml: (k) => { if (D.state.result) return ACTS.adv(); D.state.left = Number(k); render(); },
@@ -583,7 +625,7 @@ const ACTS = {
     if (st.next === D.list[D.i].steps.length) finish(!st.slip); else render();
   },
   adv: () => { if (!D.state.result) return; if (D.i === D.list.length - 1) return go("#/results"); D.i++; D.state = {}; current = ""; render(); },
-  again: () => startDrill(D.list, D.title, D.kind, D.unit),
+  again: () => startDrill(D.list.slice(0, D.n), D.title, D.kind, D.unit),
   misses: () => startDrill(D.miss.map((id) => ITEM[id]), "Practice misses", "misses", D.unit),
   closemedal: () => { const m = document.querySelector(".medal"); if (m) m.remove(); },
   theme: (k) => { S.prefs.theme = k; save(); render(); },
