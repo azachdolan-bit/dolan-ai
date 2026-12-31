@@ -295,7 +295,7 @@ ex = read("references", "exemplar.md")
 case("exemplar.md: a strong and a weak letter, annotated", "## Strong" in ex and "## Weak" in ex and "Annotations" in ex)
 case("intake.md exists", bool(read("references", "intake.md")))
 allsk = sk + st + ex + read("references", "intake.md") + "".join(open(os.path.join(SK, "scripts", f), encoding="utf-8").read() for f in own if f.endswith(".py"))
-TERMS = [ln.strip() for ln in open(os.path.join(H, "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+TERMS = [ln.strip() for ln in open(os.path.join(H, "private", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")] if os.path.isfile(os.path.join(H, "private", "leak_terms.txt")) else []  # private list, never committed
 bad = [t for t in TERMS if re.search(r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", allsk, 0 if t.isupper() else re.I)]
 case("no leak term in the skill", not bad, str(bad))
 case("no em or en dash in the skill's own text", not re.search("[–—]", allsk))

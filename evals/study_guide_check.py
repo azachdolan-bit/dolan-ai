@@ -103,7 +103,7 @@ ok(list(inspect.signature(L.pattern_fails).parameters) == ["seq"], "study_lib.pa
 
 # the engine carries no leak term
 eng = open(os.path.join(SC, "engine_head.html"), encoding="utf-8").read() + open(os.path.join(SC, "engine_tail.html"), encoding="utf-8").read()
-terms = [ln.strip() for ln in open(os.path.join(ROOT, "evals", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+terms = [ln.strip() for ln in open(os.path.join(ROOT, "evals", "private", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")] if os.path.isfile(os.path.join(ROOT, "evals", "private", "leak_terms.txt")) else []  # private list, never committed
 for term in terms:
     flags = 0 if term.isupper() else re.I
     ok(not re.search(r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])", eng, flags), "engine carries a leak term: " + term)

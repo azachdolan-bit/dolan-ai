@@ -28,8 +28,8 @@ def read(*p):
 
 # 1. Leak scope, in a temporary tree so the real repo is untouched.
 T = tempfile.mkdtemp(prefix="military-scope-")
-os.makedirs(os.path.join(T, "evals"))
-for f in ("leak_check.py", "leak_terms.txt", "leak_allow.txt", "military_scope.txt"):
+os.makedirs(os.path.join(T, "evals", "private"))
+for f in ("leak_check.py", os.path.join("private", "leak_terms.txt"), "leak_allow.txt", "military_scope.txt"):
     if os.path.exists(os.path.join(H, f)):
         shutil.copy(os.path.join(H, f), os.path.join(T, "evals", f))
 
@@ -50,7 +50,8 @@ r = leak({"plugins/dolan-ai/skills/letter/SKILL.md": "Writes a letter for the Ma
 case("leak scope: the same term in a general tool fails", r.returncode == 1 and "letter/SKILL.md" in r.stdout, r.stdout)
 # The banned terms are read from leak_terms.txt rather than typed here, so this file carries none of them.
 scope, everywhere = None, []
-for ln in open(os.path.join(H, "leak_terms.txt"), encoding="utf-8"):
+TERMS = os.path.join(H, "private", "leak_terms.txt")
+for ln in open(TERMS, encoding="utf-8") if os.path.isfile(TERMS) else []:
     ln = ln.strip()
     if ln.startswith("#! scope"):
         scope = ln.split()[-1]

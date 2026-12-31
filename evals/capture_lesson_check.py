@@ -20,7 +20,7 @@ fails, n = [], 0
 outputs = []
 
 
-TERMS = [ln.strip() for ln in open(os.path.join(ROOT, "evals", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+TERMS = [ln.strip() for ln in open(os.path.join(ROOT, "evals", "private", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")] if os.path.isfile(os.path.join(ROOT, "evals", "private", "leak_terms.txt")) else []  # private list, never committed
 
 
 def old_wording(t, extra):

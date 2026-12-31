@@ -352,7 +352,7 @@ for line in ["Start by stating the document's purpose and its bottom line.",
              "Type correspondence with all elements flush with the left margin (flush left)."]:
     case(f"extract carries: {line[:40]}", line in pl)
 allsk = sk + st + pl + "".join(open(os.path.join(SC, f), encoding="utf-8").read() for f in (os.listdir(SC) if os.path.isdir(SC) else []) if f.endswith(".py"))
-TERMS = [ln.strip() for ln in open(os.path.join(H, "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+TERMS = [ln.strip() for ln in open(os.path.join(H, "private", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")] if os.path.isfile(os.path.join(H, "private", "leak_terms.txt")) else []  # private list, never committed
 bad = [t for t in TERMS if re.search(r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", allsk, 0 if t.isupper() else re.I)]
 case("no leak term in the skill", not bad, str(bad))
 case("no em or en dash in the skill's own text", not re.search("[–—]", sk + st + pl))

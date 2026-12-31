@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Leak check for the Dolan AI repo. Two passes.
 
-Pass 1, always: every text file in the repo is scanned for the terms in evals/leak_terms.txt (service, rank,
+Pass 1, always: every text file in the repo is scanned for the terms in evals/private/leak_terms.txt (service, rank,
 organization, course, and personal terms that must never ship). Whole word matching. An all capitals term
 matches case sensitively. A hit is allowed only by a line in evals/leak_allow.txt naming the file, the term,
 and a reason.
@@ -24,7 +24,10 @@ SRC_EXT = {".md", ".txt", ".html", ".htm", ".csv", ".json", ".docx", ".pdf"}
 def load_terms():
     """(term, scope) pairs. A "#! scope military" line starts terms the military tools may carry."""
     out, scope = [], "everywhere"
-    for ln in open(os.path.join(HERE, "leak_terms.txt"), encoding="utf-8"):
+    p = os.path.join(HERE, "private", "leak_terms.txt")
+    if not os.path.isfile(p):
+        sys.exit("Verdict: NOT RUN. evals/private/leak_terms.txt is missing. The list is private: keep it there, never commit it.")
+    for ln in open(p, encoding="utf-8"):
         ln = ln.strip()
         if ln.startswith("#! scope"):
             scope = ln.split()[-1]
@@ -114,7 +117,7 @@ def main():
     texts = {}
     for p in repo_files():
         rel = os.path.relpath(p, ROOT)
-        if rel.replace(os.sep, "/") in {"evals/leak_terms.txt", "evals/leak_allow.txt", "evals/military_scope.txt"}:
+        if rel.replace(os.sep, "/") in {"evals/leak_allow.txt", "evals/military_scope.txt"}:
             continue
         mil_ok = any(glob.fnmatch.fnmatch(rel.replace(os.sep, "/"), g) for g in mil_globs)
         t = open(p, encoding="utf-8", errors="ignore").read()

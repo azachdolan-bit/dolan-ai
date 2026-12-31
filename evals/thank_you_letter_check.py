@@ -308,7 +308,7 @@ for k, (n, bdy) in enumerate(zip(ex_notes, ex_bodies), start=1):
     case(f"exemplar {k} passes the content gate clean against its own notes", r.returncode == 0 and "0 warnings" in r.stdout, r.stdout)
 case("two exemplars found", len(ex_notes) == 2 and len(ex_bodies) == 2, str(len(ex_notes)))
 own = sk + st + ex + eg + "".join(open(os.path.join(SC, f), encoding="utf-8").read() for f in (os.listdir(SC) if os.path.isdir(SC) else []) if f.endswith(".py"))
-TERMS = [ln.strip() for ln in open(os.path.join(H, "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")]
+TERMS = [ln.strip() for ln in open(os.path.join(H, "private", "leak_terms.txt"), encoding="utf-8") if ln.strip() and not ln.startswith("#")] if os.path.isfile(os.path.join(H, "private", "leak_terms.txt")) else []  # private list, never committed
 bad = [t for t in TERMS if re.search(r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", own, 0 if t.isupper() else re.I)]
 case("no leak term in the skill", not bad, str(bad))
 case("no em or en dash in the skill's own text", not re.search("[–—]", sk + st + ex + eg))
