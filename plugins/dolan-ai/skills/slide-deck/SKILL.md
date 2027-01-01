@@ -3,7 +3,7 @@ name: slide-deck
 description: >
   Use when the user says "make slides", "slide deck", "presentation for", "PowerPoint", or "slides to go
   with my script". Builds slides to show behind a speaker, short bullets in the script's own words,
-  checked as pictures. To research and write the talk first, use topic-brief.
+  checked as pictures.
 metadata:
   version: "0.3.0"
 ---
@@ -67,7 +67,7 @@ With no Chrome or Edge on the computer, the build writes the HTML and says so. T
 
 ## Rules
 
-- **No script and no notes yet.** When the user has only a topic, run `topic-brief` first. It researches the topic and writes the timed script this tool builds from.
+- **No script and no notes yet.** When the user has only a topic, write the script with them first: ask who listens, how long they have, and what the audience should do after. Draft it in timed sections, each number with its source, and build from it once the user says it is right.
 - **Script first.** The script is a text file the user confirmed before any slide was made. A slide adds nothing the script does not say. When the user wants a new line or number on a slide, add it to the script first and have them confirm it.
 - **One point per slide.** The title names the slide's topic in a few words, six at most ("Output types", "Lessons loop", "Plot fees from March"). It never reads as a sentence in the presenter's voice: no I, we, you, our, my, us, your, or let's, and no verb after a subject ("We raised plot fees", "Fees went up"). Sentence case by default, title case when the override sets `"title_style": "title"`. No closing period. No two slides share a title.
 - **Title and bullets only.** Up to four bullets, each a phrase of eight words at most, in the section's own words. No paragraph, no explanation, no speaker notes on a slide. 40 words at most on a slide.

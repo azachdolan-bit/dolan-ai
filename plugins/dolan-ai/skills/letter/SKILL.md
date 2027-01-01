@@ -24,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. INDEX.md: search for an existing version of this letter (standard 11). Underscore folders are not indexed.
 4. The rules file: the Identity section, the working label, `How I want drafts written`, the `Label assisted work` line, and the AI policy line.
 5. A letter on an employer's or school's letterhead follows that organization's correspondence manual from the Reference folder (standard 5). Check the AI policy line before any employer or school material goes in (standard 13). Where the policy forbids AI for the task, stop and say so. Where no manual is on disk, say so and use this standard. Where the AI policy line is not recorded, ask once before a letter that will leave the folder, and record the answer.
-6. When a letter comes back with edits, or the reader answers differently than expected, tell the user `capture-lesson` will capture it.
+6. When a letter comes back with edits, or the reader answers differently than expected, tell the user `debrief` will capture it.
 
 ## What the method stands on
 
@@ -106,7 +106,7 @@ Write the body to the content standard (`references/standard.md` section 3):
 
 **Steps 5 to 8, build and mechanical gates.** Build in `00 Inbox`. `qc_letter.py` must exit 0. Read its warnings. A working label warning is expected and stays. `render_pdf.py` uses LibreOffice or Microsoft Word. With neither, tell the user to open the docx, save it as PDF beside it, and run `measure_pdf.py` on that file, and say Gate 2b did not run. `measure_pdf.py` must exit 0. On a failure, fix the spec and rebuild. Never hand edit spacing.
 
-**Step 9, read the page.** Read the PDF itself: page count, nothing stranded on a last page, the signature space open, the enclosure line present. A letter whose last page holds only its final paragraph and closing lines is cut to one page: remove words, never space (standard 8), then rebuild and rerun both gates. Run `python3 <this skill's folder>/../think/scripts/precision_check.py` on a text file of the body paragraphs only, never the heading block. Fix what changes the reader's action. When Gate 2b reports a blank line carried to the top of a page, or the enclosure block alone on a page, change words so the page breaks elsewhere.
+**Step 9, read the page.** Read the PDF itself: page count, nothing stranded on a last page, the signature space open, the enclosure line present. A letter whose last page holds only its final paragraph and closing lines is cut to one page: remove words, never space (standard 8), then rebuild and rerun both gates. Run `python3 <this skill's folder>/../qc-gates/scripts/precision_check.py` on a text file of the body paragraphs only, never the heading block. Fix what changes the reader's action. When Gate 2b reports a blank line carried to the top of a page, or the enclosure block alone on a page, change words so the page breaks elsewhere.
 
 **Step 10, blind reviewers.** For a letter that makes claims against the user's notes or documents (a complaint, a dispute, an appeal, a request for money), give the `evidence-reviewer` agent the letter text and the source files only, and cut or fix every claim it does not grade SUBSTANTIVE. The letter gets signed: give the `red-team` agent the letter text and `references/standard.md`, plus an exemplar if one exists, and nothing about how it was made. Fix what is real. Rebuild and rerun Gates 2a and 2b.
 

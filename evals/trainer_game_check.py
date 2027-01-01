@@ -215,7 +215,7 @@ res.append(("SKILL.md exists with front matter", txt.startswith("---\nname: trai
 for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/trainer-game.md", "reads the override"),
                     ("Reference/Exemplars/trainer-game/", "reads exemplars"), ("INDEX.md", "searches INDEX.md"),
                     ("AI policy", "AI policy line"), ("save_product.py", "save gate"), ("00 Inbox", "builds in the inbox"),
-                    ("capture-source", "captures the source first"), ("--table", "decision list shown before building"),
+                    ("references/capture.md", "captures the source first"), ("--table", "decision list shown before building"),
                     ("visual-reviewer", "runs the visual reviewer"), ("source-fidelity-reviewer", "runs the fidelity reviewer"),
                     ("<this skill's folder>/scripts/", "script paths"), ("Label assisted work", "labeling rule"), ("_archive", "archives an older version"),
                     ("playtest.py", "runs the playtest"), ("NOT RUN", "says plainly when the playtest did not run")):

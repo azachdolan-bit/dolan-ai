@@ -57,11 +57,12 @@ for c in calls:
     else:
         ok(c.startswith("_build/"), "%s is not a path from the skill's folder or the working folder's _build" % c)
 ok(not re.search(r"(?<![\w-])python (?=\S)", sk), "every script call uses python3")
-ok("../capture-lesson/scripts/lesson_check.py" in sk and "../capture-lesson/scripts/archive_queue.py" in sk, "uses the capture-lesson checker and the queue archive")
-ok("../rules-file/scripts/archive_rules.py" in sk, "archives the rules file through rules-file before a rules file change")
+ok("/scripts/lesson_check.py" in sk and "/scripts/archive_queue.py" in sk, "uses the lesson checker and the queue archive")
+ok("../start/scripts/archive_rules.py" in sk, "archives the rules file before a rules file change")
+ok("references/one-lesson.md" in sk and "Do not sweep the chat" in sk, "one lesson is saved alone, with no sweep")
 
 # 2. the queue a debrief writes passes the lesson checker
-LC = os.path.join(SKS, "capture-lesson", "scripts", "lesson_check.py")
+LC = os.path.join(SK, "scripts", "lesson_check.py")
 if os.path.isfile(LC):
     r = subprocess.run([sys.executable, LC, os.path.join(IN, "queue-after.md")], capture_output=True, text=True)
     ok(r.returncode == 0 and "3 entries" in r.stdout, "the fixture queue a debrief writes passes lesson_check:\n" + r.stdout)
@@ -73,7 +74,7 @@ if os.path.isfile(LC):
     os.remove(tmp)
     ok(r.returncode == 0, "a lesson for every tool, filed under the tool name standards, passes:\n" + r.stdout)
 else:
-    ok(False, "capture-lesson's lesson_check.py is missing, debrief depends on it")
+    ok(False, "lesson_check.py is missing, debrief depends on it")
 
 chat = open(os.path.join(IN, "chat.md"), encoding="utf-8").read()
 qa = open(os.path.join(IN, "queue-after.md"), encoding="utf-8").read()
@@ -85,7 +86,7 @@ for x in quotes:
 # 3. the skill's own text
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "debrief", "SKILL.md name is debrief")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.5.0", "SKILL.md metadata.version is 0.5.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.6.0", "SKILL.md metadata.version is 0.6.0")
 ok("## Standards" in sk and "../../STANDARDS.md" in sk and "thirteen standards" in sk, "reads STANDARDS.md as the house Standards paragraph")
 ok("Overrides/debrief.md" in sk and "one line" in sk, "reads Overrides/debrief.md first and says in one line what it changed")
 ok("Reference/Exemplars/debrief/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/debrief/") < sk.index("## Example"),
@@ -124,7 +125,7 @@ ok("inferred about the user" in sk and "another person's name or story" in sk an
 ok("without repeating it" in sk and "say which file" in sk, "says a private detail was left out, and which file still holds it")
 fmt = sk.split("**A saved format**", 1)[-1].split("\n## ", 1)[0]
 ok("not a stub or a plan" in fmt and "02 Projects/My skills/<name>/SKILL.md" in fmt, "a repeated task becomes a complete format in the user's own folder")
-ok("points to it" in fmt and "build-a-skill" in fmt, "the rules file points to the format, and build-a-skill tests and installs it")
+ok("points to it" in fmt and "use it in every chat" in fmt, "the rules file points to the format, and the user is told how to use it everywhere")
 ok("[ASK: ...]" in fmt and "raise it as a question" in fmt, "a missing column or fact is marked and asked about")
 ok("already makes the same thing" in fmt and "works with Dolan AI turned off" in fmt, "no second skill for a Dolan AI task, and a format stands on its own")
 ok("330 characters" in fmt and "400 words" in fmt, "a format fits the length limits")
@@ -132,9 +133,7 @@ ok("they said so, or the chat or the folder shows it done twice" in sk, "a forma
 ok("new_skill.py" not in sk, "no test stub is written by a debrief")
 ok(len(sk.splitlines()) <= 115, "SKILL.md stays near a page")
 ok("automatic memory is not a destination" not in sk, "the old line that ruled memory out is gone")
-bsk = open(os.path.join(SKS, "build-a-skill", "SKILL.md"), encoding="utf-8").read()
-ok("## When debrief hands you a task" in bsk, "build-a-skill takes the hand over from debrief")
-for f in [os.path.join(SK, "SKILL.md")] + glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
+for f in [os.path.join(SK, "SKILL.md")] + [x for x in glob.glob(os.path.join(SK, "**", "*.*"), recursive=True) if "__pycache__" not in x]:
     t = open(f, encoding="utf-8").read()
     ok(not re.search("[–—]", t), os.path.relpath(f, ROOT) + " carries an em or en dash")
     w = old_wording(t, ["kit", "hotwash", "command", "unit"])

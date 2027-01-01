@@ -27,7 +27,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 5. The rules file's correspondence identity block: SSIC default, originator code, From line, usual To line, signature form, and point of contact line. Never invent one. A value the user declines to record becomes a placeholder the gate refuses.
 6. INDEX.md: an earlier version of this letter, and for an endorsement the basic letter and every earlier endorsement (standard 11).
 7. Another person is `<MARINE>` or `<PERSON>`, with grade and billet kept. Never ask for a name, an EDIPI, or a social security number. The name goes in at the last step on the user's computer with `privacy-check/scripts/substitute.py`.
-8. When a letter comes back with edits, tell the user `capture-lesson` will capture it.
+8. When a letter comes back with edits, tell the user `debrief` will capture it.
 
 ## What the method stands on
 

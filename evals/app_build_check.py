@@ -95,11 +95,11 @@ for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/a
                     ("Merge only at the user's word", "merge gate"), ("live database", "database gate"), ("AI over personal data", "AI gate"),
                     ("A merge is not a deploy", "merge is not a deploy"), ("repo_check.py", "runs the repository gate"),
                     ("live_check.py", "runs the live check"), ("demo mode", "demo mode first"), ("never lost", "data never lost"),
-                    ("cache id", "fresh cache id"), ("app-design", "hands design to app-design"), ("app-walkthrough-test", "hands testing on"),
+                    ("cache id", "fresh cache id"), ("app-design", "hands design to app-design"),
                     ("close and reopen", "tells the user to reopen"),
                     ("ask once per pull request", "one choice per pull request"), ("Say when the build started", "says when the build started"),
                     ("Find every copy", "fixes every copy of shared code"), ("waves of four to six", "paces helpers"),
-                    ("A personal detail sent to an outside service", "asks before personal details go out"), ("`study-app`", "sends study apps to study-app"),
+                    ("A personal detail sent to an outside service", "asks before personal details go out"),
                     ("make the build fail if it is missing again", "guards what went missing once")):
     res.append((label, need in txt))
 for ref in ("setups.md", "shipping.md"):

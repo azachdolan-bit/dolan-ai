@@ -187,7 +187,7 @@ res.append(("SKILL.md exists with front matter", txt.startswith("---\nname: obje
 for need, label in (("../../STANDARDS.md", "reads the standards"), ("Overrides/object-trainer.md", "reads the override"),
                     ("Reference/Exemplars/object-trainer/", "reads exemplars"), ("INDEX.md", "searches INDEX.md"),
                     ("AI policy", "AI policy line"), ("save_product.py", "save gate"), ("00 Inbox", "builds in the inbox"),
-                    ("capture-source", "captures the sources first"), ("--stage list", "part list gate before modeling"),
+                    ("references/capture.md", "captures the sources first"), ("--stage list", "part list gate before modeling"),
                     ("visual-reviewer", "runs the visual reviewer"), ("source-fidelity-reviewer", "runs the fidelity reviewer"),
                     ("<this skill's folder>/scripts/", "script paths"), ("Label assisted work", "labeling rule"), ("_archive", "archives an older version")):
     res.append((label, need in txt))

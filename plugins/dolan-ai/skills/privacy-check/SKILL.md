@@ -3,7 +3,7 @@ name: privacy-check
 description: >
   Use when the user says "check this folder", "can I put this in Claude", "safe to share with Claude", "is this
   CUI", or mentions personal data, OPSEC, GenAI.mil, or an AI policy. Sorts material into fine, strip names, and stays
-  out, with a Marine card for unit work. For giving a product to a friend, use share-method.
+  out, with a Marine card for unit work.
 metadata:
   version: "0.2.0"
 ---

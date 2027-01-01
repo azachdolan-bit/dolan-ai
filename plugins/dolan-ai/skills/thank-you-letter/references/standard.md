@@ -69,7 +69,7 @@ The tool serves a thank-you from one person to another for one thing they did: a
 
 | Gate | Kind | Who | What it answers |
 |---|---|---|---|
-| Thinking | judgment | the drafter, before the draft | Three reasons the thank-you already failed, written first (`think` rule 1). |
+| Thinking | judgment | the drafter, before the draft | Three reasons the thank-you already failed, written first (rule 1 in `qc-gates/references/plan.md`). |
 | Content | mechanical | `scripts/thanks_check.py` | The act with "you" as the subject, a count, the thanks, every number and date against the notes, inflated, generic, or trait words, requests, hedges, length, dashes. |
 | 2a Document, 2b Page | mechanical | the `letter` skill's `qc_letter.py` and `measure_pdf.py` | The letter form only: block format on the rendered page. |
 | Red team | judgment, blind | `red-team` agent | A letter that is signed and filed: premortem, the standard, an exemplar if one exists. |

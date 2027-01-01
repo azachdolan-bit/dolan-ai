@@ -1,11 +1,11 @@
 ---
 name: qc-gates
 description: >
-  Use when the user says "red team this", "QC this", "is this ready", "check this before I send it", or
-  "run the gates". Runs the checks and blind reviewers that fit a finished draft until each comes back
-  clean. For a plan not yet drafted, use think.
+  Use when the user says "red team this", "QC this", "is this ready", "check this before I send it", "what
+  could go wrong with", "think this through", or "check my thinking". Runs the checks and blind reviewers that
+  fit a finished draft, or tests a plan before it is drafted. For an event, use risk-assessment.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # QC gates
@@ -16,6 +16,10 @@ Verification is a separate job from drafting, done by someone who did not draft.
 
 Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
+## Draft or plan
+
+A plan or a decision that is not drafted yet, or anything that could hurt someone or cannot be undone: read `references/plan.md` and do that. A finished draft: pick the gates below.
+
 ## Pick the gates
 
 | Product | Gates, in order |
@@ -24,10 +28,10 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 | Letter, memo, or application that makes claims against sources | 1 Evidence, then 2 Mechanical |
 | Talk, brief, or cue card | 1 Evidence for the numbers, then 3 Visual for the card |
 | Study guide, walkthrough, quiz, drill, condensed handout | Source fidelity mode 1, then 3 Visual if printed |
-| Phone app or study app | 2 Mechanical (the app tool's own checks and play-through), then `app-walkthrough-test`. Add source fidelity mode 1 for a study app |
+| Phone app | 2 Mechanical (the app tool's own checks and play-through), then 3 Visual on the screens |
 | Trainer, simulator, or game built from a source | Source fidelity mode 1, then 2 Mechanical (the tool's own browser check), then 3 Visual |
 | Paper model or map | 2 Mechanical, then 3 Visual |
-| Shareable builder or method file | Source fidelity mode 2, zero content |
+| Method file or builder that must carry no source content | Source fidelity mode 2, zero content |
 | Plan, procedure, budget, or anything someone signs | Red team, then 2 Mechanical |
 | Deck, flyer, card, anything rendered | 3 Visual, repeated until SHIP |
 
@@ -86,5 +90,5 @@ Gate 3: SHIP after <n> passes. Last pass fixed <defect>
 ## Where the pieces live
 
 - Agents in this plugin's `agents/` folder: `significance-reviewer`, `evidence-reviewer`, `red-team`, `source-fidelity-reviewer`, `visual-reviewer`, and `researcher` for wide reading.
-- Mechanical checks: each product tool's own `scripts/` folder, and `think/scripts/precision_check.py` for prose.
+- Mechanical checks: each product tool's own `scripts/` folder, and `scripts/precision_check.py` in this skill's folder for prose.
 - Rendering: `soffice --headless --convert-to pdf`, then `pdftoppm -png -r 110` for page images.

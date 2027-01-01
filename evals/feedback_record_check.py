@@ -226,12 +226,12 @@ res.append(("labeling line, and ask me each time means each product", "Drafted w
             and "\"Ask me each time\" means ask before each product, and the answer covers that product only." in sk and "ask once" not in sk.lower()))
 res.append(("script calls are paths from the skill folder with python3",
             "python3 <this skill's folder>/scripts/feedback_record_check.py" in sk and not re.search(r"(?<![\w/])python (?!3)", sk)))
-res.append(("runs the precision check from think", "../think/scripts/precision_check.py" in sk))
+res.append(("runs the precision check from qc-gates", "../qc-gates/scripts/precision_check.py" in sk))
 res.append(("four rules: assume it already failed, red team", "Assume it already failed" in sk and "red-team" in sk))
 res.append(("the employee is a label, never a name", "<PERSON>" in sk and "substitute.py" in sk))
 res.append(("refuses discipline and points to HR", re.search(r"performance improvement plan", sk, re.I) is not None and "HR" in sk))
 res.append(("cites SBI by name as the Center for Creative Leadership's", "Situation, Behavior, Impact" in sk and "Center for Creative Leadership" in sk))
-res.append(("capture-lesson is named for what comes back", "`capture-lesson`" in sk))
+res.append(("debrief is named for what comes back", "`debrief`" in sk))
 
 std = read(os.path.join(SK, "references", "standard.md"))
 res.append(("standard has the finding table", "| Finding | Source | What the tool does |" in std))

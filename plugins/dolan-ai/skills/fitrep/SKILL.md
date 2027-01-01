@@ -45,7 +45,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. `Reference/Exemplars/fitrep/`, if it has files, for shape only, after the facts are confirmed.
 4. The user's copy of MCO 1610.7B and its amendments in Reference (standard 5). Where it is not on disk, say so and use `references/pes-manual-extract.md`, whose header lists the changes since its edition.
 5. When the MRO is the user: the rules file's billet line, read and confirmed rather than asked again.
-6. When a report comes back from the reviewing officer or the board with edits, tell the user `capture-lesson` will capture it.
+6. When a report comes back from the reviewing officer or the board with edits, tell the user `debrief` will capture it.
 
 ## What the method stands on
 

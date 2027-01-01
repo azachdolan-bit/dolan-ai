@@ -1,11 +1,11 @@
 ---
 name: study-guide
 description: >
-  Use when the user says "quiz me", "study guide", "help me study", "test me in chat", "walkthrough of",
-  or "condense this handout". Builds a study guide, walkthrough, condensed handout, or one question at a
-  time chat exam from a lesson. For flashcards, use print-card. For a group quiz, use quiz-builder.
+  Use when the user says "quiz me", "study guide", "help me study", "walkthrough of", "condense this handout",
+  "capture this", "pull the text out of", or "transcribe this". Captures a lesson, file, or photos as clean text,
+  then builds a guide, walkthrough, handout, or chat exam from it. For flashcards, use print-card.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Study guide
@@ -16,6 +16,8 @@ The product is a way to learn the lesson and then test yourself on it, built onl
 
 Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
 
+**Capture only.** When the user wants the text and no study product ("capture this", "transcribe this", "save this lesson"), or another tool needs its source on disk, read `references/capture.md` and do that alone.
+
 ## Your own material (read first, every time)
 
 1. `Overrides/study-guide.md` in the working folder, if it exists. The user's way wins. Say in one line what it changed.
@@ -23,7 +25,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. The catalog (standard 11). Search `INDEX.md`, or run `python _build/make_index.py --find <words>`, for an existing guide or spec on this topic. Name each set found and ask which to use. A spec's exam tracker is at `<spec folder>/_progress/`, which the catalog does not index.
 4. The AI policy line in the rules file (standard 13), before any school or employer material is used. Where the policy forbids AI for this material, stop and say so.
 5. The rules file's `Label assisted work:` line. On yes, pass `--label` to every builder and to `exam.py report`. "Ask me each time" means ask before each product, and the answer covers that product only. With no line, ask once at the first rendered product and record the answer (standard 13).
-6. The source. Nothing is built before the source is captured to a file in the working folder (`capture-source`). A capture proves presence, never absence. If the lesson has figures, check the rendered lesson before saying something is not in it.
+6. The source. Nothing is built before the source is captured to a file in the working folder (`references/capture.md`). A capture proves presence, never absence. If the lesson has figures, check the rendered lesson before saying something is not in it.
 
 ## Before you draft
 
@@ -37,7 +39,7 @@ Scripts run from this skill's folder, written `python3 <this skill's folder>/scr
 
 ```
 Study product:
-- [ ] 1. Source captured to a file. Figure inventory noted
+- [ ] 1. Source captured to a file (references/capture.md). Figure inventory noted
 - [ ] 2. Format chosen (references/formats.md)
 - [ ] 3. Spec written from the source (references/spec.md): skeleton, sections in source order, verbatim where testable, quiz per references/quiz-rules.md
 - [ ] 4. python3 <this skill's folder>/scripts/gates.py <spec> <source files> --report "<set> - gates.md" exits 0. Read every missing sentence and every flag, fix the spec, rerun
@@ -74,6 +76,7 @@ Option order comes from the same seeded balance the builders use. Each cycle aft
 
 ## Scripts
 
+- `scripts/capture_check.py`: checks a capture for empty or thin chapters, missing figure lists, and repeated blocks.
 - `scripts/gates.py`: coverage, traceability, and quiz rules on the spec. Writes the gate report.
 - `scripts/build_walkthrough.py`, `scripts/build_guide.py`: balance the answers, check, and build.
 - `scripts/exam.py`: the chat exam. Asks, grades a locked letter, skips, tracks, reports.

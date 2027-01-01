@@ -22,7 +22,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 2. `Reference/Exemplars/memorize/`, if it has files. The user's approved inventories come before the example here.
 3. INDEX.md: search for an existing inventory for this source (standard 11). Its tracker is at `<the inventory's folder>/_progress/`, which the catalog does not list. An existing tracker is continued, never restarted.
 4. The AI policy line in the rules file, before material from a school or employer goes in (standard 13). Stop if it says not permitted.
-5. The source, captured to a file (`capture-source`). Nothing is built from a source that is not on disk.
+5. The source, captured to a file (the capture step of `study-guide`). Nothing is built from a source that is not on disk.
 
 ## What the method stands on
 

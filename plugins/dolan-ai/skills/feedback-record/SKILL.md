@@ -31,7 +31,7 @@ This tool is not legal or HR advice (`DISCLAIMER.md` at the root of this plugin,
 5. The rules file's AI policy line, before any notes come in (standard 13). Where the policy forbids AI for the task, stop and say so. Where it does not clearly allow AI for records about employees, ask the user before the notes come in.
 6. Before the notes come in, ask the user to put the working label in place of every name and to leave out health, family, leave, and complaint details: "she raised a personal matter" is enough. Notes that arrive with them anyway are used without repeating them, and the reply says what was relabeled.
 7. The employee is the working label the rules file records, `<PERSON>` by default. Other people are roles ("the closer," "the desk lead") or a second label (`<PERSON_2>`). The name goes in last, on the user's computer, with `privacy-check/scripts/substitute.py`, where the employer's policy allows it.
-8. When a record comes back with edits, or HR or a reviewer reads it differently than expected, tell the user `capture-lesson` will capture it.
+8. When a record comes back with edits, or HR or a reviewer reads it differently than expected, tell the user `debrief` will capture it.
 
 ## What the method stands on
 
@@ -49,7 +49,7 @@ This tool is not legal or HR advice (`DISCLAIMER.md` at the root of this plugin,
 
 1. **Assume it already failed** and write three reasons before you build anything, in this record's terms: the annual review could not use it because nothing had a date, HR set it aside because it called the employee lazy, the plan never closed because no one knew what done looked like. Then check the draft against each.
 2. **Ask only what changes the record,** one question at a time, from `references/intake.md`. Never put a candidate answer inside the question. Which kind, the effect of each observation, and what the employee said are the questions this turns on.
-3. **Say what you assumed** and mark it so the record cannot be filed without it being closed. A gap in the text carries `[CONFIRM n]`, and the questions go in one numbered list in the `## Open before filing` section at the end, one line each, which the user deletes once each is closed. Mark only what changes the record: a missing date, a missing source, an expectation the employee may not have known. Where the notes say the manager saw it, or name the record, it is the manager's observation and needs no mark. Six marks at most. Where more gaps remain, ask the user before drafting. Never fill a date, a source, or a cause the notes do not give. Never write that the rest is covered. `../think/scripts/precision_check.py` fails a record that claims it.
+3. **Say what you assumed** and mark it so the record cannot be filed without it being closed. A gap in the text carries `[CONFIRM n]`, and the questions go in one numbered list in the `## Open before filing` section at the end, one line each, which the user deletes once each is closed. Mark only what changes the record: a missing date, a missing source, an expectation the employee may not have known. Where the notes say the manager saw it, or name the record, it is the manager's observation and needs no mark. Six marks at most. Where more gaps remain, ask the user before drafting. Never fill a date, a source, or a cause the notes do not give. Never write that the rest is covered. `../qc-gates/scripts/precision_check.py` fails a record that claims it.
 4. **Before it is signed:** the `red-team` agent, blind, with the record, `references/standard.md`, and an exemplar.
 
 ## Workflow
@@ -64,7 +64,7 @@ Feedback record:
 - [ ] 6. Read back the numbered observations, the employee's response, the summary, the agreed actions, and the outcome. The user confirms. Nothing else goes in. Then read the exemplar for shape
 - [ ] 7. Draft in 00 Inbox in the sections below
 - [ ] 8. python3 <this skill's folder>/scripts/feedback_record_check.py "00 Inbox/<record>.md" [--names <file>] [--working-label "<label>"] [--assisted] exits 0. Fix every failure. Fix every warning or name it in the reply
-- [ ] 9. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<record>.md" --directive and fix what it finds
+- [ ] 9. python3 <this skill's folder>/../qc-gates/scripts/precision_check.py "00 Inbox/<record>.md" --directive and fix what it finds
 - [ ] 10. red-team agent, blind, before it is signed
 - [ ] 11. Save: python3 _build/save_product.py "00 Inbox/<record>.md" "<topic folder>" --move
 - [ ] 12. The reply: the path, what was left out and why, the open questions, and what the user does next. Before filing, the user closes every open question and runs the checker with --final
@@ -141,7 +141,7 @@ Recognition and expectations need the next conversation, and each action listed 
 ## Scripts
 
 - `scripts/feedback_record_check.py <record.md> [--names <file>] [--working-label "<label>"] [--assisted] [--final]`: reads the kind from the record, then fails a missing section or field, an observation that does not start with its date or is dated after the conversation, a record written before the conversation, an observation with no source, effect, or expectation (for a correction), hearsay, an effect that names a feeling, a follow up item with no result and fact, a goal or action with no date, a plan without its support, check in day and end date, success condition, outcome, or next conversation, a summary over three sentences, a trait word in sections B to F, blocked content, a referral line that carries detail, a promise, a threat, a discipline step, a For line that names an employment decision, an employee line with no label, a name from the names file (by line number), a courtesy title, a dash, and a line lifted from the exemplar. `--final` fails any open CONFIRM mark. It warns on a motive or a guessed cause, puffery, absolutes, pay words, a possible name, an open source, an unmeasured success condition, open CONFIRM marks, more than six of them, and a policy not on file.
-- `../think/scripts/precision_check.py <record.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
+- `../qc-gates/scripts/precision_check.py <record.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
 
 ## Sources
 

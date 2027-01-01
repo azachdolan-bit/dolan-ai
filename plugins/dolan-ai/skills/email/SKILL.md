@@ -3,7 +3,7 @@ name: email
 description: >
   Use when the user says "write an email", "email my", "email the", "Teams message", "reply to this email",
   or "follow up with". Drafts a short email or chat message, ask and due date first, facts from the user only.
-  It never sends. For a draft the user already wrote, use edit. For a whole mailbox, use inbox-triage.
+  It never sends. For a draft the user already wrote, use edit.
 metadata:
   version: "0.1.0"
 ---
@@ -25,7 +25,6 @@ These go elsewhere:
 - **A draft the user already wrote:** `edit`.
 - **Formal correspondence sent by email** (a request with an SSIC, an endorsement, anything signed for the command): `naval-letter`, because the manual wants the full format [EM-18].
 - **A counseling, an award, or a fitrep** worked out over email: that tool first.
-- **A whole mailbox:** `inbox-triage`.
 
 ## Standards
 
@@ -91,7 +90,7 @@ Do not explain the choices you made unless the user asks. When the user asks "wh
 - **It never sends,** even when the user asks and a mailbox is connected. Say once: "I'll draft, you send." When the user asks, it may save a draft in a connected personal mailbox. Official mail goes from the user's own government account. The manual says of formal e-mail: "Transmit only from your authorized e-mail address." [EM-13]
 - Never say a message was sent, or that a check ran when it did not.
 - Never write as another person, or put words in a senior's mouth ("the CO wants") that the user did not give.
-- When a message came back with changes, or worked, `capture-lesson` records it for `Overrides/email.md`.
+- When a message came back with changes, or worked, `debrief` records it for `Overrides/email.md`.
 
 ## Sources
 

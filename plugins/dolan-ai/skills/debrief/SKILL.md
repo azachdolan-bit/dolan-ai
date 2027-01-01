@@ -1,12 +1,11 @@
 ---
 name: debrief
 description: >
-  Use when the user's whole message is "debrief", or the user says "wrap up this chat", "wrap up this
-  project", "that's a wrap", or "what did we learn". Sweeps the chat for corrections and repeated work,
-  then suggests changes to the rules file, memory, and the user's own skill library. Writes only what the
-  user approves.
+  Use when the user's whole message is "debrief", or they say "wrap up this chat", "wrap up this project",
+  "what did we learn", "remember that", "lesson learned", or "that came back with edits". Turns corrections and
+  repeated work into changes to the rules file, memory, and their own skills. Writes only what they approve.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Debrief (end of chat or project)
@@ -14,6 +13,8 @@ metadata:
 A correction dies with its chat unless it is written where the next chat reads it. Go through this chat once, find what is worth keeping, and suggest the exact words and the place for each. Write only what the user approves.
 
 The user says one word, or says yes to the debrief offer. Start the sweep at once, with no question first.
+
+**One lesson only.** When the user says "remember that", "lesson learned", or "that came back with edits", or tells how one product turned out, read `references/one-lesson.md` and save that lesson. Do not sweep the chat.
 
 ## Standards
 
@@ -57,7 +58,7 @@ One thing goes to one place.
 - What to ask for, each step the user gave with its limits, the exact layout with every column or part, the checks before it goes out, and the reader.
 - Everything needed to use it. Every part the user named has a place in the layout. Test it in your head on next week's version: where a column or a fact is missing, fill what the chat shows, mark the rest `[ASK: ...]`, and raise it as a question. No names, no private details, no old dates or counts.
 - It works with Dolan AI turned off. When a Dolan AI tool already makes the same thing, write an `-> overrides` line for that tool in its place, and say why.
-- Add one line to the rules file that points to it: "For <the request>, follow 02 Projects/My skills/<name>/SKILL.md." It works from this folder at once. `build-a-skill` tests it and installs it everywhere, when the user wants that.
+- Add one line to the rules file that points to it: "For <the request>, follow 02 Projects/My skills/<name>/SKILL.md." It works from this folder at once. To use it in every chat, the user adds the file as a skill in the Claude app's settings.
 - A skill the user already built gets a change to that file, old and new shown. Copy the old file to `_archive` beside it first.
 
 ## First reply: the suggestions
@@ -78,8 +79,8 @@ Nothing worth keeping: say so in one line, list the files, and stop.
 
 One yes covers each item exactly as shown. A change the user makes goes in as they said it.
 
-1. **Rules file:** `python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>` first, then the approved lines, the Updated line, and the Canary line if there is one. With no rules file, offer `rules-file` and carry the lines into it.
-2. **Queue:** `python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue>` when it exists, add the entries, then `python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue>` until it exits 0. A lesson already pending there gets this chat's evidence added to its Evidence line, not a second entry. The queue carries no `Label assisted work` line.
+1. **Rules file:** `python3 <this skill's folder>/../start/scripts/archive_rules.py <rules file>` first, then the approved lines, the Updated line, and the Canary line if there is one. With no rules file, offer to build one with `start` and carry the lines into it.
+2. **Queue:** `python3 <this skill's folder>/scripts/archive_queue.py <queue>` when it exists, add the entries, then `python3 <this skill's folder>/scripts/lesson_check.py <queue>` until it exits 0. A lesson already pending there gets this chat's evidence added to its Evidence line, not a second entry. The queue carries no `Label assisted work` line.
 3. **Formats and memory.** Read each back before calling it saved.
 
 ```
@@ -89,7 +90,7 @@ Lesson: <an instruction, one or two lines>
 Status: pending
 ```
 
-A new queue file starts with `# Learnings queue`, a blank line, and "Lessons captured by capture-lesson and debrief, waiting for inspect. Nothing here changes a tool until a person approves it."
+A new queue file starts with `# Learnings queue`, a blank line, and "Lessons captured by debrief, waiting for inspect. Nothing here changes a tool until a person approves it."
 
 **Reply:** what was saved and where, one line each, and what to type next time to use a new format. When queue entries were added, say those tools change only after `inspect` runs, and offer to run it now. Say so too when five or more are pending or the oldest is over a week old. An item the user skips is dropped for good.
 

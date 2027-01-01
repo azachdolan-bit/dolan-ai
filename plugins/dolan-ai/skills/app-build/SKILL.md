@@ -10,7 +10,7 @@ metadata:
 
 # App build
 
-An app built by description fails in five ways: code before anyone agreed what it should do, a fix that works on sample data and misses the user's real case, a change that reaches the live site without the user's word, a merge that never went live while everyone thinks it did, and an update that loses someone's saved data. Every step below is aimed at one of the five. For how screens look, use `app-design`. For usability testing, use `app-walkthrough-test`. For a study game built from a source, use `study-app`, which runs inside this loop.
+An app built by description fails in five ways: code before anyone agreed what it should do, a fix that works on sample data and misses the user's real case, a change that reaches the live site without the user's word, a merge that never went live while everyone thinks it did, and an update that loses someone's saved data. Every step below is aimed at one of the five. For how screens look, use `app-design`.
 
 ## Standards
 
@@ -75,7 +75,7 @@ One default, chosen by need. Do not offer a menu. Details, file layouts, and the
 | One person's progress, or a small group joined by a code, and no private records | **Installable web app.** Plain files, a manifest, a service worker for offline use, hosted from a GitHub repository that deploys on every merge. A hidden random id per phone and a short PIN to restore. A small serverless function and a free key value store only for shared scores |
 | Private records shared between named people (money, health, schedules) | **Accounts app.** A web framework with server code, a hosted database with row security, sign-in by emailed code, sign-ups closed to all but allowed emails |
 
-A study or game app takes the first setup, with no sign-in. Its learning rules, content checks, and template are in `study-app`. Emailed sign-in belongs to private records shared between named people.
+A study or game app takes the first setup, with no sign-in. Emailed sign-in belongs to private records shared between named people.
 
 Both setups: phone first, installed from the browser to the Home Screen, no app store and no install files. Demo mode built first, so every screen runs on sample data with no keys. One data interface with a sample version and a real version. Works with no signal. Each feature in its own module behind a thin hook into the shared shell.
 

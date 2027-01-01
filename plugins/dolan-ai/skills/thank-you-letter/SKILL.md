@@ -24,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. INDEX.md: search for an existing version of this thank-you (standard 11). Underscore folders are not indexed.
 4. The rules file: the Identity section, the working label, the tone line under `How I want drafts written`, the `Label assisted work` line, and the AI policy line. "Ask me each time" means ask before each product, and the answer covers that product only.
 5. A letter on an employer's letterhead, or one that goes in a personnel file, is employer material. Check the AI policy line first (standard 13). Where the policy forbids AI for the task, stop and say so. Where the employer has a recognition form or a letter format, in the Reference folder or in the place the rules file's AI policy line names, follow it (standard 5) and say where it differs from this standard.
-6. When a letter comes back with edits, or the person or their manager answers differently than expected, tell the user `capture-lesson` will capture it.
+6. When a letter comes back with edits, or the person or their manager answers differently than expected, tell the user `debrief` will capture it.
 
 ## What the method stands on
 

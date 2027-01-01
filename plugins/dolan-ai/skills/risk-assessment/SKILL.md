@@ -4,7 +4,7 @@ description: >
   Use when the user says "risk assessment", "RAW", "risk assessment worksheet", "is this event safe",
   "what could go wrong at", or "hazard list". Coaches the user through hazards, ratings, and controls,
   to MCO 5100.29C for Marines, then checks the sheet. The user builds it. Not legal advice. For a plan, use
-  think.
+  qc-gates.
 metadata:
   version: "0.3.0"
   tier: "signed"
@@ -71,7 +71,7 @@ For a Marine unit's training, an operation, or a unit event, the sheet follows M
 
 1. **Assume it already failed.** Ask the user the premortem question before the hazard list: people were hurt at this event, how? Privately, list your own reasons in this event's terms, at least three, and at least one for each phase and each group present (a guest, a volunteer, a child in the crowd). Nothing mechanical can find a hazard that is not on the list, so each of your reasons the user has not covered becomes a coaching question, not a line on the sheet. A reason is dropped only when a fact shows the condition is absent.
 2. **Ask only what changes the sheet,** one question at a time, from `references/intake.md`. Never suggest the user's answer. The category lists in intake.md are asked as written. Who is there, what went wrong last time, and who has to approve are the questions this turns on.
-3. **Mark what is still open** so the sheet cannot be signed without it being closed: a `[CONFIRM: ...]` mark at the point in the text, naming the question or the office to ask. A CONFIRM mark is an open question, never a hazard or control the tool supplied. Never write that the rest is covered. `../think/scripts/precision_check.py` fails a sheet that claims it.
+3. **Mark what is still open** so the sheet cannot be signed without it being closed: a `[CONFIRM: ...]` mark at the point in the text, naming the question or the office to ask. A CONFIRM mark is an open question, never a hazard or control the tool supplied. Never write that the rest is covered. `../qc-gates/scripts/precision_check.py` fails a sheet that claims it.
 4. **Before anyone signs:** the `red-team` agent, blind, with the sheet, `references/standard.md`, and an exemplar.
 
 ## Workflow
@@ -92,12 +92,12 @@ Risk assessment:
 - [ ] 12. Qualified person or authority: every permit, waiver, license, or qualified person the venue, the local authority, an insurer, or the organization may require, as a fact or as a CONFIRM mark naming the office to ask. The tool never decides that nothing is required
 - [ ] 13. Emergency plan always, including who on site is trained in first aid, whether there is a defibrillator and where, a lost child, and how emergency vehicles get in. A stop rule when any residual is Medium or High. The checklist carries every control not done, who confirms it, and the rule for one not in place
 - [ ] 14. python3 <this skill's folder>/scripts/risk_check.py "00 Inbox/<event> risk assessment.md" exits 0, with the override when one exists: --override Overrides/risk-assessment.md. For a Marine sheet with no override of the user's own: --override <this skill's folder>/references/usmc-matrix.md
-- [ ] 15. python3 <this skill's folder>/../think/scripts/precision_check.py "00 Inbox/<event> risk assessment.md" --directive and fix what it finds
+- [ ] 15. python3 <this skill's folder>/../qc-gates/scripts/precision_check.py "00 Inbox/<event> risk assessment.md" --directive and fix what it finds
 - [ ] 16. red-team agent, blind, before anyone signs. Fix what it finds that is real, and rerun step 14
 - [ ] 17. Save: python3 _build/save_product.py "00 Inbox/<event> risk assessment.md" "<topic folder>" --move
 - [ ] 18. The reply: the path, the highest residual and who signs, the CONFIRM marks still open, the offices to ask, and each role's controls as a list for that role. The people who carry out the controls read the sheet before it goes to the signer
 - [ ] 19. Before it goes to the signer: python3 <this skill's folder>/scripts/risk_check.py "<topic folder>/<event> risk assessment.md" --final exits 0 (no open CONFIRM marks, every permit question answered)
-- [ ] 20. After the event: `capture-lesson` records what happened that the sheet did not carry, and the next sheet starts from it
+- [ ] 20. After the event: `debrief` records what happened that the sheet did not carry, and the next sheet starts from it
 ```
 
 Where the working folder has no `_build/save_product.py`, save into the topic folder after moving any older version to its `_archive`.
@@ -183,7 +183,7 @@ Severity is Severe, Serious, or Minor. Likelihood is Likely, Possible, or Unlike
 ## Scripts
 
 - `scripts/risk_check.py <sheet.md> [--override Overrides/risk-assessment.md] [--final]`: fails a missing header line, no count of people, the advice line missing from under the header, phases with no setup or teardown, a hazard ID that is not a whole number, a hazard with no phase, no one harmed, or no fact from the user, a hazard or control the tool proposed (the user builds the sheet), a level the matrix does not give, a residual worse than its initial, an improvement with no control, a severity drop held only by a procedure, gear alone lowering the worst severity, a missing ratings line or residual reason, a tag that resolves to nothing, a number that no cited fact carries, a probability word no cited fact gives, a control kind outside the hierarchy, an intention as a control, a control with no who or a by when of TBD, a highest residual or sign off line that disagrees with the rows, a High residual not signed in writing, a residual in an override's high-risk cells (the Marine matrix: IA, IB, IIA, IIB) without the high-risk sign off or a `## High-risk training` part holding the Emergency Action Plan minimums, cease training, two ways to stop training, and the final brief checklist, each flag ending with its [RM-] ID, a qualified person part that cites nothing and asks nothing, an emergency plan missing any of its four parts, a stop rule that does not let anyone stop, a control not done and not on the checklist, a checklist with no rule for a control not in place, no Signed part, Review by before the event or past 12 months, a printed matrix that differs from the one in use, a name, a dash, and a hazard lifted from the exemplar. It warns on no printed matrix, no summary for the approver, a category for a hazard, a vague group, a High hazard held only by procedure and gear, food, traffic, water, flame, power, structures, alcohol, tools, animals, or children with no permit question, a stop rule with no conditions, a review with no triggers, and open CONFIRM marks. `--final` makes the open CONFIRM marks and the permit questions fail.
-- `../think/scripts/precision_check.py <sheet.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
+- `../qc-gates/scripts/precision_check.py <sheet.md> --directive`: sentence length, passives with no actor, soft quantifiers, vague deadlines, and coverage claims.
 
 ## Sources
 

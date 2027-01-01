@@ -5,7 +5,7 @@ description: >
   overrides". Goes through the lessons waiting in LEARNINGS.md one at a time and applies only the ones the
   user approves.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Inspect (apply lessons)
@@ -24,7 +24,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ## First reply: every lesson with a recommendation
 
-Run `python3 <this skill's folder>/../capture-lesson/scripts/lesson_check.py <queue>` and fix a broken entry with the user first. Then show one numbered list, newest first. Each item has the lesson, its evidence in a few words, your recommendation, and **the exact line that would be written and where**.
+Run `python3 <this skill's folder>/../debrief/scripts/lesson_check.py <queue>` and fix a broken entry with the user first. Then show one numbered list, newest first. Each item has the lesson, its evidence in a few words, your recommendation, and **the exact line that would be written and where**.
 
 - **Approve** when the evidence supports it as written.
 - **Approve with a change** when the evidence is narrower or wider than the lesson. Show both wordings. Say when a number or a limit came from the lesson and not from the reader.
@@ -38,9 +38,9 @@ End with: "Reply 'go with yours', or give me the numbers to change." No batch ap
 
 ## After the answer
 
-1. Before any status changes, rejections included: `python3 <this skill's folder>/../capture-lesson/scripts/archive_queue.py <queue>` (standard 1).
-2. **Overrides lesson:** `python3 <this skill's folder>/scripts/apply_lesson.py <queue> <date> <tool> --overrides Overrides --out "00 Inbox/<tool>.md"` adds the line under `## Lessons`, the heading created when it is absent. A missing override file starts from an empty file. It stops when the tool matches no skill folder: ask the user which tool. For a merged line, replace the old line with the one the user approved, in place. Save with `python3 _build/save_product.py "00 Inbox/<tool>.md" "Overrides" --move`. With no `_build/save_product.py`, move the older file to `_archive` beside it, dated, and write the new one under its plain name.
-3. **Exemplar lesson:** run add-exemplar on the approved product. The pattern lands in `Reference/Exemplars/<tool>/`.
+1. Before any status changes, rejections included: `python3 <this skill's folder>/../debrief/scripts/archive_queue.py <queue>` (standard 1).
+2. **Overrides lesson:** `python3 <this skill's folder>/scripts/apply_lesson.py <queue> <date> <tool> --overrides Overrides --out "00 Inbox/<tool>.md"` adds the line under `## Lessons`, the heading created when it is absent. A missing override file starts from an empty file. It stops when the tool matches no skill folder, or was retired: ask the user which tool. For a merged line, replace the old line with the one the user approved, in place. Save with `python3 _build/save_product.py "00 Inbox/<tool>.md" "Overrides" --move`. With no `_build/save_product.py`, move the older file to `_archive` beside it, dated, and write the new one under its plain name.
+3. **Exemplar lesson:** read the approved product and write a one page pattern to `Reference/Exemplars/<tool>/<short name>.md`. Names, contact details, and the old numbers and dates become blanks. It has four parts: why it worked, in the reader's words, the order of the parts with their lengths, the lines worth reusing with blanks in them, and what to check before the next one goes out. Show it before saving. The original does not change.
 4. **Plugin lesson:** write a proposal, as below.
 5. **Status** in the queue: `approved <date>`, or `rejected <date>, <reason>`. A lesson that waits stays pending. A rejected one stays as the record.
 

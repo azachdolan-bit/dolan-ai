@@ -4,9 +4,9 @@
 Usage: python3 apply_lesson.py <queue> <YYYY-MM-DD> <tool> --overrides <Overrides folder> --out <file> [--match <words>]
 
 Finds the one pending entry in the queue with that date, that tool, and destination overrides (--match
-narrows by words in its Lesson line). The tool must be a skill folder of this plugin. capture-lesson was
-named aar before 0.7.1, so aar is read as capture-lesson, and Overrides/aar.md is the starting point when
-there is no Overrides/capture-lesson.md. Reads
+narrows by words in its Lesson line). The tool must be a skill folder of this plugin. A tool combined
+into another in 0.9.0 is read under its new name (OLD below), and the older Overrides file is the starting
+point when there is none under the new name. A tool retired in 0.9.0 stops and asks. Reads
 <Overrides folder>/<tool>.md, or starts from an empty file when there is none. Adds "- <date>: <Lesson>"
 as the last line under "## Lessons", creating the heading at the end of the file when it is absent. Nothing
 already in the file is changed. Writes the result to --out, never to the Overrides file itself. The caller
@@ -19,7 +19,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 TOOLS = {d for d in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))}
-OLD = {"aar": "capture-lesson"}
+OLD = {"capture-lesson": "debrief", "aar": "debrief", "rules-file": "start", "think": "qc-gates", "capture-source": "study-guide"}
+RETIRED = {"week-ahead", "topic-brief", "inbox-triage", "folder-triage", "quiz-builder", "study-app", "share-method", "build-a-skill",
+           "add-exemplar", "app-walkthrough-test"}
 HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s+([a-z0-9-]+)\s+(high|medium|low)\s+->\s+(overrides|exemplar|plugin)\s*$", re.M)
 
 
@@ -51,6 +53,8 @@ def main():
         sys.exit(__doc__)
     queue, date, tool = args
     tool = OLD.get(tool, tool)
+    if tool in RETIRED:
+        stop(f"{tool} was retired in 0.9.0. Ask the user whether the lesson moves to another tool or the rules file, or is rejected as out of date.")
     if tool not in TOOLS:
         stop(f"no skill folder named {tool} in this plugin. Ask the user which tool the lesson is for.")
     parts = HEAD.split(open(queue, encoding="utf-8").read())

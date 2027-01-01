@@ -43,7 +43,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. `Reference/Exemplars/award/`, if it has files. The user's own approved awards come before the plugin's fictional ones, for shape only, after the facts are confirmed.
 4. The user's copy of SECNAV M-1650.1 (Navy and Marine Corps Awards Manual) in Reference: chapter 2 for the criteria of the award requested, and Appendix 2E Tables 20 and 21 for the citation format and the standard sentences (standard 5). Where it is not on disk, say so, use `references/standard.md`, and mark the standard sentences "verify against SECNAV M-1650.1 Appendix 2E Table 21".
 5. INDEX.md: an earlier draft for this Marine and award (standard 11).
-6. When an award comes back with edits, or the approver decides a different level, tell the user `capture-lesson` will capture it.
+6. When an award comes back with edits, or the approver decides a different level, tell the user `debrief` will capture it.
 
 ## What the method stands on
 
