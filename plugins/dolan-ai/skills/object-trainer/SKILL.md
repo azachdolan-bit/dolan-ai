@@ -38,7 +38,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ## Before you draft
 
-- **No source, no part list.** Ask for the source, or offer `capture-source` on a public page the user names (a manufacturer's manual, a government safety page, a regulation). Never write a part from memory. A made up object for practice is allowed only when the user asks for one, and its source carries `"invented": true`, which marks every card and the footer.
+- **No source, no part list.** Ask for the source, or offer the capture step of `study-guide` on a public page the user names (a manufacturer's manual, a government safety page, a regulation). Never write a part from memory. A made up object for practice is allowed only when the user asks for one, and its source carries `"invented": true`, which marks every card and the footer.
 - **Ask only what changes the product.** Which object, which model or version, and which sources. Do not ask about colors or layout.
 - **Assume it already failed.** Before the list, write three reasons this trainer could fail for this object (a part hidden inside another, two sources naming a part differently, a source that states rules and not purposes). Design the list against them.
 
@@ -46,7 +46,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ```
 Object trainer:
-- [ ] 1. Override, exemplars, INDEX.md, AI policy read. Sources captured to files in the topic folder (capture-source)
+- [ ] 1. Override, exemplars, INDEX.md, AI policy read. Sources captured to files in the topic folder (the study-guide tool's references/capture.md)
 - [ ] 2. Part list written as a spec with no shapes (references/spec.md), in 00 Inbox. Each source's `file` is the capture's file name
 - [ ] 3. python3 <this skill's folder>/scripts/parts_check.py <spec> --stage list --table --source-dir "<topic folder>" exits 0. Show the user the table and the gaps
 - [ ] 4. Model: add shapes to every part. python3 <this skill's folder>/scripts/parts_check.py <spec> --source-dir "<topic folder>" exits 0

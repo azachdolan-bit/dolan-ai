@@ -3,7 +3,7 @@ name: trainer-game
 description: >
   Use when the user says "training game", "trainer game", "coached then timed", or "game with scoring".
   Builds an offline game that teaches a procedure, such as sorting recycling, coached first and then
-  timed. For a study game from a book or lesson, use study-app.
+  timed. For studying a lesson, use study-guide.
 metadata:
   version: "0.2.0"
 ---
@@ -39,7 +39,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ## Before you draft
 
-- **No source, no game.** Ask which published rules to use (the city's or hauler's recycling page, the library's desk procedure, a government fact sheet), or offer `capture-source` on a public page the user names. Never write a rule from memory. A made up procedure for practice is allowed only when the user asks for one, and its source carries `"invented": true`, which marks the page.
+- **No source, no game.** Ask which published rules to use (the city's or hauler's recycling page, the library's desk procedure, a government fact sheet), or offer the capture step of `study-guide` on a public page the user names. Never write a rule from memory. A made up procedure for practice is allowed only when the user asks for one, and its source carries `"invented": true`, which marks the page.
 - **Ask only what changes the product.** Which procedure, which source, and which parts of it the user wants practiced. Do not ask about colors or layout.
 - **Assume it already failed.** Before the spec, write three reasons this game could fail for this source (a rule with an exception the option drops, two rules that share a number, a section that states advice and not a step). Write the decisions against them.
 
@@ -47,7 +47,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 
 ```
 Trainer game:
-- [ ] 1. Override, exemplars, INDEX.md, AI policy read. Source captured to a file in the topic folder (capture-source)
+- [ ] 1. Override, exemplars, INDEX.md, AI policy read. Source captured to a file in the topic folder (the study-guide tool's references/capture.md)
 - [ ] 2. Spec written in 00 Inbox as "<procedure> - game spec.json" (references/spec.md). Each source's `file` is the capture's file name
 - [ ] 3. python3 <this skill's folder>/scripts/game_check.py "00 Inbox/<procedure> - game spec.json" --source-dir "<topic folder>" --table exits 0. Show the user the decision list, the stages, the scoring, and the gaps
 - [ ] 4. python3 <this skill's folder>/scripts/build_game.py "00 Inbox/<procedure> - game spec.json" --out "00 Inbox" --source-dir "<topic folder>" [--label]
@@ -77,7 +77,7 @@ Where the working folder has no `_build/save_product.py`, save into the topic fo
 - Coached mode is the default, comes first on screen, and carries no clock and no score. The first screen also offers a deliberate skip to timed for a learner who already knows the procedure. The timed round's clock choice always includes off. Neither a request nor an override removes the off choice. A user who wants no clock picks off before the round, which scores without the time bonus.
 - The page loads nothing at run time and reads nothing from its address. Never add a script, style, font, sound, or image from the network. Say so once if the user asks for a library.
 - Scoring follows `references/spec.md` exactly. The playtest checks it. Never change the engine's arithmetic for one product.
-- Build only the game asked for (standard 4). No printed handout, flash cards, or study guide unless asked. Offer `print-card`, `quiz-builder`, or `study-guide` in one line.
+- Build only the game asked for (standard 4). No printed handout, flash cards, or study guide unless asked. Offer `print-card` or `study-guide` in one line.
 - Labeling: when the rules file says `Label assisted work: yes`, pass `--label`. "Ask me each time" means ask before each product, and the answer covers that product only. When the rules file does not say, ask once at this first rendered product and record the answer (standard 13).
 - Sharing (standard 6): a game built from material the user does not own is shared only as the owner allows. A public domain source can be shared with the game.
 - In the reply: the file path, the decision count and stages, the scoring and levels, the gaps, the playtest result line, and how to open it (double click the file).

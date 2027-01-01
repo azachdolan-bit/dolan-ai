@@ -76,7 +76,7 @@ The tool serves a business letter or a formal personal letter: a resident to a c
 
 | Gate | Kind | Who | What it answers |
 |---|---|---|---|
-| Thinking | judgment | the drafter, before the draft | Three reasons the letter already failed, written first (`think` rule 1). |
+| Thinking | judgment | the drafter, before the draft | Three reasons the letter already failed, written first (rule 1 in `qc-gates/references/plan.md`). |
 | 0 Significance and 1 Evidence | judgment, blind | `significance-reviewer`, `evidence-reviewer` | For a letter that makes claims against sources (a complaint, a dispute, an appeal): is each claim worth making, and is each one proven? |
 | 2a Document | mechanical | `scripts/qc_letter.py` | Placeholders, labels left, block elements present and in order, blank line counts, salutation against address, close, enclosures, dashes, paragraph length, filler. |
 | 2b Page | mechanical | `scripts/measure_pdf.py` | The rendered PDF on the 13.8 point grid: every gap, every left edge, the continuation header, the last page. |

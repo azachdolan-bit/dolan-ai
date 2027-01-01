@@ -12,37 +12,26 @@ Ask for what you need in your own words and Claude picks the tool. Start with `s
 
 | Tool | What it does |
 |---|---|
-| `start` | First run: the disclaimer, a working folder, the rules file, one real task |
-| `rules-file` | Writes the rules file Claude reads at the start of every session in your folder |
-| `folder-triage` | Sorts a messy folder with nothing lost and a way back. Offers a file list, a save command, and a weekly check for large folders |
+| `start` | First run: the disclaimer, a working folder, one real task, and the rules file Claude reads at the start of every chat in your folder. Say "update my rules" to change it |
 | `library` | Keeps your standards, policies, and guides, and answers from the latest edition with the page |
-| `week-ahead` | A one screen brief of the coming week from your calendar and folder |
-| `inbox-triage` | Sorts a connected mailbox and drafts replies. It never sends or deletes |
-| `debrief` | One word at the end of a project: suggests changes to your rules, memory, and own skills |
-| `capture-lesson` | Saves one lesson about a tool to your queue, with the evidence. Named `aar` before 0.7.1 |
-| `inspect` | Goes through the saved lessons and applies the ones you approve |
-| `add-exemplar` | Turns a product your reader approved into a pattern the tools follow |
-| `build-a-skill` | Turns a task you repeat into a skill of your own |
+| `debrief` | One word at the end of a project: suggests changes to your rules, memory, and own skills. Say "remember that" to save one lesson |
+| `inspect` | Goes through the saved lessons and applies the ones you approve, and turns a product your reader liked into a pattern |
 
 ### Learn from a source
 
 | Tool | What it does |
 |---|---|
-| `capture-source` | Turns a lesson, PDF, deck, or photos into complete text on disk |
-| `study-guide` | A study guide, walkthrough, condensed handout, or a chat exam that quizzes you |
-| `quiz-builder` | Kahoot decks and multiple choice quizzes for a group, with a host key |
+| `study-guide` | Captures a lesson, PDF, deck, or photos as complete text, then builds a study guide, walkthrough, condensed handout, or a chat exam that quizzes you |
 | `memorize` | Drills you on what a source expects word for word |
 | `drill-builder` | Turns a fresh chat into a role player and coach for something you say out loud |
 | `print-card` | Flash cards, cue cards, and reference cards, ready to print |
-| `share-method` | Lets a friend build the same study product from their own material, with none of yours in it |
 
 ### Check before it leaves your hands
 
 | Tool | What it does |
 |---|---|
 | `read-order` | Reads an order, a MARADMIN, or a tasker: whether it applies, what you owe and by when, and what conflicts, each with its paragraph quoted. Also works a situation through one order or several and gives the steps |
-| `think` | Tests a plan or decision before it is drafted |
-| `qc-gates` | Runs the blind reviewers on a finished draft |
+| `qc-gates` | Runs the blind reviewers on a finished draft, or tests a plan before it is drafted |
 | `privacy-check` | Green, Yellow, Red before anything goes into a chat or a connected folder, with a Marine card for CUI, OPSEC, classification, and GenAI.mil |
 
 Six reviewer agents ship with it: red team, significance, evidence, source fidelity, visual, and researcher.
@@ -61,7 +50,6 @@ Six reviewer agents ship with it: red team, significance, evidence, source fidel
 | `procedure` | A procedure a new person can follow alone |
 | `risk-assessment` | Hazards, controls, and owners for an event, and the Marine RAW to MCO 5100.29C Volume 2 |
 | `after-action` | A report on an event or project: planned, happened, worked, fix |
-| `topic-brief` | Researches a topic and writes the brief and a timed script |
 | `slide-deck` | Slides to show behind a speaker, built from the script |
 
 ### Military writing
@@ -93,8 +81,6 @@ For people who build phone apps by describing them to Claude:
 |---|---|
 | `app-build` | The plan, approve, build, check, and ship loop: one default setup by need, a merge only at your word, and a check that the live site actually changed |
 | `app-design` | One question per screen, large filled buttons, one home for each thing, light and dark, checked by script and in phone screenshots |
-| `app-walkthrough-test` | Page pass, persona walkthrough, simulated use, play-through, and replay, review only, with a findings file a script checks |
-| `study-app` | An installable offline study game from a captured source: learn cards, hands on and speed drills, credited photos, and review, with every card and answer quoted word for word and verified before the build |
 
 `screens.mjs` and `playtest.mjs` need Node, the `playwright-core` package, and a Chrome or Edge browser.
 
@@ -106,12 +92,18 @@ Say "debrief" when you finish a chat or a project. Dolan AI sweeps the conversat
 |---|---|
 | How you want Claude to work | Your rules file |
 | A fact that stays true, or one that is out of date | Memory |
-| A task you repeat | A skill of your own, built and tested with `build-a-skill`, kept beside the plugin. It works on its own and never competes with a Dolan AI tool |
+| A task you repeat | A skill of your own, kept beside the plugin. It works on its own and never competes with a Dolan AI tool |
 | A lesson about a Dolan AI tool | Your lessons queue, applied by `inspect` |
 
 Reply with the numbers you want. Nothing is written until you approve it.
 
 You do not have to remember it. When a tool delivers its finished product, or when you say you are done, Dolan AI offers the debrief once in that chat. It runs only if you say yes.
+
+## What changed in 0.9.0
+
+Ten tools that did no better than Claude alone were retired: `week-ahead`, `inbox-triage`, `folder-triage`, `topic-brief`, `quiz-builder`, `study-app`, `share-method`, `add-exemplar`, `build-a-skill`, and `app-walkthrough-test`. Ask Claude for the same thing in your own words. Files they made still work.
+
+Four were combined into another tool, and the words that started them still do: `rules-file` is in `start`, `capture-lesson` is in `debrief`, `think` is in `qc-gates`, and `capture-source` is in `study-guide`. Your saved overrides and lessons under the old names are still read.
 
 ## Keeping it up to date
 

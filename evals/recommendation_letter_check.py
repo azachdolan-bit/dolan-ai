@@ -271,7 +271,7 @@ for need, why in [
         ("python3 <this skill's folder>/../letter/scripts/render_pdf.py", "calls the render by relative path"),
         ("python3 <this skill's folder>/../letter/scripts/measure_pdf.py", "calls Gate 2b by relative path"),
         ("python3 <this skill's folder>/../privacy-check/scripts/substitute.py", "names go in last with substitute.py"),
-        ("python3 <this skill's folder>/../think/scripts/precision_check.py", "runs the precision check"),
+        ("python3 <this skill's folder>/../qc-gates/scripts/precision_check.py", "runs the precision check"),
         ("evidence-reviewer", "hands the claims to the evidence reviewer"),
         ("red-team", "hands the signed letter to the red team"),
         ("Assume it already failed", "four rules"),

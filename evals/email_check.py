@@ -186,7 +186,7 @@ for i in ("EM-4", "EM-5", "EM-13", "EM-14"):
 fm = yaml.safe_load(t.split("---")[1]) if t else {}
 D = fm.get("description", "")
 case("frontmatter: name email, version 0.1.0", fm.get("name") == "email" and str(fm.get("metadata", {}).get("version")) == "0.1.0")
-case("description: says it only drafts, and sends a finished draft to edit and a mailbox to inbox-triage", all(x in D for x in ("never sends", "use edit", "use inbox-triage")))
+case("description: says it only drafts, and sends a finished draft to edit", all(x in D for x in ("never sends", "use edit")))
 case("SKILL.md: never sends, even when asked", re.search(r"(?i)never sends?\b", t) and re.search(r"(?i)even when (the user )?asks?", t))
 case("SKILL.md: official mail goes from the user's official account", re.search(r"(?i)authorized e-mail address", t))
 case("SKILL.md: a missing date is asked for, never made up", "[fill in:" in t and re.search(r"(?i)never (make|made) up", t))

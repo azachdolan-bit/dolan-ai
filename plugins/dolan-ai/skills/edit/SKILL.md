@@ -122,7 +122,7 @@ python3 <this skill's folder>/scripts/review_check.py --draft "<draft>" --commen
 - Every change is on the list, and the list is what the script applies.
 - Never say a draft is accurate. The tool checked the words, not the facts.
 - Never say a check ran when it did not.
-- When an edited draft comes back from the signer with changes, `capture-lesson` records what they changed, for `Overrides/edit.md`.
+- When an edited draft comes back from the signer with changes, `debrief` records what they changed, for `Overrides/edit.md`.
 
 ## Scripts
 

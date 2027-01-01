@@ -34,7 +34,7 @@ ok("archive the rules file first" in std, "STANDARDS.md: the disclaimer check do
 for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
     ok("../../STANDARDS.md" in read(f), f"{os.path.relpath(f, P)}: does not read STANDARDS.md")
 
-tpl = read(P, "skills", "rules-file", "references", "template.md")
+tpl = read(P, "skills", "start", "references", "rules-template.md")
 ok(re.search(rf"^- Dolan AI standards: {re.escape(ver)}$", tpl, re.M), f"template.md: standards line does not match STANDARDS.md {ver}")
 ok("- struck: <number>" in read(P, "skills", "start", "SKILL.md"), "start: does not honor a struck standard")
 ok("- Dolan AI disclaimer acknowledged:" in tpl, "template.md: no disclaimer acknowledgment line")
@@ -48,7 +48,7 @@ OFFER = "End the reply that delivers the finished product with the debrief offer
 for f in sorted(glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))):
     name = os.path.basename(os.path.dirname(f))
     has = OFFER in read(f)
-    ok(has == (name not in ("debrief", "capture-lesson", "inspect")), f"{name}: debrief offer line {'present' if has else 'missing'}")
+    ok(has == (name not in ("debrief", "inspect")), f"{name}: debrief offer line {'present' if has else 'missing'}")
 ok("Offer the debrief once per chat" in tpl, "template.md: the Lessons section does not carry the debrief offer")
 ok(not os.path.exists(os.path.join(P, "hooks")), "plugin carries hooks, which run only in Claude Code")
 
@@ -77,7 +77,7 @@ pj = read(P, ".claude-plugin", "plugin.json")
 pv = re.search(r'"version":\s*"([^"]+)"', pj)
 pv = pv.group(1) if pv else "0.0.0"
 ok(m and tuple(map(int, ver.split("."))) <= tuple(map(int, pv.split("."))), f"STANDARDS.md {ver} is newer than plugin.json {pv}")
-for f in (os.path.join(P, "STANDARDS.md"), os.path.join(P, "skills", "rules-file", "references", "template.md")):
+for f in (os.path.join(P, "STANDARDS.md"), os.path.join(P, "skills", "start", "references", "rules-template.md")):
     ok(not re.search("[–—]", read(f)), f"{os.path.relpath(f, P)}: carries an em or en dash")
 
 dash_hits = [os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(P, "**", "*.md"), recursive=True) if re.search("[\u2013\u2014]", read(f))]

@@ -45,14 +45,14 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 3. `Reference/Exemplars/counseling/`, if it has files, for shape only, after the facts are confirmed.
 4. The user's copy of MCO 1500.61 and the command's counseling order in Reference (standard 5), for the program's own words on counseling.
 5. INDEX.md: the last record for this Marine, and the plan a follow on checks (standard 11).
-6. When a record comes back changed, tell the user `capture-lesson` will capture it.
+6. When a record comes back changed, tell the user `debrief` will capture it.
 
 ## Before you draft
 
 1. **Assume it already failed** and write three reasons before the leader starts: the next leader could not tell what happened because nothing had a date, the record called the Marine unreliable and named no incident, the plan never closed because no one knew what done looked like. Check the finished record against each.
 2. **Ask only what changes the record,** one question at a time, and never put a candidate answer inside the question.
 3. **Say what you assumed** and mark it in the working file so the record cannot be signed until it is closed. Never write that the rest is covered.
-4. **Before it is signed:** the `red-team` agent, blind, with the record and `references/exemplar.md`. Run `think/scripts/precision_check.py <record> --directive` on the plan: what does each task permit that the leader did not mean?
+4. **Before it is signed:** the `red-team` agent, blind, with the record and `references/exemplar.md`. Run `qc-gates/scripts/precision_check.py <record> --directive` on the plan: what does each task permit that the leader did not mean?
 
 ## Workflow
 

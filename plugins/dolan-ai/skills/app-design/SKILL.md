@@ -10,7 +10,7 @@ metadata:
 
 # App design
 
-A screen fails the person holding the phone in six ways: too much on it, an action that does not look like one, the same thing in two places, a label that does not mean what its number is, a look that changes from screen to screen, and a fix hidden where the person cannot find it. The rules below come from those failures, each corrected more than once in real builds. The build loop around this is `app-build`. Testing with people is `app-walkthrough-test`.
+A screen fails the person holding the phone in six ways: too much on it, an action that does not look like one, the same thing in two places, a label that does not mean what its number is, a look that changes from screen to screen, and a fix hidden where the person cannot find it. The rules below come from those failures, each corrected more than once in real builds. The build loop around this is `app-build`.
 
 ## Standards
 

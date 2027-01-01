@@ -28,5 +28,5 @@ The thirteen standards apply to every product. If the user's rules file or an `O
 
 - At the finish. The reply that delivers a tool's finished product, saved, named, and through its checks, ends with this line: Say "debrief" if you'd like me to capture what we learned.
 - At wrap up words. When the user says the work is over ("thanks, that's all," "we're done," "that's everything"), give the same line in place of a plain sign off.
-- Not when debrief already ran or was offered in this chat, the user declined it, a question to the user or a check is still open, the chat is a practice run from a `drill-builder` file, or the tool is `debrief`, `capture-lesson`, or `inspect`.
+- Not when debrief already ran or was offered in this chat, the user declined it, a question to the user or a check is still open, the chat is a practice run from a `drill-builder` file, or the tool is `debrief` or `inspect`.
 - A yes or the word "debrief" runs it. Any other reply means no. Never run it unasked, and never raise it again in that chat.

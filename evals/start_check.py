@@ -17,7 +17,7 @@ res.append(("the short disclaimer, word for word with the full text linked, come
 res.append(("records the acknowledgment line", "- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>" in st))
 res.append(("stops when the user declines", "If they decline, stop" in st))
 res.append(("standards check reads the rules file line", "Standards check" in st and "Dolan AI standards:" in st and "struck" in st))
-res.append(("adds only the rules file. folder-triage installs the scripts later", "Add nothing but the rules file" in st and "`folder-triage` installs the folder check" in st))
+res.append(("adds only the rules file", "Add nothing but the rules file" in st))
 # 22 Dec 26: the blind test found setup too long (52 to 84). One page, the questions in one message, answers recorded.
 res.append(("one page: 70 lines or fewer", 0 < len(st.splitlines()) <= 70))
 res.append(("asks the questions together, in one message", "Then ask these together" in st))
@@ -26,10 +26,7 @@ res.append(("says classified and CUI stay out before the questions", "classified
 res.append(("one next step, not a menu", "The next step is one thing" in st and "Never list them all" in st))
 res.append(("the other folders are made by the first tool that needs one", all(x in st for x in ("Reference/", "Overrides/", "LEARNINGS.md", "print/", "first tool that needs one"))))
 shipped = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(P, "skills", "*", "SKILL.md"))}
-PLANNED = {"capture-source", "study-guide", "quiz-builder", "share-method", "memorize", "drill-builder", "print-card", "source-audit",
-           "topic-brief", "after-action", "letter", "memo", "recommendation-letter", "thank-you-letter", "feedback-record", "procedure",
-           "risk-assessment", "slide-deck", "debrief", "capture-lesson", "inspect", "add-exemplar", "build-a-skill", "week-ahead", "inbox-triage",
-           "library", "tracker"}
+PLANNED = set("capture-source quiz-builder share-method source-audit topic-brief capture-lesson add-exemplar build-a-skill week-ahead inbox-triage folder-triage study-app app-walkthrough-test rules-file think tracker site-model loi".split())
 stray = []
 for ln in st.splitlines():
     for tok in re.findall(r"`([a-z][a-z-]+)`", ln):

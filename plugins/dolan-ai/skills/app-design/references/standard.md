@@ -52,8 +52,6 @@ Two apps built by description over December 2026, one a calm shared tool and one
 - **Multiplayer when it is a game.** Groups by a short code, a leaderboard in its own tab, challenges, and a head to head mode that only asks what both players have finished. Start, join, and restore are separate panes.
 - **Play to what the learner loves.** A puzzle the learner enjoyed as a child is a better drill than a new format.
 
-The method behind these is in `study-app`, `references/learning-design.md`.
-
 ## Tool apps
 
 - No badges, streaks, challenges, or praise cards. Wording is short and plain.

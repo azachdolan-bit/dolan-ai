@@ -14,7 +14,7 @@ SKS = os.path.join(ROOT, "plugins", "dolan-ai", "skills")
 SK = os.path.join(SKS, "inspect")
 EV = os.path.join(ROOT, "evals", "inspect")
 IN = os.path.join(EV, "inputs")
-LC = os.path.join(SKS, "capture-lesson", "scripts", "lesson_check.py")
+LC = os.path.join(SKS, "debrief", "scripts", "lesson_check.py")
 fails, n = [], 0
 
 
@@ -128,18 +128,21 @@ if os.path.isfile(AP):
     ok(code == 0, "one pending overrides lesson on a date applies")
     code, out = ap(q2, "2026-11-21", "study-guide", "--overrides", od, "--out", os.path.join(w, "z.md"))
     ok(code == 1 and "no pending overrides lesson" in out, "no matching entry stops and asks")
-    # the rename from aar (0.7.1)
-    on = os.path.join(ROOT, "evals", "capture-lesson", "inputs", "old-name.md")
+    # the names a tool had before 0.9.0, and a retired tool
+    on = os.path.join(ROOT, "evals", "debrief", "one-lesson", "inputs", "old-name.md")
     oo = os.path.join(w, "oldname")
     os.makedirs(oo)
     open(os.path.join(oo, "aar.md"), "w", encoding="utf-8").write("## Lessons\n- 2026-10-02: Keep the evidence to one line.\n")
     new2 = "- 2026-11-18: Start each evidence line with the product's date."
-    for k, tool in enumerate(("aar", "capture-lesson")):
+    for k, tool in enumerate(("aar", "capture-lesson", "debrief")):
         dz = os.path.join(w, "old%d.md" % k)
         code, out = ap(on, "2026-11-18", tool, "--overrides", oo, "--out", dz)
         L4 = open(dz, encoding="utf-8").read().splitlines() if os.path.isfile(dz) else []
-        ok(code == 0 and L4 == ["## Lessons", "- 2026-10-02: Keep the evidence to one line.", new2] and "/capture-lesson.md, the tool's new name" in out,
+        ok(code == 0 and L4 == ["## Lessons", "- 2026-10-02: Keep the evidence to one line.", new2] and "/debrief.md, the tool's new name" in out,
            "a lesson filed under aar applies as %s, keeps the lines of Overrides/aar.md, and names the new file:\n%s" % (tool, out))
+    open(tq, "w", encoding="utf-8").write(open(q2, encoding="utf-8").read().replace("2026-11-20  study-guide", "2026-11-20  quiz-builder"))
+    code, out = ap(tq, "2026-11-20", "quiz-builder", "--overrides", od, "--out", os.path.join(w, "r.md"))
+    ok(code == 1 and "was retired in 0.9.0" in out, "a lesson for a retired tool stops and asks:\n" + out)
     ok(not any(";" in o for o in outs), "apply_lesson output carries no semicolon")
     shutil.rmtree(w, ignore_errors=True)
 
@@ -152,12 +155,12 @@ for c in calls:
     else:
         ok(c.startswith("_build/") or c.startswith("<that tool's"), "%s is not a path from a skill's folder or _build" % c)
 ok(not re.search(r"(?<![\w-])python (?=\S)", sk), "every script call uses python3")
-ok("../capture-lesson/scripts/lesson_check.py" in sk and "../capture-lesson/scripts/archive_queue.py" in sk, "runs the capture-lesson checker first and archives the queue before a status changes")
+ok("../debrief/scripts/lesson_check.py" in sk and "../debrief/scripts/archive_queue.py" in sk, "runs the lesson checker first and archives the queue before a status changes")
 
 # 3. the skill's own text
 fm = yaml.safe_load(sk.split("---")[1]) if sk.startswith("---") else {}
 ok(fm.get("name") == "inspect", "SKILL.md name is inspect")
-ok(str((fm.get("metadata") or {}).get("version")) == "0.3.0", "SKILL.md metadata.version is 0.3.0")
+ok(str((fm.get("metadata") or {}).get("version")) == "0.4.0", "SKILL.md metadata.version is 0.4.0")
 ok("## Standards" in sk and "../../STANDARDS.md" in sk and "thirteen standards" in sk, "reads STANDARDS.md as the house Standards paragraph")
 ok("Overrides/inspect.md" in sk and "one line" in sk, "reads Overrides/inspect.md first and says in one line what it changed")
 ok("Reference/Exemplars/inspect/" in sk and "## Example" in sk and sk.index("Reference/Exemplars/inspect/") < sk.index("## Example"),
@@ -188,7 +191,7 @@ for fld in ("Lesson:", "Evidence:", "Change:", "Eval:", "From:"):
 ok("Proposals/<date> <tool>.md" in sk and re.search(r"sends? (?:it )?on", sk), "a plugin lesson becomes Proposals/<date> <tool>.md the user sends on")
 ok(not re.search(r"issues page|maintainer|repository|release drill|pull request|version bump", sk, re.I), "no repository or release wording")
 ok(not re.search(r"build-a-skill", sk), "names no tool this install does not carry")
-ok(re.search(r"run add-exemplar", sk) and "Reference/Exemplars/<tool>/" in sk, "an exemplar lesson runs add-exemplar, which files the pattern in Reference/Exemplars/<tool>/")
+ok("become blanks" in sk and "Show it before saving" in sk and "The original does not change" in sk and "Reference/Exemplars/<tool>/" in sk, "an exemplar lesson becomes a pattern with names and numbers blanked, in Reference/Exemplars/<tool>/")
 ok(re.search(r"checker on the last product", sk), "a changed override is tested by that tool's checker on its last product")
 for f in [os.path.join(SK, "SKILL.md")] + glob.glob(os.path.join(SK, "**", "*.*"), recursive=True):
     t = open(f, encoding="utf-8").read()

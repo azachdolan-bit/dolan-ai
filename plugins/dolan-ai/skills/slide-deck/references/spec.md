@@ -2,7 +2,7 @@
 
 ## The script
 
-A text file, one `## ` heading per section, in the order the talk is given. A `# ` title line at the top is optional. A topic-brief script (`## 1 · SECTION NAME 0:00`) reads as is: the number and the time mark are ignored when a slide names its section.
+A text file, one `## ` heading per section, in the order the talk is given. A `# ` title line at the top is optional. A timed script (`## 1 · SECTION NAME 0:00`) reads as is: the number and the time mark are ignored when a slide names its section.
 
 ```
 # Spring update for the Maple Street Garden Club

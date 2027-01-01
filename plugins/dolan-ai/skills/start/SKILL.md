@@ -1,11 +1,12 @@
 ---
 name: start
 description: >
-  Use when the user says "start dolan ai", "set up dolan ai", "where do I begin", "what can this do",
-  "which tools do I need", or has just installed the plugin. Walks through setup: the disclaimer, a
-  working folder, the rules file, and one real task.
+  Use when the user says "start dolan ai", "set up dolan ai", "what can this do", "which tools do I need",
+  "remember how I", "build my rules file", "update my rules", or "personalize Claude", or just installed the
+  plugin. Sets up the folder and writes CLAUDE.md: how they want drafts, what Claude must never do, their AI
+  policy.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Start
@@ -15,6 +16,12 @@ Take a new user from install to one real product in about ten minutes and four m
 ## Standards
 
 Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this skill's folder) before producing anything. Its thirteen standards apply to every product. Where the user's rules file or an override says otherwise, say so once and do it the user's way. End the reply that delivers the finished product with the debrief offer in `STANDARDS.md`.
+
+## Which job is this
+
+- **New here, or "start" or "set up":** the three messages below.
+- **"Build my rules file", "remember how I", "update my rules", or "personalize Claude":** read `references/rules-file.md` and do that alone. No setup, no tour.
+- **Setup already done:** the last section.
 
 ## Message 1. The disclaimer
 
@@ -44,8 +51,8 @@ Then ask these together, numbered, and say any can be skipped:
 
 Do these without more questions, unless an answer is missing that the task cannot go on without.
 
-1. **Folder.** Add nothing but the rules file, and move nothing. `Reference/`, `Overrides/`, `LEARNINGS.md`, `print/`, and the rest are made later, by the first tool that needs one. `folder-triage` installs the folder check, the index, and the save command when the user asks for the folder to be organized.
-2. **Rules file.** Write `CLAUDE.md` as the `rules-file` skill's Write section says, from the answers they just gave. Record all of them: the job and the week go under Who I am and What I handle weekly. Add `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` under Security. Do not run a second interview.
+1. **Folder.** Add nothing but the rules file, and move nothing. `Reference/`, `Overrides/`, `LEARNINGS.md`, `print/`, and the rest are made later, by the first tool that needs one.
+2. **Rules file.** Write `CLAUDE.md` as the Write section of `references/rules-file.md` says, from the answers they just gave. The form is `references/rules-template.md`, and `references/rules-example.md` shows one filled. Record all of them: the job and the week go under Who I am and What I handle weekly. Add `- Dolan AI disclaimer acknowledged: <version>, <DD Mon YY>` under Security. Do not run a second interview.
 3. **The task.** Do it with the tool that fits (`references/tools.md`), if this install has it. Fit it to where it is read: for a phone, a short message with what they want first, and no subject line, greeting, or sign off. Put the finished product first in the reply.
 
 The reply, in this order: the product, what to check in it, the rules file lines that came from their answers with "tell me what to change" (say in one line that the rest is standard setup), and the next step. When they asked what this can do, name three tools that fit, one line each. Keep everything after the product under 250 words. Leave out script names, checks run, and tools not used.
@@ -56,5 +63,5 @@ The reply, in this order: the product, what to check in it, the rules file lines
 
 - **"What can this do?" or "which tools do I need?"** Ask what fills their week, or read it from the rules file. Pick from `references/tools.md`, and name the three or four that fit, each with the words that start it. Never list them all.
 - **Standards check.** Compare the rules file's `Dolan AI standards:` line with the version at the top of `STANDARDS.md`. If it is missing or older, say in one line what changed and add the new line on the user's yes. Leave a line marked `- struck: <number>` struck, and touch no other section.
-- **Before any edit to the rules file,** run `python3 <this skill's folder>/../rules-file/scripts/archive_rules.py <rules file>`, which puts a dated copy in `_archive`.
+- **Before any edit to the rules file,** run `python3 <this skill's folder>/scripts/archive_rules.py <rules file>`, which puts a dated copy in `_archive`.
 - `references/conventions.md` explains labels, overrides, exemplars, and lessons. Read it when the user asks how one works.

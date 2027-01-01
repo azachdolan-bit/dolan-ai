@@ -22,7 +22,7 @@ Read `STANDARDS.md` at the root of this plugin (`../../STANDARDS.md` from this s
 2. `Reference/Exemplars/drill-builder/`, if it has files. The user's approved drills come before the example here.
 3. INDEX.md: search for an existing drill for this skill (standard 11). An existing drill keeps its run log.
 4. The AI policy line in the rules file, before material from a school or employer goes in (standard 13). Stop if it says not permitted.
-5. The source: the user's policy, script, rubric, or checklist, captured to a file (`capture-source`). With no source, ask for it. Never build a checklist from general knowledge.
+5. The source: the user's policy, script, rubric, or checklist, captured to a file (the capture step of `study-guide`). With no source, ask for it. Never build a checklist from general knowledge.
 
 ## What the method stands on
 
