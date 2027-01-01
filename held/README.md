@@ -10,7 +10,7 @@ A skill lands here when it did not beat its no skill baseline in a blind test. N
 
 ## Retired in 0.9.0
 
-Released through 0.8.9, then retired because Claude alone did at least as well and the job is not Marine work. Scores are from the December 2026 blind tests, one judge per task, out of 100.
+Released through 0.8.9, then retired because Claude alone did at least as well and the job is outside what the plugin is for. Scores are from the December 2026 blind tests, one judge per task, out of 100.
 
 | Skill | With the skill | Claude alone |
 |---|---|---|
